@@ -495,6 +495,14 @@ for (const tool of tools) {
           .sort((a, b) => a.date.localeCompare(b.date));
       }
     }
+    if (entry.accepted && fixture.prices && tool.name === 'hledger') {
+      // The prices report keeps fractional precision and explicit styles,
+      // sorts by day, and omits intraday times. Preserve the complete output.
+      const prices = run(tool, [...prefix, 'prices']);
+      assert.equal(prices.status, 0, prices.stderr);
+      assert(prices.stdout.length, 'Expected market prices in ' + fixture.id);
+      entry.prices = prices.stdout;
+    }
     if (entry.accepted && fixture.metadata && tool.name === 'hledger') {
       const names = (...args) => {
         const result = run(tool, [...prefix, ...args]);

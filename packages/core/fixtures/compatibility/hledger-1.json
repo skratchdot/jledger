@@ -14413,5 +14413,203 @@
   },
   "include-glob-quoted": {
     "accepted": false
+  },
+  "price-standard": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      }
+    ],
+    "prices": "P 2025-01-01 EUR 1.234567890123456789 USD\n"
+  },
+  "price-timed": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      }
+    ],
+    "prices": "P 2025-01-02 EUR 1.27 USD\n"
+  },
+  "price-short": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      }
+    ],
+    "prices": "P 2025-01-02 EUR 1.28 USD\n"
+  },
+  "price-quoted": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      }
+    ],
+    "prices": "P 2025-01-01 \"Meal Units\" 4.50 USD\n"
+  },
+  "price-comma": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      }
+    ],
+    "prices": "P 2025-01-01 EUR 1,23 USD\n"
+  },
+  "price-order": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      }
+    ],
+    "prices": "P 2025-01-01 EUR 1.20 USD\nP 2025-02-02 GBP 1.95 USD\nP 2025-03-05 EUR 1.30 USD\n"
+  },
+  "price-invalid-date": {
+    "accepted": false
+  },
+  "price-invalid-amount": {
+    "accepted": false
   }
 }

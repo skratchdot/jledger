@@ -1,3 +1,5 @@
+import { parseMarketPrice, type MarketPrice } from './prices.js';
+export { createPriceLookup, type MarketPrice } from './prices.js';
 import { attachTags, type Tag } from './tags.js';
 export { createPostingTagResolver, type Tag } from './tags.js';
 import {
@@ -150,6 +152,7 @@ export interface MetadataDeclaration {
 }
 
 export interface Journal {
+  prices: MarketPrice[];
   hasWildcardIncludes?: true;
   metadataDeclarations: MetadataDeclaration[];
   transactions: Transaction[];
@@ -178,6 +181,7 @@ export function parseJournal(
 ): Journal {
   const journal: Journal = {
     transactions: [],
+    prices: [],
     diagnostics: [],
     sources,
     accountDeclarations: [],
@@ -646,6 +650,23 @@ export function parseJournal(
               body.slice(delimiter.index + delimiter[0].length),
               location,
             );
+          continue;
+        }
+        if (/^P(?:\s|$)/.test(content)) {
+          const price = parseMarketPrice(
+            content,
+            location,
+            context,
+            context.defaultYear?.year,
+            defaultYear,
+          );
+          if (!price)
+            error(
+              location,
+              'market-price',
+              'Use P DATE [HH:MM[:SS]] COMMODITY AMOUNT with a valid date and an exact price.',
+            );
+          else journal.prices.push(price);
           continue;
         }
         const header = content.match(transactionHeader);

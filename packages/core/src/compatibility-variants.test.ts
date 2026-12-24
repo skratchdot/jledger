@@ -41,7 +41,7 @@ describe('compatibility under source encoding changes', () => {
 describe('financial syntax must not disappear among valid transactions', () => {
   const valid = '2024-01-01 Salary\n  Assets:Cash  100 USD\n  Income:Work\n';
   for (const fragment of [
-    'P 2024-01-02 EUR 1.1 USD',
+    'P 2024-01-02 EUR 1.1 USD @ 2 GBP',
     '~ monthly\n  Expenses:Rent  10 USD\n  Assets:Cash',
     '= Expenses\n  Assets:Cash  -1 USD\n  Equity  1 USD',
     '2024-01-02=2024-02-30 Invalid secondary date\n  A  1\n  B',

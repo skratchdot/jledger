@@ -38,7 +38,7 @@ marked high-precision fixtures use exact CSV evidence beyond the JSON limit.
 | Default commodity (`D`)                                  | Explicit formatted defaults for bare quantities/assertions, with file-local scope; see [default commodities](default-commodities.md)                                       |
 | Default-year directives                                  | `Y2024`, `Y 2024`, `year 2024`; file/include scope and [explicit subset](default-years.md)                                                                                 |
 | Costs (`@`, `@@`)                                        | [Explicit unit and total costs](#costs-and-assignments) for balancing. Reports retain original units.                                                                      |
-| Market prices and lots                                   | Error                                                                                                                                                                      |
+| Market prices and lots                                   | [Dated journal prices](#market-prices) with direct lookup. Lot annotations remain errors.                                                                                  |
 | Direct balance assertions (`=`, `==`)                    | Explicit posting amounts; exact direct-account checks; `==` also requires all other commodities to be zero in effective posting-date order; see [semantics](assertions.md) |
 | Total inclusive assertions (`==*`)                       | Strict explicit-amount checks across all descendant commodities; see [hledger acceptance difference](assertions.md#strict-total-inclusive-assertions)                      |
 | Single-commodity inclusive assertions (`=*`)             | Explicit posting amounts; exact running account-plus-descendant checks at colon boundaries; other commodities are unchecked; see [semantics](assertions.md)                |
@@ -257,3 +257,27 @@ first inherited occurrence of each name and value pair and skipping pairs
 already on the posting. Transaction tags stay separate. The inspector shows
 the first 50 entries with their source locations and indicates overflow.
 The original journal remains unchanged.
+
+## Market prices
+
+```journal
+P 2026-01-01 EUR 1.25 USD
+P 2026-02-01 14:30:00 "Meal Units" 4.50 USD
+```
+
+A price records the value of one unit of the first commodity in the quoted
+amount. The date follows the journal calendar and year rules. Optional local
+times use `HH:MM` or `HH:MM:SS`. Time zones and nested costs remain errors.
+Use quotes for commodity names containing spaces or digits. Prices share
+the active amount format and default commodity settings.
+
+Core keeps `journal.prices` in expanded source order with exact quantities,
+timestamps and line locations. Call `createPriceLookup(journal)` to build
+a direct lookup function. Calling it with `('EUR', 'USD', '2026-01-31')`
+returns the January quote above. The latest date on or before the requested
+day wins. On the same day the last declaration wins, regardless of time.
+Missing pairs return `undefined`. The lookup never inverts rates, chains
+quotes, uses a future price or fetches prices.
+
+Reports still show original units. Prices cannot balance transactions, affect
+assertions or introduce new choices in the spending currency selector.

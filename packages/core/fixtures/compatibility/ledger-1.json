@@ -9415,5 +9415,169 @@
   },
   "include-glob-quoted": {
     "accepted": false
+  },
+  "price-standard": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      }
+    ]
+  },
+  "price-timed": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      }
+    ]
+  },
+  "price-short": {
+    "accepted": false
+  },
+  "price-quoted": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      }
+    ]
+  },
+  "price-comma": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      }
+    ]
+  },
+  "price-order": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      }
+    ]
+  },
+  "price-invalid-date": {
+    "accepted": false
+  },
+  "price-invalid-amount": {
+    "accepted": false
   }
 }

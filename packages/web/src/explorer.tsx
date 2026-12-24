@@ -446,6 +446,12 @@ export function Explorer() {
                   Close journals
                 </Button>
               </div>
+              {valid && !!summary.priceCount && (
+                <p className="muted">
+                  Journal prices loaded ({summary.priceCount}). Reports show
+                  original units without market conversion.
+                </p>
+              )}
               {valid && summary.hasWildcardIncludes && (
                 <p className="muted">
                   Wildcard includes match only selected files. Check that you

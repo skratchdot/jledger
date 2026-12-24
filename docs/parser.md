@@ -31,7 +31,7 @@ tested subset. Backlog entries need probes even where a line appears to parse.
 | Files               | Repeated includes, component wildcards and independent roots                           | Recursive patterns, quoted paths and explicit roots                         |
 | Metadata            | Payees, tag declarations, attached values and inherited account tags                   | Tag queries, checks, notes and links                                        |
 | Rules               | Rejection samples                                                                      | Automatic postings, periodic templates, modifiers and query matching        |
-| Markets             | No valuation                                                                           | P prices, price databases, commodity conversions, dated valuation           |
+| Markets             | Dated P directives and exact direct price lookup                                       | Price databases, conversion paths and valuation reports                     |
 | Inventory           | No lot accounting                                                                      | Ledger lot costs, dates, labels, basis, gains and booking                   |
 | Ledger extensions   | Outside current subset                                                                 | Expressions, definitions, checks, buckets, apply blocks and time directives |
 | External effects    | Read-only selected inputs                                                              | Exclude script execution, shell expansion and automatic network access      |
