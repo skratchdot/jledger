@@ -15,6 +15,7 @@ import {
   effectivePostingDate,
   effectivePostingStatus,
   parseJournal,
+  splitDescription,
 } from './index.js';
 
 const canonical = (value: string) => {
@@ -53,6 +54,25 @@ describe('compatibility corpus v1 (captured hledger 1.52 / Ledger 3.3.2)', () =>
         return;
       }
       expect(journal.diagnostics).toEqual([]);
+      if (fixture.metadata) {
+        const expected = hledger[fixture.id as keyof typeof hledger];
+        const unique = (values: string[]) => [...new Set(values)].sort();
+        const declared = (kind: 'payee' | 'tag') =>
+          unique(
+            journal.metadataDeclarations
+              .filter((d) => d.kind === kind)
+              .map((d) => d.name),
+          );
+        const descriptions = journal.transactions.map((t) =>
+          splitDescription(t.description),
+        );
+        expect({
+          payees: unique(descriptions.map((d) => d.payee)),
+          notes: unique(descriptions.map((d) => d.note)),
+          declaredPayees: declared('payee'),
+          declaredTags: declared('tag'),
+        }).toEqual('metadata' in expected ? expected.metadata : undefined);
+      }
       if (fixture.costs) {
         const expected = hledger[fixture.id as keyof typeof hledger];
         // hledger signs total costs with the posting quantity. jledger

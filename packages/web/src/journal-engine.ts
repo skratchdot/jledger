@@ -14,6 +14,7 @@ import {
   matchesAccountType,
   type AccountClassification,
   parseJournal,
+  splitDescription,
   type Diagnostic,
   type Journal,
   type Source,
@@ -70,6 +71,7 @@ export interface Row extends Transaction {
   id: number;
 }
 export interface Detail extends Row {
+  descriptionParts?: ReturnType<typeof splitDescription>;
   excerpt: string;
   postingTypes: AccountClassification[];
 }
@@ -82,6 +84,7 @@ export class JournalEngine {
     sources: [],
     diagnostics: [],
     accountDeclarations: [],
+    metadataDeclarations: [],
   };
   private accounts = new AccountExplorer({ direct: [], inclusive: [] });
   private classify: ((account: string) => AccountClassification) | undefined;
@@ -314,6 +317,9 @@ export class JournalEngine {
     return {
       ...t,
       id,
+      ...(t.description.includes('|')
+        ? { descriptionParts: splitDescription(t.description) }
+        : {}),
       postingTypes: t.postings.map((posting) =>
         this.classify!(posting.account),
       ),

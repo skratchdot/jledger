@@ -6,6 +6,7 @@ import ledger from '../fixtures/compatibility/ledger-1.json';
 // First match owns the case so that cross-feature examples count once.
 const families: [string, RegExp][] = [
   ['Virtual postings', /^virtual-/],
+  ['Payees and tags', /^metadata-/],
   ['Costs', /(^|-)cost$/],
   ['Balance assignments', /-assignment$/],
   ['Assertions', /^(assertion|inclusive|total)/],

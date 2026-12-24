@@ -8441,5 +8441,230 @@
   },
   "virtual-shared-assignment": {
     "accepted": false
+  },
+  "metadata-payee": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-10",
+        "description": "Corner Cafe | Breakfast",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4.5"
+      },
+      {
+        "date": "2025-01-10",
+        "description": "Corner Cafe | Breakfast",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4.5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4.5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4.5"
+      }
+    ]
+  },
+  "metadata-tag": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-10",
+        "description": "Corner Cafe",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4.5"
+      },
+      {
+        "date": "2025-01-10",
+        "description": "Corner Cafe",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4.5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4.5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4.5"
+      }
+    ]
+  },
+  "metadata-header": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-10",
+        "description": "Corner Cafe | Breakfast | downtown",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4.5"
+      },
+      {
+        "date": "2025-01-10",
+        "description": "Corner Cafe | Breakfast | downtown",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4.5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4.5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4.5"
+      }
+    ]
+  },
+  "metadata-comments": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-10",
+        "description": "Café Central|Lunch",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4.5"
+      },
+      {
+        "date": "2025-01-10",
+        "description": "Café Central|Lunch",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4.5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4.5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4.5"
+      }
+    ]
+  },
+  "metadata-empty-fields": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-10",
+        "description": "| Cash withdrawal",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "date": "2025-01-10",
+        "description": "| Cash withdrawal",
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "-20"
+      },
+      {
+        "date": "2025-01-11",
+        "description": "Grocery Store |",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-01-11",
+        "description": "Grocery Store |",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "-20"
+      },
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "15"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "5"
+      }
+    ]
+  },
+  "metadata-include": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-11",
+        "description": "Child Vendor | Lunch",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-01-11",
+        "description": "Child Vendor | Lunch",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "date": "2025-01-12",
+        "description": "Parent Vendor | Groceries",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "3"
+      },
+      {
+        "date": "2025-01-12",
+        "description": "Parent Vendor | Groceries",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-3"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-8"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "8"
+      }
+    ]
+  },
+  "metadata-empty-payee": {
+    "accepted": false
+  },
+  "metadata-empty-tag": {
+    "accepted": false
   }
 }

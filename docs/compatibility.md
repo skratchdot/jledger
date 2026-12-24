@@ -18,7 +18,7 @@ marked high-precision fixtures use exact CSV evidence beyond the JSON limit.
 | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | UTF-8, BOM, LF/CRLF                                      | Supported; CLI rejects invalid UTF-8                                                                                                                                       |
 | Full dates                                               | `YYYY-M-D`, `YYYY/M/D`, `YYYY.M.D`; calendar-validated; [yearless headers](default-years.md) use a directive or caller default                                             |
-| Transaction description, status, code                    | Supported; descriptions retain payee/note text                                                                                                                             |
+| Transaction description, status, code                    | [Payee and note](#payees-and-tags) with the full description retained                                                                                                      |
 | Indented postings, colon-separated account names         | Supported, including single spaces in names                                                                                                                                |
 | Account/amount separator                                 | Two or more spaces or a tab                                                                                                                                                |
 | Posting status                                           | Explicit markers with transaction inheritance in explorer filters; see [posting status](posting-status.md)                                                                 |
@@ -26,6 +26,7 @@ marked high-precision fixtures use exact CSV evidence beyond the JSON limit.
 | Commodities                                              | Unquoted identifiers/symbols, no commodity, and a strict [quoted-name subset](quoted-commodities.md)                                                                       |
 | One omitted amount                                       | One exact residual per nonzero commodity after costs                                                                                                                       |
 | Explicit multi-commodity postings                        | Accepted only if each commodity independently sums to zero                                                                                                                 |
+| Payee and tag declarations                               | Names and file locations retained in source order. No strict declaration checking.                                                                                         |
 | Line comments, inline semicolon comments, block comments | Accepted; original source retained; no general tag query semantics                                                                                                         |
 | Simple `account NAME` declarations                       | Account type tags with inheritance and child overrides; see [supported subset](account-types.md); no declaration enforcement                                               |
 | Multiple independently selected files                    | Supported; no inference across file boundaries                                                                                                                             |
@@ -186,3 +187,26 @@ Assignments use the combined account balance in posting order. Only real and
 bracketed amounts affect the corresponding group’s counterpart. An earlier
 omitted counterpart in the assigned scope is ambiguous even across groups.
 Nested wrappers and whitespace just inside wrappers produce diagnostics.
+
+## Payees and tags
+
+```journal
+payee Corner Café
+tag project
+2026-03-04 Corner Café | team lunch | patio
+  expenses:food  12.50 USD
+  assets:cash
+```
+
+The payee is “Corner Café” and the note is “team lunch | patio”. Only the
+first pipe in a transaction description separates the two fields. Either
+side may be empty. With no pipe, hledger uses the entire description for
+both fields. The inspector shows that text once. Register search keeps
+the complete description in either case.
+
+A payee declaration runs to the first semicolon. A tag name is one token,
+so put whitespace before a trailing comment. Declarations are informational.
+The parser retains duplicates and locations through includes, accepts
+undeclared names and rejects unsupported indented rules. General tag
+values, inheritance, strict name checking and tag queries remain outside
+this subset.
