@@ -29,7 +29,7 @@ export type {
   AccountDeclaration,
   AccountClassification,
 } from './account-types.js';
-import { add, exactUnitPrice, isZero, negate } from './decimal.js';
+import { add, isZero, negate } from './decimal.js';
 import { scanJournalLines } from './syntax.js';
 import { resolveIncludes } from './includes.js';
 import { checkBalanceAssertions } from './assertions.js';
@@ -41,6 +41,7 @@ import {
   parsePostingAmount,
   operatorIndex,
   balancingAmount,
+  inferExchange,
   parseCommodityFormat,
   formatCommodityName,
   type CommodityFormat,
@@ -264,32 +265,6 @@ export function parseJournal(
     defaultCommoditySource?: Location;
     defaultCommodityFormat?: CommodityFormat;
     commodityFormats: Map<string, CommodityFormat>;
-  }
-  // Price the first nonzero net commodity in source order. A single posting can carry
-  // the exact total even when the unit price would have to be rounded.
-  function inferExchange(group: PendingPosting[], totals: Map<string, string>) {
-    if (group.some((p) => p.cost)) return false;
-    // A transfer can cancel in a third commodity. Keep its postings and
-    // assertions intact, but only price commodities with a residual.
-    const residuals = [...totals].filter(([, quantity]) => !isZero(quantity));
-    if (residuals.length !== 2) return false;
-    const [[units, net], [commodity, other]] = residuals as [
-      [string, string],
-      [string, string],
-    ];
-    if (other.startsWith('-') === net.startsWith('-')) return false;
-    const priced = group.filter((p) => p.amount?.commodity === units);
-    const total = other.startsWith('-') ? negate(other) : other;
-    const single = priced.length === 1;
-    const quantity = single ? total : exactUnitPrice(total, net);
-    if (quantity === null) return false;
-    for (const p of priced)
-      p.cost = {
-        kind: single ? 'total' : 'unit',
-        inferred: true,
-        amount: { commodity, quantity },
-      };
-    return true;
   }
   // Keep the source array intact while solving independent groups. Insert
   // split residuals next to the original posting even when groups interleave.

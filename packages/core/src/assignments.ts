@@ -1,5 +1,5 @@
 import { compareNames } from './name-order.js';
-import { balancingAmount } from './amounts.js';
+import { balancingAmount, inferExchange } from './amounts.js';
 import { add, isZero, negate } from './decimal.js';
 import { effectivePostingDate } from './dates.js';
 import type {
@@ -271,7 +271,13 @@ export function resolveAssignments(
     for (const totals of [real, bracketed]) {
       if (
         !omissions.some((o) => o.totals === totals) &&
-        [...totals.values()].some((quantity) => !isZero(quantity))
+        [...totals.values()].some((quantity) => !isZero(quantity)) &&
+        !inferExchange(
+          expanded.filter((p) =>
+            totals === real ? !p.virtual : p.virtual === 'balanced',
+          ),
+          totals,
+        )
       )
         return fail(
           tx.source,

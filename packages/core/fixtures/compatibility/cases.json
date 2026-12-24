@@ -2269,5 +2269,37 @@
   },
   { "id": "metadata-check-names", "supported": true, "checkMetadata": true },
   { "id": "metadata-check-missing", "supported": true, "checkMetadata": true },
-  { "id": "metadata-check-late", "supported": true, "checkMetadata": true }
+  { "id": "metadata-check-late", "supported": true, "checkMetadata": true },
+  {
+    "id": "exchange-first-assignment",
+    "supported": true,
+    "costs": true,
+    "inferredCosts": true
+  },
+  {
+    "id": "exchange-last-assignment",
+    "supported": true,
+    "costs": true,
+    "inferredCosts": true
+  },
+  {
+    "id": "exchange-both-assignment",
+    "supported": true,
+    "costs": true,
+    "inferredCosts": true
+  },
+  {
+    "id": "exchange-split-assignment",
+    "supported": true,
+    "costs": true,
+    "inferredCosts": true
+  },
+  {
+    "id": "exchange-repeating-assignment",
+    "supported": false,
+    "costs": true,
+    "inferredCosts": true,
+    "captureReferenceReports": true,
+    "referenceAcceptance": { "hledger": true, "ledger": true }
+  }
 ]

@@ -177,7 +177,7 @@ The assigned posting uses its header date. A separate counterpart may use
 a [posting date](posting-dates.md#dated-assignment-counterparts) or explicit cost. For example, with cash
 at 100 USD, assigning cash to 96 USD and buying 3 EUR at 1.25 USD leaves
 0.25 USD for an omitted fee. The purchase still adds 3 EUR to its account.
-Costs on the assignment target itself are unsupported.
+Writing a cost on the assignment target itself is unsupported.
 An earlier omitted counterpart within the assigned scope is ambiguous.
 Ambiguous or unbalanced assignments disable reports.
 
@@ -200,8 +200,16 @@ still use 3 EUR and −4 USD.
 When the first commodity occurs more than once, all of its postings use
 the same unit price. The quotient must be exact within ten decimal places.
 For repeating or finer rates, supply explicit costs that balance exactly.
-Use explicit prices for assignment transactions and groups with more
-than two nonzero commodity balances. If a counterpart is omitted, the parser infers its
+A balance assignment can supply either side of the exchange. The parser
+uses the change in balance, never the closing balance as the trade amount.
+For example, moving cash from 100 USD to 98 USD for four shares implies
+a 2 USD total cost. If the shares are split across two postings before
+and after the cash assignment, each share costs 0.50 USD.
+[Examples](../packages/core/fixtures/compatibility/exchange-split-assignment.journal)
+preserve the original units in balances and later assignments.
+
+Use explicit prices for groups with more than two nonzero commodity balances
+or a single assignment that expands into multiple commodities. If a counterpart is omitted, the parser infers its
 amounts in each commodity before considering any implicit exchange.
 
 ### Exact costs and rounding

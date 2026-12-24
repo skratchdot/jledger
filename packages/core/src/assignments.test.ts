@@ -525,3 +525,54 @@ describe('dated assignment counterparts', () => {
     );
   });
 });
+
+describe('exchange inference after assignment resolution', () => {
+  it('uses only the change in balance and preserves units for subsequent assignments', () => {
+    const journal = parse(`2025-01-01 Open
+  cash  9007199254740993.01 USD
+  equity
+2025-01-02 Trade
+  shares  3 ABC
+  cash  = 9007199254740991.00 USD
+2025-01-03 Check
+  shares  = 4 ABC
+  offset`);
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.transactions[1]?.postings[0]?.cost).toEqual({
+      kind: 'total',
+      inferred: true,
+      amount: { commodity: 'USD', quantity: '2.01' },
+    });
+    expect(journal.transactions[2]?.postings[0]?.amount.quantity).toBe('1');
+  });
+  it('isolates bracketed exchanges from real postings and memos', () => {
+    const journal = parse(
+      '2025-01-01 Trade\n  shares  2 ABC\n  [points]  3 XYZ\n  (memo)  10 GBP\n  [offset]  -5 EUR\n  cash  = -6 USD',
+    );
+    expect(journal.diagnostics).toEqual([]);
+    expect(
+      journal.transactions[0]?.postings.map((p) => p.cost?.amount.quantity),
+    ).toEqual(['6', '5', undefined, undefined, undefined]);
+  });
+  it('infers the omitted amounts before considering an exchange', () => {
+    const journal = parse(
+      '2025-01-01 Trade\n  shares  2 ABC\n  cash  = -6 USD\n  offset',
+    );
+    expect(journal.diagnostics).toEqual([]);
+    expect(
+      journal.transactions[0]?.postings.map((p) => p.amount.quantity),
+    ).toEqual(['2', '-6', '-2', '6']);
+    expect(journal.transactions[0]?.postings.some((p) => p.cost)).toBe(false);
+  });
+});
+
+it('does not invent an exchange across commodities expanded from one reset', () => {
+  const journal = parse(`2025-01-01 Opening
+  wallet  2 EUR
+  equity
+2025-01-02 Reset
+  wallet  == 4 USD
+  fees  -1 USD`);
+  expect(journal.diagnostics[0]?.code).toBe('balance-assignment');
+  expect(() => balances(journal)).toThrow('reports are disabled');
+});
