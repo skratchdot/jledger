@@ -35,6 +35,7 @@ const emptyReport: Report = {
   incomeAccounts: [],
   monthly: [],
   annual: [],
+  stacks: { keys: [], years: {}, other: false },
   annualIncome: [],
   savingsRate: null,
   mix: { rows: [], total: '0' },
@@ -58,6 +59,7 @@ export function useJournal(
   accountRange: { start: number; end: number },
   includeSubaccounts: boolean,
   activity: ActivityRequest = false,
+  spendingStacks = false,
 ) {
   const worker = useRef<JournalWorkers | null>(null),
     sequence = useRef(0),
@@ -321,6 +323,7 @@ export function useJournal(
           type: 'query',
           id,
           activity,
+          spendingStacks,
           filters: {
             ...filters,
             commodity: summary.commodities.includes(filters.commodity)
@@ -336,6 +339,7 @@ export function useJournal(
     loading,
     filters,
     activity,
+    spendingStacks,
     post,
     summary.commodities,
     summary.everydayCommodity,

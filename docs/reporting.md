@@ -92,12 +92,17 @@ register. Use Undo to retrace period and category selections.
 
 ### Spending by year
 
-Finances → Spending shows a chart when the selected dates cover multiple years with journal
-activity. Each bar sums the filtered monthly expenses, including refunds, in
-one commodity. Years without journal months are omitted. The first and last
-years can be partial. These are nominal amounts without inflation adjustment.
-Hover or focus a bar for the amount. Select it to narrow the date range, then
-use Undo to go back. Each page covers up to 20 years on a common scale.
+Finances → Spending stacks net expenses by account for each year in one
+commodity. The six categories with the largest sums of absolute yearly net
+amounts keep their colors across pages. Other categories are grouped separately
+above and below zero. Negative segments represent net refunds. Each page covers
+up to 20 years on a common scale. Years without journal months are omitted.
+Years may be partial and amounts are nominal.
+
+Hover or focus a column to read its amounts. Select a year label to narrow
+the dates, a named category in the legend to explore it across dates, or
+a named segment to do both. The next level shows child accounts and any
+direct postings separately. Use Undo to go back.
 
 Displayed amounts use shared positive, negative and neutral colors. The colors
 follow the numeric sign. A purchase can be positive in an expense account

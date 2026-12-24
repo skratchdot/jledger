@@ -404,6 +404,7 @@ export class JournalEngine {
     filters: Filters,
     cancelled = () => false,
     activity: ActivityRequest = false,
+    spendingStacks = false,
   ): Promise<Report | null> {
     const revision = ++this.queryRevision;
     const invalidRange = dateRangeError(filters.dateFrom, filters.dateTo);
@@ -427,6 +428,7 @@ export class JournalEngine {
         incomeAccounts: [],
         monthly: [],
         annual: [],
+        stacks: { keys: [], years: {}, other: false },
         annualIncome: [],
         savingsRate: null,
         mix: { rows: [], total: '0' },
@@ -438,6 +440,7 @@ export class JournalEngine {
       cancelled() || revision !== this.queryRevision || index !== this.index;
     const result = await index.query(snapshot, {
       activity,
+      spendingStacks,
       cancelled: stale,
       yieldControl: pause,
     });

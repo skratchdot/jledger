@@ -17,9 +17,14 @@ main.overview .filters {
 main.overview .report-tools {
   margin: 4px 0 16px;
 }
-main.overview .metric {
+main .metrics .metric {
   position: relative;
   overflow: hidden;
+}
+main:not(.overview) .metrics .metric:has(.total-trend) {
+  padding-bottom: 32px;
+}
+main.overview .metric {
   padding: 17px 18px 21px;
 }
 main.overview .metric strong {
