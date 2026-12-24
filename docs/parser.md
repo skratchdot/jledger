@@ -14,18 +14,18 @@ Track tested examples in the [compatibility chart](compatibility-chart.md).
 
 Use the [hledger journal manual](https://hledger.org/1.52/hledger.html#journal)
 and [Ledger manual](https://ledger-cli.org/docs.html) for candidate syntax.
-Use pinned executions for behavior. This planning list groups related forms.
+Use pinned executions for behavior. The table groups tested syntax and explicit boundaries.
 The [contract](compatibility.md) and [captures](conformance.md) define the
-tested subset. Backlog entries need probes even where a line appears to parse.
+tested subset. New forms need probes even where a line appears to parse.
 
-| Family              | Current evidence                                                                       | Remaining work or boundary                                                  |
+| Family              | Current evidence                                                                       | Boundary or separate reporting work                                         |
 | ------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | Source and comments | BOM, LF/CRLF, line, inline and block comments, star headings                           | [Excluded delimiters and blocks](compatibility.md#comment-boundaries)       |
 | Headers             | Primary and secondary dates, explicit and fallback years, status, code, payee and note | Alternate calendars and extended years                                      |
 | Postings            | Account paths, status, date overrides, virtual groups, real-only filtering             | Empty transactions excluded                                                 |
 | Amounts             | Signed exact decimals, grouping, inferred and explicit punctuation, quoted names, D    | Sign and escape boundaries, precision and rounding rules                    |
 | Balancing           | One omitted posting, including mixed amounts                                           | Conversions, [exact balancing](compatibility.md#exact-costs-and-rounding)   |
-| Costs               | Unit and total costs, signed refunds, exact two-commodity exchanges                    | Wider groups and dated rates                                                |
+| Costs               | Unit and total costs, signed refunds, exact two-commodity exchanges                    | Multiple residuals, dated rates and repeating split costs                   |
 | Running balances    | Standalone zero checks, direct and inclusive assignments and checks                    | Child-only extra commodities and overlapping dated assignments              |
 | Accounts            | Declarations, notes, strict checks, types, scopes, literal and anchored aliases        | General regex aliases and account rules                                     |
 | Files               | Repeated includes, journal prefix, component wildcards and independent roots           | Recursive patterns, quoted paths and explicit roots                         |
@@ -37,6 +37,15 @@ tested subset. Backlog entries need probes even where a line appears to parse.
 | External effects    | Read-only selected inputs                                                              | Exclude script execution, shell expansion and automatic network access      |
 | Other readers       | Journal input only                                                                     | CSV rules, timeclock and timedot belong to separate adapters                |
 
+### Reading the inventory
+
+The [chart](compatibility-chart.md) compares the recorded-journal corpus.
+The [exchange tests](../packages/core/src/assignments.test.ts) also cover
+assignment deltas, virtual groups and mixed omissions. Independent selected
+roots follow the [bundle policy](includes.md), with no second import of a
+referenced child. Market conversion paths and performance calculations are
+report features separate from parsing price directives.
+
 ## Recorded-journal scope
 
 The first explorer milestone reads explicit journal activity. The following
@@ -46,6 +55,10 @@ not claims that the input is invalid in every dialect.
 
 - [Automatic and periodic rules](compatibility.md#automatic-and-periodic-rules)
   need a choice of execution mode or forecast period.
+- Empty transactions, standalone conversion and quote directives (`C` and
+  `N`), external price databases, link directives and dated costs are
+  [tested exclusions](../packages/core/src/exclusions.test.ts). Use explicit
+  postings and journal `P` prices. No external data is loaded.
 - Inventory lots need cost basis, disposal and gain semantics. A brace cost,
   dated lot or label cannot be reduced to an ordinary exchange.
 - Expressions, definitions, checks, buckets, tag scopes and

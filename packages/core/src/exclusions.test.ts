@@ -9,6 +9,15 @@ import {
 // These are jledger scope decisions. Acceptance by another reader is
 // independent of whether jledger can safely calculate a complete report.
 const examples = [
+  ['empty transaction', '2025-01-01 Empty'],
+  ['commodity conversion directive', 'C 1 EUR = 1.2 USD'],
+  ['quote exclusion directive', 'N USD'],
+  ['external price database', 'price-db quotes.db'],
+  ['link directive', 'link receipt'],
+  [
+    'dated price',
+    '2025-01-01 Trade\n  shares  1 ABC @ 2 USD [2024-01-01]\n  cash',
+  ],
   ['cost lot', '2026-01-03 Trade\n  shares  2 ABC {10 USD}\n  cash'],
   ['dated lot', '2026-01-03 Trade\n  shares  2 ABC [2025-01-01]\n  cash'],
   ['lot label', '2026-01-03 Trade\n  shares  2 ABC (batch)\n  cash'],

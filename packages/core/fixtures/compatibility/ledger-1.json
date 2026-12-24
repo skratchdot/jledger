@@ -10732,5 +10732,174 @@
         "quantity": "1"
       }
     ]
+  },
+  "exchange-first-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "1"
+      }
+    ]
+  },
+  "exchange-last-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "1"
+      }
+    ]
+  },
+  "exchange-both-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "1"
+      }
+    ]
+  },
+  "exchange-split-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "3"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "4"
+      }
+    ]
+  },
+  "exchange-repeating-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "3"
+      }
+    ]
   }
 }

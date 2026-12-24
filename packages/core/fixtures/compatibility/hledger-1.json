@@ -15947,5 +15947,226 @@
         "quantity": "1"
       }
     ]
+  },
+  "exchange-first-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "1"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "total",
+        "commodity": "ABC",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "1"
+      }
+    ]
+  },
+  "exchange-last-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "total",
+        "commodity": "USD",
+        "quantity": "2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "1"
+      }
+    ]
+  },
+  "exchange-both-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "total",
+        "commodity": "USD",
+        "quantity": "2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "1"
+      }
+    ]
+  },
+  "exchange-split-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "3"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "0.5"
+      },
+      {
+        "postingIndex": 2,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "0.5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "4"
+      }
+    ]
+  },
+  "exchange-repeating-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "2"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "0.6666666667"
+      },
+      {
+        "postingIndex": 2,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "0.6666666667"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "3"
+      }
+    ]
   }
 }

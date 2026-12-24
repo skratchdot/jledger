@@ -152,3 +152,26 @@ test('a dated counterpart moves spending while its cash assignment stays in Janu
   );
   await expect(page.getByRole('table')).toHaveCount(0);
 });
+
+test('assigned cash infers a split price and blocks a repeating rate', async ({
+  page,
+}) => {
+  await page.goto('./');
+  const input = page.getByLabel('Import journal files');
+  await input.setInputFiles(
+    'packages/core/fixtures/compatibility/exchange-split-assignment.journal',
+  );
+  await page.getByRole('button', { name: '· Trade', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('inferred unit cost 0.50 USD');
+  await expect(dialog).toContainText('assigned');
+  await expect(dialog.locator('pre')).not.toContainText('@');
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await input.setInputFiles(
+    'packages/core/fixtures/compatibility/exchange-repeating-assignment.journal',
+  );
+  await expect(page.getByRole('alert')).toContainText(
+    'exchange-repeating-assignment.journal:1',
+  );
+  await expect(page.getByRole('table')).toHaveCount(0);
+});

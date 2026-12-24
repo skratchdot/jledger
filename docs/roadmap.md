@@ -45,8 +45,8 @@ the [streaming parser](parser.md). Extract fields as needed for each feature.
    assignment, source units and closing cash across an include.
 2. **Implemented — total and inclusive targets.** Keep strict checks for
    extra currencies held only by descendants.
-3. **Implemented — posting dates and account declarations.** All hledger-accepted
-   examples in these families now have posting and balance comparisons. Keep
+3. **Implemented — posting dates and account declarations.** Supported examples have posting and balance comparisons.
+   Account-local rules and overlapping dated assignments have tested exclusions. Keep
    invalid calendar dates and invalid type values visible as errors even when
    Ledger accepts the file.
 4. **Implemented — commodities, formats and aliases.** Preserve literal
@@ -69,20 +69,22 @@ the [streaming parser](parser.md). Extract fields as needed for each feature.
 10. **Implemented — assignments with priced counterparts.** Keep the original
     foreign units for account balances and infer the cash residual at cost.
 
-### Next parser work
+### Parser baseline and reporting handoff
 
-1. **Implicit conversions.** The exact two-commodity subset now has comparisons
-   for both posting orders, signed totals, split costs and an exact ten-place
-   rate. Investigate additional currencies with zero balances and interactions
-   with assignments. Keep inexact inferred rates blocked.
-2. **Selected-file includes.** Component wildcards now expand in source order
-   within the selected bundle. Quoted patterns remain errors in both pinned
-   tools. Review recursive patterns and explicit entry points separately.
-3. **Rules and prices.** Automatic postings and periodic templates have
-   separate diagnostics and pinned default report comparisons. Keep rule
-   execution and forecasts outside the recorded-journal milestone. Direct [journal prices](compatibility.md#market-prices)
-   now retain dates and original units. Test missing prices and direct quote
-   selection before building valuation reports.
+- [Implicit exchanges](compatibility.md#implicit-exchanges) cover both posting
+  orders, zero-net transfers, assignments and split costs. Repeating unit rates
+  and ambiguous multi-commodity resets require explicit prices.
+- [Includes](includes.md) use the selected file graph. Native reader prefixes
+  and component wildcards are supported. Recursive patterns and quoted targets
+  are rejected. Unreferenced files are independent roots.
+- [Account scopes](account-types.md#account-scopes), notes and optional strict
+  account, payee and tag checks are covered by the compatibility corpus.
+- Rules and projections remain outside recorded activity. [Statement tests](../packages/core/src/statements.test.ts)
+  verify direct valuations and missing or stale prices. Keep holdings in original
+  units when a complete valuation is unavailable.
+
+The [inventory](parser.md#language-inventory) records the current scope.
+Use new reference cases to expand it alongside reporting and explorer work.
 
 Keep the [blocked examples](compatibility-chart.md#blocked-examples) visible
 when adding new families. Four-digit dates remain a boundary until sorting,
@@ -102,10 +104,9 @@ exercise two files, income, foreign spending, a refund and a closing assertion.
 Use the same inputs for live comparisons and browser drill-down. Expect 2 EUR
 of spending and 2,097.65 USD in cash.
 
-**Before redesigning the website:** finish the parser and accounting work in
-the [language inventory](parser.md#language-inventory). Distinguish intentional
-exclusions from missing support and test both. Keep the current explorer usable
-as a way to verify imports, diagnostics and original entries.
+Keep the explorer usable for verifying imports, diagnostics and original
+entries as the reporting views expand. Preserve the same parser and exact
+balances across the CLI, worker and explorer.
 
 ## Query and reporting baseline
 
