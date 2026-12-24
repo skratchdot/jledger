@@ -20,7 +20,7 @@ does not establish equal amounts or dates.
 | Automatic and periodic rules | 4 | 0 | 3 | 2 | 3 | 0 |
 | Financial statements | 1 | 1 | 1 | 1 | 0 | 0 |
 | Market prices | 8 | 6 | 6 | 5 | 0 | 0 |
-| Costs | 22 | 15 | 18 | 18 | 3 | 1 |
+| Costs | 22 | 16 | 18 | 18 | 2 | 1 |
 | Balance assignments | 30 | 26 | 28 | 16 | 3 | 0 |
 | Assertions | 53 | 37 | 38 | 6 | 1 | 0 |
 | Posting dates | 35 | 29 | 29 | 24 | 1 | 11 |
@@ -30,12 +30,24 @@ does not establish equal amounts or dates.
 | Amount formats | 21 | 21 | 21 | 18 | 0 | 6 |
 | Precision | 6 | 6 | 6 | 6 | 0 | 0 |
 | Includes | 19 | 14 | 14 | 10 | 0 | 1 |
-| Accounts and types | 33 | 29 | 31 | 32 | 4 | 1 |
+| Accounts and types | 34 | 30 | 32 | 33 | 4 | 1 |
 | Aliases | 19 | 16 | 18 | 16 | 2 | 6 |
 | Posting status | 7 | 7 | 7 | 7 | 0 | 0 |
 | Zero balances | 16 | 15 | 15 | 13 | 0 | 0 |
 | Basic transactions | 4 | 3 | 3 | 3 | 0 | 0 |
-| Total | 371 | 301 | 315 | 249 | 24 | 44 |
+| Total | 372 | 303 | 316 | 250 | 23 | 44 |
+
+## Full example journals
+
+The [demo checks](conformance.md#full-example-journals) run separately from
+the counts above. Both pinned readers agree with jledger on the transaction
+and posting counts and every nonzero direct balance.
+
+<!-- prettier-ignore -->
+| Example | Transactions | Postings | Nonzero balances |
+| --- | ---: | ---: | ---: |
+| [hledger](../packages/examples/hledger-demo.journal) | 1,037 | 3,206 | 56 |
+| [Paisa](../packages/examples/paisa-demo.journal) | 2,333 | 4,666 | 21 |
 
 ## Optional declaration checks
 
@@ -66,7 +78,6 @@ also tracks features outside this corpus.
 | Automatic and periodic rules | [rule-invalid-automatic](../packages/core/fixtures/compatibility/rule-invalid-automatic.journal) | hledger | Default hledger output omits a rule whose generated postings would be unbalanced. |
 | Costs | [implicit-repeating-cost](../packages/core/fixtures/compatibility/implicit-repeating-cost.journal) | Both | Rounding required. Specify an exact total cost for each priced posting. |
 | Costs | [implicit-rounded-cost](../packages/core/fixtures/compatibility/implicit-rounded-cost.journal) | Both | The inferred price needs eleven decimal places. Write the exact unit cost explicitly. |
-| Costs | [rounded-unit-cost](../packages/core/fixtures/compatibility/rounded-unit-cost.journal) | Both | Three units at 0.3333 leave a 0.0001 USD residual. Use the agreed total cost. |
 | Balance assignments | [dated-dependent-assignment](../packages/core/fixtures/compatibility/dated-dependent-assignment.journal) | Both | The February 1 assignment would count a February 2 expense. Use explicit amounts. |
 | Balance assignments | [dated-target-assignment](../packages/core/fixtures/compatibility/dated-target-assignment.journal) | Ledger | An assignment target must use its transaction date. Remove the posting date. |
 | Balance assignments | [exchange-repeating-assignment](../packages/core/fixtures/compatibility/exchange-repeating-assignment.journal) | Both | The assigned cash delta implies a repeating split price. Write exact total costs. |

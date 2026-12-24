@@ -39,6 +39,22 @@ pnpm build
 pnpm dev
 ```
 
+### Example journals
+
+The [examples package](packages/examples/) includes two larger demos. Import
+either file in the explorer or run these commands after building.
+
+```sh
+pnpm jledger -f packages/examples/hledger-demo.journal check
+pnpm jledger -f packages/examples/paisa-demo.journal check
+```
+
+- [hledger demo](packages/examples/hledger-demo.journal) includes 1,037 transactions
+  and investment purchases [settled to cents](docs/compatibility.md#exact-costs-and-rounding).
+- [Paisa demo](packages/examples/paisa-demo.journal) includes 2,333 recorded
+  transactions. Its [recurring tags and budget](docs/compatibility.md#automatic-and-periodic-rules)
+  are retained separately from recorded amounts.
+
 ### Import journals
 
 Import/drop one or more UTF-8 journals.

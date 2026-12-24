@@ -19,7 +19,7 @@ marked high-precision fixtures use exact CSV evidence beyond the JSON limit.
 | UTF-8, BOM, LF/CRLF                                      | Supported; CLI rejects invalid UTF-8                                                                                                                                       |
 | Full dates                                               | `YYYY-M-D`, `YYYY/M/D`, `YYYY.M.D`; calendar-validated; [yearless headers](default-years.md) use a directive or caller default                                             |
 | Transaction description, status, code                    | [Payee and note](#payees-and-tags) with the full description retained                                                                                                      |
-| Indented postings, colon-separated account names         | Supported, including single spaces in names                                                                                                                                |
+| Indented postings, colon-separated account names         | Single spaces, slashes and [parenthesized labels](#virtual-postings)                                                                                                       |
 | Account/amount separator                                 | Two or more spaces or a tab                                                                                                                                                |
 | Posting status                                           | Explicit markers with transaction inheritance in explorer filters; see [posting status](posting-status.md)                                                                 |
 | Decimal quantities                                       | [Compact or spaced amounts](amount-formats.md#compact-amounts-and-signs) with exact signed decimals                                                                        |
@@ -45,7 +45,7 @@ marked high-precision fixtures use exact CSV evidence beyond the JSON limit.
 | Balance assignments                                      | [Direct and inclusive assignments](#costs-and-assignments) with priced or independently dated counterparts                                                                 |
 | [Virtual postings](#virtual-postings)                    | Parentheses exempt an amount from balancing. Brackets create a separate balancing group.                                                                                   |
 | Secondary dates                                          | [Transaction and posting metadata](posting-dates.md) visible in the inspector. Reports use primary dates.                                                                  |
-| Automatic/periodic transactions                          | [Rule diagnostics](#automatic-and-periodic-rules) pause reports at the header                                                                                              |
+| Automatic/periodic transactions                          | [Metadata rules and dated monthly plans](#automatic-and-periodic-rules) retained separately. Other rules pause reports.                                                    |
 | Account aliases                                          | Segment prefixes and restricted slash-delimited patterns with optional anchors. See [account aliases](account-aliases.md)                                                  |
 | [Notes](account-types.md#account-notes-and-rules)        | Indented note text and source lines preserved. Other account subdirectives disable reports.                                                                                |
 | [Strict checks](account-types.md#strict-account-checks)  | Optional exact declarations for all posted accounts, including virtual postings                                                                                            |
@@ -220,11 +220,25 @@ splitting the units across postings. An inferred rate rounded to ten places
 would leave a residual.
 
 Both pinned readers accept three units at 0.3333 USD against a payment of
-1.00 USD. jledger blocks the 0.0001 USD difference. If the agreed total is
-1.00 USD, write `3 ABC @@ 1.00 USD`. If the unit price is authoritative,
-record the actual adjustment separately. No tolerance applies to balancing.
+1.00 USD. jledger accepts the 0.0001 USD residual for a two-posting group
+with one explicit unit cost and one opposite settlement in the price
+commodity. The residual must be at most half a unit of the last written
+decimal place of the settlement, inclusive. For example, 1.00 allows
+0.005, while 1.0000 allows only 0.00005. The comparison uses integers.
+
+The written price, units and cash amount remain exact. The transaction has
+`roundedCost: true` and the journal counts these transactions in
+`roundedCostCount`. The CLI and explorer disclose the count. Total costs,
+split settlements, inferred amounts and assertions retain their exact checks.
 
 ## Virtual postings
+
+A label inside an account name is literal. For example,
+`expenses:reading:books/magazines:news stand (terminal)  3.25` posts a real,
+unitless expense of 3.25. The two spaces separate the account from its amount.
+Parentheses must balance within one path component. Account declarations and
+`apply account` prefixes follow the same rule. Only parentheses enclosing
+the whole posting account, as in `(memo:points)`, make it unbalanced virtual.
 
 ```journal
 2026-03-04 Groceries
@@ -347,10 +361,21 @@ assertions or introduce new choices in the spending currency selector.
 
 ## Automatic and periodic rules
 
-A top-level `=` starts an automatic posting rule. A top-level `~` starts
-a periodic template. jledger preserves each block in the original source
-and pauses every report. Each header produces one diagnostic, even for a
-long indented body. Validation resumes at the next independent entry.
+The [Paisa example](../packages/examples/paisa-demo.journal) illustrates
+two forms retained as structured metadata in `Journal.rules`.
+
+- A simple account selector such as `= Expenses:Rent` or a literal payee
+  pattern such as `= expr payee=~/Internet/` can carry indented tag comments.
+  The parser retains the selector, tags and source locations. It never runs
+  expressions or applies tags to transactions.
+- A dated template such as `~ Monthly from 2024-11-01 to 2025-01-01` retains
+  the date range and balanced single-commodity postings. At most one amount
+  may be omitted. Reports include only recorded activity and generate no
+  scheduled transactions.
+
+The CLI and explorer disclose these rules. Active aliases, account scopes,
+automatic financial postings, undated schedules and unsupported forms still
+produce a diagnostic at the rule header and disable reports.
 
 For example, the [automatic fee](../packages/core/fixtures/compatibility/rule-automatic.journal)
 leaves a 10 USD purchase at 10 USD in hledger’s default report but increases

@@ -29,6 +29,14 @@ async function journal(checks: DeclarationChecks = {}) {
   for (const d of result.diagnostics)
     process.stderr.write(`${d.file}:${d.line}: ${d.code}: ${d.message}\n`);
   assertValid(result);
+  if (result.roundedCostCount)
+    process.stderr.write(
+      `Checked ${result.roundedCostCount} unit-cost transaction(s) at settlement precision. Reports retain the original amounts.\n`,
+    );
+  if (result.rules?.length)
+    process.stderr.write(
+      `Retained ${result.rules.length} rule(s) as metadata. Reports exclude scheduled postings and do not apply automatic tags.\n`,
+    );
   if (result.hasWildcardIncludes)
     process.stderr.write(
       'Wildcard includes match only selected files. Check that you selected every expected file. Unreferenced files also contribute to totals.\n',

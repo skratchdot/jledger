@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./hledger-demo.journal": "./hledger-demo.journal",
+    "./paisa-demo.journal": "./paisa-demo.journal",
     "./demo.journal": "./demo.journal"
   }
 }

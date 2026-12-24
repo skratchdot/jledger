@@ -64,3 +64,106 @@ it('leaves commented rules and punctuation in descriptions alone', () => {
   expect(journal.diagnostics).toEqual([]);
   expect(journal.transactions[0]?.description).toBe('Sale ~ half = five');
 });
+
+const monthly = '~ Monthly from 2024-11-01 to 2025-01-01';
+it('retains comment selectors and dated monthly templates without applying them', () => {
+  const journal = parseJournal([
+    {
+      name: 'main',
+      text: `= expenses:food
+    ; Recurring: Food
+    ; Period: 1 * ?
+= expr payee=~/Sale/
+    ; Recurring: Sale
+${monthly}
+    expenses:food  15000.01 INR
+    assets:cash
+    expenses:tax  0.09 INR
+${sale}`,
+    },
+  ]);
+  expect(journal.diagnostics).toEqual([]);
+  expect(journal.rules).toMatchObject([
+    {
+      kind: 'automatic-rule',
+      source: { file: 'main', line: 1 },
+      selector: { kind: 'account', pattern: 'expenses:food' },
+      tags: [
+        { name: 'Recurring', value: 'Food', source: { line: 2 } },
+        { name: 'Period', value: '1 * ?', source: { line: 3 } },
+      ],
+    },
+    {
+      kind: 'automatic-rule',
+      selector: { kind: 'payee', pattern: 'Sale' },
+      tags: [{ name: 'Recurring', value: 'Sale' }],
+    },
+    {
+      kind: 'periodic-rule',
+      frequency: 'monthly',
+      from: '2024-11-01',
+      to: '2025-01-01',
+      postings: [
+        { account: 'expenses:food', inferred: false },
+        {
+          account: 'assets:cash',
+          source: { line: 8 },
+          inferred: true,
+          amount: { quantity: '-15000.10', commodity: 'INR' },
+        },
+        { account: 'expenses:tax', inferred: false },
+      ],
+    },
+  ]);
+  expect(journal.transactions).toHaveLength(1);
+  expect(journal.transactions[0]?.tags).toBeUndefined();
+  expect(journal.transactions[0]?.postings[0]?.tags).toBeUndefined();
+  expect(balances(journal)).toEqual(
+    balances(parseJournal([{ name: 'main', text: sale }])),
+  );
+});
+
+it('retains explicitly balanced templates at end of included file with inherited decimal marks', () => {
+  const journal = parseJournal([
+    { name: 'main', text: 'decimal-mark ,\ninclude child' },
+    { name: 'child', text: monthly + '\n  A  0,20 EUR\n  B  -0,20 EUR' },
+  ]);
+  expect(journal.diagnostics).toEqual([]);
+  expect(journal.rules).toMatchObject([
+    {
+      source: { file: 'child', line: 1 },
+      postings: [
+        { amount: { quantity: '0.20' } },
+        { amount: { quantity: '-0.20' } },
+      ],
+    },
+  ]);
+  expect(journal.transactions).toEqual([]);
+});
+
+it.each([
+  '= expr payee=~/.*/\n  ; Recurring: x',
+  '= expenses\n  ; Recurring: x\n  expenses:fee  1 USD\n  assets',
+  '= expenses\n  ; just a comment',
+  '= /expenses/\n  ; Recurring: x',
+  '~ monthly from 2024-02-30 to 2025-03-01\n  A  1 USD\n  B',
+  '~ monthly from 2025-03-01 to 2025-03-01\n  A  1 USD\n  B',
+  '~ monthly from 2025-03-01 to 2024-03-01\n  A  1 USD\n  B',
+  monthly + '\n  A  1 USD\n  B  -0.999999999999999999 USD',
+  monthly + '\n  A  1 USD\n  B  -1 EUR',
+  monthly + '\n  A  1 USD\n  B\n  C',
+  monthly + '\n  A  1 USD @ 2 EUR\n  B',
+  monthly + '\n  A  1 USD = 2 USD\n  B',
+  monthly + '\n  A  invalid\n  B',
+  monthly + '\n  A::B  1 USD\n  B',
+])('rejects unsafe or unsupported rule %s', (text) => {
+  const journal = parseJournal([{ name: 'main', text }]);
+  expect(journal.rules).toBeUndefined();
+  expect(journal.diagnostics).toMatchObject([
+    {
+      line: 1,
+      code: text.startsWith('=') ? 'automatic-rule' : 'periodic-rule',
+    },
+  ]);
+  expect(() => balances(journal)).toThrow('reports are disabled');
+});

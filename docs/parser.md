@@ -30,7 +30,7 @@ tested subset. New forms need probes even where a line appears to parse.
 | Accounts            | Declarations, notes, strict checks, types, scopes, literal and anchored aliases        | General regex aliases and account rules                                     |
 | Files               | Repeated includes, journal prefix, component wildcards and independent roots           | Recursive patterns, quoted paths and explicit roots                         |
 | Metadata            | Payees, tag declarations, attached values, inherited tags and exact tag filters        | [Declaration checks](compatibility.md#optional-metadata-checks), links      |
-| Rules               | Rule headers, source recovery and default report comparisons                           | Exclude automatic execution and scheduled projections                       |
+| Rules               | Tag-only selectors, dated monthly templates, source recovery and report comparisons    | Exclude automatic execution and scheduled projections                       |
 | Markets             | Dated P directives, direct prices and closing net asset valuation                      | Price databases, conversion paths and return calculations                   |
 | Inventory           | No lot accounting                                                                      | Ledger lot costs, dates, labels, basis, gains and booking                   |
 | Ledger extensions   | Outside current subset                                                                 | Expressions, definitions, checks, buckets, scoped tags, and time directives |
@@ -53,8 +53,9 @@ features remain excluded from reported results. Each exclusion produces
 a source diagnostic and disables reporting. These are product boundaries,
 not claims that the input is invalid in every dialect.
 
-- [Automatic and periodic rules](compatibility.md#automatic-and-periodic-rules)
-  need a choice of execution mode or forecast period.
+- Automatic financial postings and unsupported schedules need an execution
+  mode or forecast period. [Metadata rules and dated monthly templates](compatibility.md#automatic-and-periodic-rules)
+  remain separate from recorded transactions.
 - Empty transactions, standalone conversion and quote directives (`C` and
   `N`), external price databases, link directives and dated costs are
   [tested exclusions](../packages/core/src/exclusions.test.ts). Use explicit

@@ -15,7 +15,7 @@
     "lint": "oxlint --deny-warnings .",
     "lint:fix": "oxlint --fix .",
     "benchmark:excerpts": "node --expose-gc --import tsx scripts/benchmark-excerpts.mjs",
-    "test:compatibility": "pnpm --filter @jledger/core build && node scripts/compatibility.mjs"
+    "test:compatibility": "pnpm --filter @jledger/core build && node scripts/compatibility.mjs && node scripts/demo-compatibility.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",

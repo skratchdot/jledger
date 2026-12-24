@@ -29,7 +29,9 @@ export type {
   AccountDeclaration,
   AccountClassification,
 } from './account-types.js';
-import { add, isZero, negate } from './decimal.js';
+import { add, isZero, negate, withinHalfUnit } from './decimal.js';
+import { parseRule, type RuleBlock, type JournalRule } from './rules.js';
+export type { JournalRule } from './rules.js';
 import { scanJournalLines } from './syntax.js';
 import { resolveIncludes } from './includes.js';
 import { checkBalanceAssertions } from './assertions.js';
@@ -121,6 +123,7 @@ export interface Posting {
   source: Location;
 }
 export interface Transaction {
+  roundedCost?: true;
   tags?: Tag[];
   date: string;
   /** Optional secondary date following = in the header. */
@@ -153,6 +156,10 @@ export interface MetadataDeclaration {
 }
 
 export interface Journal {
+  /** Transactions balanced at the written precision of a unit cost counterpart. */
+  roundedCostCount?: number;
+  /** Source metadata only. Rules never modify recorded transactions. */
+  rules?: JournalRule[];
   prices: MarketPrice[];
   hasWildcardIncludes?: true;
   metadataDeclarations: MetadataDeclaration[];
@@ -178,6 +185,43 @@ export interface ParseJournalOptions {
   strictAccounts?: boolean;
   strictPayees?: boolean;
   strictTags?: boolean;
+}
+
+// A virtual wrapper belongs to the whole posting and is stripped first.
+// Parentheses within a path component can be part of its literal name.
+function invalidAccountDelimiters(name: string): boolean {
+  if (name.startsWith('(') || /[[\]=]/.test(name)) return true;
+  let depth = 0;
+  for (const char of name) {
+    if (char === '(') depth++;
+    if (char === ')') {
+      if (!depth) return true;
+      depth--;
+    }
+    if (char === ':' && depth) return true;
+  }
+  return depth !== 0;
+}
+
+// hledger and Ledger test the cost residual at the cash posting's precision.
+// Never change the written price, the quantity, or the cash balance.
+function matchesSettlementPrecision(
+  group: PendingPosting[],
+  totals: Map<string, string>,
+) {
+  if (group.length !== 2 || totals.size !== 1) return false;
+  const priced = group.find((p) => p.cost?.kind === 'unit');
+  const cash = group.find((p) => !p.cost)?.amount;
+  if (
+    !priced?.amount ||
+    !cash ||
+    priced.amount.commodity === cash.commodity ||
+    isZero(cash.quantity) ||
+    isZero(priced.amount.quantity) ||
+    priced.amount.quantity.startsWith('-') === cash.quantity.startsWith('-')
+  )
+    return false;
+  return withinHalfUnit(totals.get(cash.commodity)!, cash.quantity);
 }
 
 export function parseJournal(
@@ -328,10 +372,14 @@ export function parseJournal(
       [...totals.values()].some((total) => !isZero(total)) &&
       !inferExchange(group, totals)
     ) {
+      if (matchesSettlementPrecision(group, totals)) {
+        current.roundedCost = true;
+        return true;
+      }
       error(
         current.source,
         'unbalanced',
-        'Balance real and bracketed postings separately. Costs must balance exactly. Write an explicit unit or total cost when the inferred price would require rounding.',
+        'Balance real and bracketed postings separately. Check the cost and settlement precision. Write an explicit unit or total cost when the inferred price would require rounding.',
       );
       return false;
     }
@@ -348,7 +396,22 @@ export function parseJournal(
     let txErrors = 0;
     let continuationPosting: PendingPosting | undefined;
     let blockComment = false;
-    let inUnsupportedRule = false;
+    let ruleBlock: RuleBlock | undefined;
+    const finishRule = () => {
+      if (!ruleBlock) return;
+      const rule =
+        context.scope || context.aliases ? null : parseRule(ruleBlock, context);
+      if (rule) (journal.rules ??= []).push(rule);
+      else
+        error(
+          ruleBlock.source,
+          ruleBlock.kind,
+          ruleBlock.kind === 'automatic-rule'
+            ? 'Automatic posting rules can change recorded amounts. Only tag comments on simple account or payee selectors are supported as metadata.'
+            : 'Periodic templates require a dated monthly range and balanced single-commodity postings. Only plain, unaliased accounts are supported.',
+        );
+      ruleBlock = undefined;
+    };
     const finish = () => {
       continuationPosting = undefined;
       if (!tx) return;
@@ -387,6 +450,8 @@ export function parseJournal(
         if (!balanceGroup(current, real) || !balanceGroup(current, balanced))
           return;
       } else if (!balanceGroup(current, current.postings)) return;
+      if (current.roundedCost)
+        journal.roundedCostCount = (journal.roundedCostCount ?? 0) + 1;
       journal.transactions.push({
         ...current,
         postings: current.postings as Posting[],
@@ -397,10 +462,14 @@ export function parseJournal(
       lastLine = node.line;
       const raw = source.text.slice(node.bodyStart, node.bodyEnd);
       const location = { file: source.name, line: node.line };
-      // One diagnostic on the rule header covers its indented body. A new
-      // top-level line resumes validation even without a blank separator.
-      if (inUnsupportedRule && /^\s/.test(raw)) continue;
-      inUnsupportedRule = false;
+      if (ruleBlock) {
+        if (/^\s/.test(raw)) {
+          const text = raw.trim();
+          if (text) ruleBlock.lines.push({ text, source: location });
+          continue;
+        }
+        finishRule();
+      }
       const postingComment = node.kind === 'comment' && /^\s+;/.test(raw);
       // Only an uninterrupted chain of indented semicolon comments belongs to a posting.
       if (!postingComment) continuationPosting = undefined;
@@ -492,14 +561,12 @@ export function parseJournal(
         commodityBlock = undefined;
         finish();
         if (node.kind === 'automatic-rule' || node.kind === 'periodic-rule') {
-          inUnsupportedRule = true;
-          error(
-            location,
-            node.kind,
-            node.kind === 'automatic-rule'
-              ? 'Automatic posting rules can change recorded amounts. Import a journal with the intended postings written explicitly.'
-              : 'Periodic templates describe scheduled activity. Import recorded transactions separately from projections.',
-          );
+          ruleBlock = {
+            kind: node.kind,
+            header: raw.trimEnd(),
+            source: location,
+            lines: [],
+          };
           continue;
         }
         if (/^apply account(?:\s|$)/.test(raw)) {
@@ -507,7 +574,8 @@ export function parseJournal(
           const prefix = (context.scope?.prefix ?? '') + name + ':';
           if (
             !name ||
-            /[;[\]()=\t]| {2}/.test(name) ||
+            /[;\t]| {2}/.test(name) ||
+            invalidAccountDelimiters(name) ||
             name.split(':').some((part) => !part || part.trim() !== part) ||
             prefix.length > 1024
           ) {
@@ -665,7 +733,7 @@ export function parseJournal(
           if (
             (delimiter &&
               body[delimiter.index + delimiter[0].length] !== ';') ||
-            /[[\]()=]/.test(account) ||
+            invalidAccountDelimiters(account) ||
             account.split(':').some((part) => !part.trim())
           ) {
             error(
@@ -848,7 +916,7 @@ export function parseJournal(
         if (
           !account ||
           account.trim() !== account ||
-          /[[\]()=]/.test(account) ||
+          invalidAccountDelimiters(account) ||
           account.split(':').some((p) => !p.trim())
         ) {
           error(
@@ -949,6 +1017,7 @@ export function parseJournal(
         continuationPosting = posting;
       }
     }
+    finishRule();
     finish();
     if (blockComment)
       error(

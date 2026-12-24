@@ -67,3 +67,13 @@ export function exactUnitPrice(total: string, units: string): string | null {
     .replace(/0+$/, '')
     .replace(/\.$/, '');
 }
+
+/** Compare twice the absolute residual to one unit of the written precision. */
+export function withinHalfUnit(residual: string, written: string): boolean {
+  const [n, scale] = parts(residual);
+  const [, precision] = parts(written);
+  return (
+    scale > precision &&
+    (n < 0n ? -n : n) * 2n <= 10n ** BigInt(scale - precision)
+  );
+}

@@ -1,4 +1,5 @@
 [
+  { "id": "account-parentheses", "supported": true },
   {
     "id": "everyday",
     "supported": true
@@ -2192,9 +2193,8 @@
   },
   {
     "id": "rounded-unit-cost",
-    "supported": false,
+    "supported": true,
     "costs": true,
-    "captureReferenceReports": true,
     "referenceAcceptance": { "hledger": true, "ledger": true }
   },
   {

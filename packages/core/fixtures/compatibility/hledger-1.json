@@ -1,4 +1,35 @@
 {
+  "account-parentheses": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Reading",
+        "account": "expenses:reading:books/magazines:news stand (terminal)",
+        "commodity": "",
+        "quantity": "3.25"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Reading",
+        "account": "assets:cash",
+        "commodity": "",
+        "quantity": "-3.25"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "",
+        "quantity": "-3.25"
+      },
+      {
+        "account": "expenses:reading:books/magazines:news stand (terminal)",
+        "commodity": "",
+        "quantity": "3.25"
+      }
+    ]
+  },
   "everyday": {
     "accepted": true,
     "postings": [

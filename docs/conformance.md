@@ -521,6 +521,17 @@ A daily hledger valuation probe with 5 EUR and two same-day quotes of
 2 USD at 21:30 and 3 USD at 09:00 in that source order yields 15 USD.
 The corresponding unit test checks that the second quote wins.
 
+## Full example journals
+
+In addition to the chart fixtures, `pnpm test:compatibility` compares
+the [two bundled demo journals](../packages/examples/) to both pinned readers.
+The hledger demo has 1,037 transactions, 3,206 postings and 56 nonzero direct
+balances. Paisa has 2,333 transactions, 4,666 postings and 21 nonzero direct
+balances. Ledger register counts include zero postings. Balance comparisons
+use original units and extra display precision for INR. The comparison
+excludes exact zeros, which the default reference balance reports omit.
+The demos are checked separately from the small syntax examples.
+
 ## Automatic and periodic rules
 
 The harness captures default posting lists and direct balances for accepted
@@ -549,6 +560,6 @@ has one explicit cost. hledger 1.52 print JSON returns 0.0004882812 USD.
 The harness preserves that value in `jsonUnitCost` and uses `prices --infer-market-prices`
 for the eleven-place rate. It verifies the single price row against the posting
 date, units and cost commodity before comparing the exact rate with jledger.
-Ledger verifies original quantities and balances. The two rounded examples in
-the [chart](compatibility-chart.md) retain both reference reports while jledger
-requires a diagnostic and disables reports.
+Ledger verifies original quantities and balances. The [rounded settlement](../packages/core/fixtures/compatibility/rounded-unit-cost.journal)
+retains the exact explicit unit price and cash posting. A split exchange
+that needs a rounded inferred price still produces a diagnostic.
