@@ -41,7 +41,7 @@ marked high-precision fixtures use exact CSV evidence beyond the JSON limit.
 | Direct balance assertions (`=`, `==`)                    | Explicit posting amounts; exact direct-account checks; `==` also requires all other commodities to be zero in effective posting-date order; see [semantics](assertions.md) |
 | Total inclusive assertions (`==*`)                       | Strict explicit-amount checks across all descendant commodities; see [hledger acceptance difference](assertions.md#strict-total-inclusive-assertions)                      |
 | Single-commodity inclusive assertions (`=*`)             | Explicit posting amounts; exact running account-plus-descendant checks at colon boundaries; other commodities are unchecked; see [semantics](assertions.md)                |
-| Balance assignments                                      | [Direct `=` assignments](#costs-and-assignments) in header-dated transactions without costs                                                                                |
+| Balance assignments                                      | [Direct and inclusive assignments](#costs-and-assignments) in header-dated transactions without costs                                                                      |
 | Virtual/balanced virtual postings                        | Error                                                                                                                                                                      |
 | Secondary dates, automatic/periodic transactions         | Error                                                                                                                                                                      |
 | Literal account aliases                                  | Source-ordered segment prefixes with file/include scope; see [account aliases](account-aliases.md)                                                                         |
@@ -130,10 +130,24 @@ refund returns 1.40 USD. Cost annotations affect balancing and inference only.
 Reports and assertions use original units. No price lookup or market valuation
 occurs. A single omitted counterpart must resolve to one commodity.
 
-An omitted amount before `=` sets a direct account's balance in the target
-commodity. The posting is the exact difference from its previous balance.
+Omit a posting amount to set the balance with an assignment. The operator
+determines which prior balances contribute to the calculation.
+
+| Operator | Scope                   | Other commodities                     |
+| -------- | ----------------------- | ------------------------------------- |
+| `=`      | Direct                  | Unchanged                             |
+| `=*`     | Account and descendants | Unchanged                             |
+| `==`     | Direct                  | Must already sum to zero individually |
+| `==*`    | Account and descendants | Must already sum to zero individually |
+
+If checking holds 20 USD and its parent holds 12 USD, assigning the parent
+`=* 30 USD` posts −2 USD to the parent. A direct `= 30 USD` posts +18 USD.
+A total assignment that would also clear another currency requires multiple
+amounts on a posting. Clear that currency explicitly first.
+
+The posting is the exact difference from its previous balance.
 A zero change produces a unitless zero. Processing follows effective date and
 then expanded source order, while inspection preserves the original file order.
 Assignment transactions require a common header date and cannot contain posting
-date overrides or costs. Use explicit quantities for total or inclusive checks.
+date overrides or costs. An earlier omitted counterpart within the assigned scope is ambiguous.
 Ambiguous or unbalanced assignments disable reports.

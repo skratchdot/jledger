@@ -40,13 +40,13 @@ the [syntax contract](compatibility.md) to explain what users can rely on.
 Target hledger 1.52 first and document Ledger 3.3.2 differences. Preserve
 the [streaming parser](parser.md). Extract fields as needed for each feature.
 
-1. **Implemented — [explicit costs and direct assignments](compatibility.md#costs-and-assignments).**
+1. **Implemented — [explicit costs and balance assignments](compatibility.md#costs-and-assignments).**
    Keep the foreign-purchase and refund browser regression, which verifies
    assignment, source units and closing cash across an include.
-2. **Next — total and inclusive assignments.** Capture target balances across
-   descendants, commodity resets and same-day ordering. Validate mixed-commodity
-   counterparts against both tools before enabling them.
-3. **Then — posting dates and account declarations.** Triage each blocked
+2. **Implemented — total and inclusive targets.** Keep mixed resets disabled
+   until one source posting can carry multiple commodities through the parser,
+   index and reports. Never drop an adjustment to another currency.
+3. **Next — posting dates and account declarations.** Triage each blocked
    example against the manuals and pinned tools. Separate valid syntax from
    ambiguous input and intentional restrictions. Prioritize common forms
    accepted by both references.
@@ -58,19 +58,49 @@ unsupported financial forms. Update the contract and inventory in the same PR.
 Preserve source round trips, worker cancellation and the 200,000-transaction
 browser regression.
 
-**First usable milestone:** verify a synthetic multi-file household journal
-with income, refunds, foreign-currency spending, assignments and dated assertions.
-Require exact postings and balances, explain any reference differences and
-confirm drill-down in the browser. Resume everyday explorer improvements at
-that point. Track remaining [language gaps](parser.md#language-inventory)
-separately, including automatic transactions, market prices and lots.
+**Household regression:** the [opening balance and salary](../packages/core/fixtures/compatibility/household-assignment.journal)
+and [travel purchases](../packages/core/fixtures/compatibility/trip.journal)
+exercise two files, income, foreign spending, a refund and a closing assertion.
+Use the same inputs for live comparisons and browser drill-down. Expect 2 EUR
+of spending and 2,097.65 USD in cash.
+
+**Before redesigning the website:** finish the parser and accounting work in
+the [language inventory](parser.md#language-inventory). Distinguish intentional
+exclusions from missing support and test both. Keep the current explorer usable
+as a way to verify imports, diagnostics and original entries.
+
+## Query and reporting baseline
+
+Make the browser-safe library answer financial questions independently of the
+UI. Test period boundaries, hierarchy, structured search, income and expenses,
+cash flow, balance sheets, commodity holdings, valuation and comparisons.
+Check that every aggregate reconciles to the matching postings. Keep indexing
+and reporting in the worker and return bounded pages.
 
 ## Milestone 2 — a great everyday finance workspace
 
-Design the navigation around overview, register, accounts and reports. Make
-periods, filters and queries linkable. Start with useful income and spending
-defaults, then drill from each chart to matching postings and original source.
-Keep search and reporting in the worker with bounded result windows.
+Start on Overview with income, spending, savings and prior-month changes.
+Show top categories, large recent purchases and net worth when valuation
+is available. Pick a useful period from the loaded journal and explain the
+choice. A first visit should require no query syntax.
+
+| Area        | Views                                                      |
+| ----------- | ---------------------------------------------------------- |
+| Activity    | Transactions, calendar, payees and tags                    |
+| Finances    | Income, spending, cash flow and savings                    |
+| Accounts    | Account tree, assets, liabilities and net worth            |
+| Investments | Portfolio, holdings, performance and prices                |
+| Reports     | Income statement, balance sheet, budget and custom reports |
+| Journal     | Files, original source and diagnostics                     |
+| Settings    | Display, defaults and privacy                              |
+
+Use a shared filter model for visual controls and text queries. Support relative
+dates, grouping periods, account trees, payees, description, amounts, commodities,
+tags, status, source files, exclusions and saved searches. Preserve the scope
+through category, month, transaction and source drill-down. Browser Back should
+restore the previous view without leaking journal details into URLs.
+
+### Existing features and remaining work
 
 - [Previous calendar month comparisons](explorer-filters.md#previous-calendar-month-comparison)
   now show exact income/spending/count changes under shared filters and link back

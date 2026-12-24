@@ -6363,5 +6363,114 @@
         "quantity": "7.25"
       }
     ]
+  },
+  "direct-total-prior-assignment": {
+    "accepted": false
+  },
+  "inclusive-prior-assignment": {
+    "accepted": false
+  },
+  "inclusive-total-prior-assignment": {
+    "accepted": false
+  },
+  "mixed-reset-assignment": {
+    "accepted": false
+  },
+  "household-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-01",
+        "description": "Opening",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "100"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Opening",
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-100"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Salary",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "2000"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Salary",
+        "account": "income:salary",
+        "commodity": "USD",
+        "quantity": "-2000"
+      },
+      {
+        "date": "2024-01-02",
+        "description": "Lunch",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "date": "2024-01-02",
+        "description": "Lunch",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-3.75"
+      },
+      {
+        "date": "2024-01-03",
+        "description": "Refund",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "-1"
+      },
+      {
+        "date": "2024-01-03",
+        "description": "Refund",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "1.4"
+      },
+      {
+        "date": "2024-01-04",
+        "description": "Check",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "0"
+      },
+      {
+        "date": "2024-01-04",
+        "description": "Check",
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "0"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "2097.65"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-100"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "2"
+      },
+      {
+        "account": "income:salary",
+        "commodity": "USD",
+        "quantity": "-2000"
+      }
+    ]
   }
 }

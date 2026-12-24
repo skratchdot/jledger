@@ -1,42 +1,41 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 test('cash assignments and foreign purchases keep units and exact cash in the inspector', async ({
   page,
 }) => {
   await page.goto('./');
-  const file = (name: string, text: string) => ({
+  const file = (name: string) => ({
     name,
     mimeType: 'text/plain',
-    buffer: Buffer.from(text),
+    buffer: readFileSync(
+      new URL(
+        '../../packages/core/fixtures/compatibility/' + name,
+        import.meta.url,
+      ),
+    ),
   });
   await page
     .getByLabel('Import journal files')
     .setInputFiles([
-      file(
-        'main.journal',
-        '2024-01-01 Opening\n  assets:cash  = 100 USD\n  equity:opening\ninclude trip.journal\n2024-01-04 Check\n  assets:cash  0 USD = 97.65 USD\n  equity:opening\n',
-      ),
-      file(
-        'trip.journal',
-        '2024-01-02 Lunch\n  expenses:food  3 EUR @ 1.25 USD\n  assets:cash\n2024-01-03 Refund\n  expenses:food  -1 EUR @@ 1.40 USD\n  assets:cash\n',
-      ),
+      file('household-assignment.journal'),
+      file('trip.journal'),
     ]);
-  await expect(
-    page.getByRole('button', { name: '· Lunch', exact: true }),
-  ).toBeVisible();
+  const commodity = page.getByLabel('Commodity', { exact: true });
+  await commodity.selectOption('EUR');
+  await expect(page.getByLabel('Filtered totals')).toContainText('2.00 EUR');
   const dialog = page.getByRole('dialog');
-  for (const [name, amount, detail] of [
-    ['Lunch', '3.00 EUR', 'unit cost 1.25 USD'],
-    ['Refund', '-1.00 EUR', 'total cost 1.40 USD'],
-    ['Opening', '100.00 USD', 'assigned'],
-    ['Check', '0.00 USD', 'balance checked: 97.65 USD'],
+  for (const [name, amount, detail, currency] of [
+    ['Lunch', '3.00 EUR', 'unit cost 1.25 USD', 'EUR'],
+    ['Refund', '-1.00 EUR', 'total cost 1.40 USD', 'EUR'],
+    ['Opening', '100.00 USD', 'assigned', 'USD'],
+    ['Salary', '2,000.00 USD', 'assets:cash', 'USD'],
+    ['Check', '0.00 USD', 'balance checked: 2,097.65 USD', 'USD'],
   ] as const) {
-    await page
-      .getByLabel('Commodity', { exact: true })
-      .selectOption(amount.slice(-3));
+    await commodity.selectOption(currency);
     await page.getByRole('button', { name: '· ' + name, exact: true }).click();
     await expect(dialog.locator('dd').first()).toContainText(amount);
-    await expect(dialog.locator('dd').first()).toContainText(detail);
+    await expect(dialog.locator('dl')).toContainText(detail);
     await page.getByRole('button', { name: 'Close', exact: true }).click();
   }
 });

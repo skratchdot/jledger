@@ -136,6 +136,12 @@ function exactHledgerPostings(tool, prefix, postings) {
       'CSV/JSON posting identity differs',
     );
     assert.match(row[8], /^-?\d+(?:\.\d+)?$/, 'Non-decimal CSV quantity');
+    if (posting.quantity === null)
+      assert.equal(
+        quantity(row[8]),
+        '0',
+        'Expected zero for empty JSON amount',
+      );
     return { ...posting, quantity: quantity(row[8]) };
   });
 }
@@ -208,7 +214,10 @@ for (const tool of tools) {
     ];
     const parsed = run(tool, [
       ...prefix,
-      ...(tool.name === 'ledger' ? ['csv'] : ['print', '-O', 'json']),
+      // Ledger hides all-zero transactions by default, including assertions.
+      ...(tool.name === 'ledger'
+        ? ['csv', ...(fixture.emptyPostings ? ['--empty'] : [])]
+        : ['print', '-O', 'json']),
     ]);
     const entry = { accepted: parsed.status === 0 };
     const expectedAcceptance =
@@ -245,8 +254,10 @@ for (const tool of tools) {
               .sort((a, b) => a.tindex - b.tindex)
               .flatMap((t) =>
                 t.tpostings.flatMap((p) =>
-                  p.pamount.map((a) => {
-                    if (fixture.costs && a.acost) {
+                  // An unchanged assignment has [] in JSON but a unitless
+                  // zero in CSV. Retain its identity for exact CSV verification.
+                  (p.pamount.length ? p.pamount : [null]).map((a) => {
+                    if (fixture.costs && a?.acost) {
                       assert(['UnitCost', 'TotalCost'].includes(a.acost.tag));
                       costs.push({
                         postingIndex,
@@ -259,7 +270,9 @@ for (const tool of tools) {
                       date: p.pdate ?? t.tdate,
                       description: t.tdescription,
                       account: p.paccount,
-                      ...hledgerAmount(a),
+                      ...(a
+                        ? hledgerAmount(a)
+                        : { commodity: '', quantity: null }),
                     };
                   }),
                 ),
@@ -276,10 +289,18 @@ for (const tool of tools) {
         );
         entry.postings = exactHledgerPostings(tool, prefix, entry.postings);
         exactStyles = exactHledgerStyles(entry.postings);
+      } else {
+        assert(
+          entry.postings.every((p) => p.quantity !== null),
+          'Empty JSON posting requires exactHledger CSV verification',
+        );
       }
       entry.postings.sort((a, b) => a.date.localeCompare(b.date));
       // Some reference row selection uses inclusive totals even with a direct
       // amount expression. Marked fixtures request --empty to retain those rows.
+      // A Ledger balance can have several lots of the same commodity.
+      // Strip lot annotations for unvalued unit totals before quantity().
+      const direct = fixture.costs ? 'strip(amount)' : 'amount';
       const report = run(tool, [
         ...prefix,
         'balance',
@@ -289,7 +310,7 @@ for (const tool of tools) {
         ...(tool.name === 'ledger'
           ? [
               '--format',
-              '%(quoted(account)),%(quoted(quantity(amount))),%(quoted(commodity(amount)))\n',
+              `%(quoted(account)),%(quoted(quantity(${direct}))),%(quoted(commodity(${direct})))\n`,
             ]
           : ['-O', 'json']),
       ]);

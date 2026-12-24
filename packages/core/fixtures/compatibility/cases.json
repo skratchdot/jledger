@@ -894,7 +894,10 @@
   },
   {
     "id": "total-assignment",
-    "supported": false
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    }
   },
   {
     "id": "total-inclusive",
@@ -1018,7 +1021,7 @@
   },
   {
     "id": "inclusive-assignment",
-    "supported": false,
+    "supported": true,
     "referenceAcceptance": {
       "hledger": true,
       "ledger": false
@@ -1474,10 +1477,11 @@
   },
   {
     "id": "inclusive-total-assignment",
-    "supported": false,
+    "supported": true,
     "referenceAcceptance": {
       "ledger": false
-    }
+    },
+    "exactHledger": true
   },
   {
     "id": "inclusive-total-dates",
@@ -1528,5 +1532,45 @@
   {
     "id": "prior-activity-assignment",
     "supported": true
+  },
+  {
+    "id": "direct-total-prior-assignment",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    },
+    "hierarchy": ["hledger"]
+  },
+  {
+    "id": "inclusive-prior-assignment",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    },
+    "hierarchy": ["hledger"]
+  },
+  {
+    "id": "inclusive-total-prior-assignment",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    },
+    "hierarchy": ["hledger"]
+  },
+  {
+    "id": "mixed-reset-assignment",
+    "supported": false,
+    "referenceAcceptance": {
+      "hledger": true,
+      "ledger": false
+    }
+  },
+  {
+    "id": "household-assignment",
+    "supported": true,
+    "sources": ["household-assignment.journal", "trip.journal"],
+    "costs": true,
+    "exactHledger": true,
+    "emptyPostings": true
   }
 ]

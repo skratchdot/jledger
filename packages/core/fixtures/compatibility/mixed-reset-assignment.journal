@@ -1,0 +1,9 @@
+2026-02-01 Opening
+  assets:cash  12 USD
+  equity:opening  -12 USD
+  assets:cash  4 EUR
+  equity:opening  -4 EUR
+
+2026-02-02 Clear other currencies
+  assets:cash  == 10 USD
+  expenses:adjustment

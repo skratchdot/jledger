@@ -81,8 +81,8 @@ with no inclusive assertions skip this path. This is not a new depth/memory SLA.
 
 ## Unsupported forms
 
-[Direct assignments and posting costs](compatibility.md#costs-and-assignments) are supported.
-Total and inclusive assignments, costs in assertion targets and expressions remain errors. Use `==*` without spaces inside the operator;
+[Balance assignments and posting costs](compatibility.md#costs-and-assignments) are supported.
+Multi-commodity resets, costs in assertion targets and expressions remain errors. Use `==*` without spaces inside the operator;
 spaced `== *`, repeated stars and extra equals signs remain errors.
 Grouped/comma quantities require a compatible [explicit amount format](amount-formats.md)
 on both sides; undeclared grouping is not guessed. These forms change semantics and are never treated
@@ -187,4 +187,4 @@ Core/worker/browser cases protect repeated and overlapping checks, source order,
 exact fine/large quantities, empty/named commodity separation, bounded diagnostics,
 source drill-down and all-report failure for an extra currency outside the selected
 UI scope. Details label valid checks as including subaccounts and all commodities.
-Total inclusive assignments, costs in assertion targets, secondary dates and malformed operators remain errors.
+Multi-commodity resets, costs in assertion targets, secondary dates and malformed operators remain errors.

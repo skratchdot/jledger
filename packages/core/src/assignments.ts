@@ -24,14 +24,50 @@ export function resolveAssignments(
   assignments: AssignmentTransaction[],
 ): Diagnostic[] {
   const pending = new Set(assignments);
-  const running = new Map<string, Map<string, string>>();
+  interface Scope {
+    amounts: Map<string, string>;
+    // Only total assignments need every commodity and a nonzero index.
+    nonzero?: Set<string>;
+  }
+  const direct = new Map<string, Scope>();
+  const inclusive = new Map<string, Scope>();
+  const scopesFor = (posting: PendingPosting) =>
+    posting.balanceAssertionInclusive ? inclusive : direct;
   for (const transaction of assignments) {
-    for (const { account, amount, balanceAssertion } of transaction.postings) {
-      if (!amount && balanceAssertion) {
-        if (!running.has(account)) running.set(account, new Map());
-        running.get(account)!.set(balanceAssertion.commodity, '0');
+    for (const posting of transaction.postings) {
+      if (posting.amount || !posting.balanceAssertion) continue;
+      const scopes = scopesFor(posting);
+      let scope = scopes.get(posting.account);
+      if (!scope) {
+        scope = { amounts: new Map() };
+        scopes.set(posting.account, scope);
+      }
+      scope.amounts.set(posting.balanceAssertion.commodity, '0');
+      if (posting.balanceAssertionTotal) scope.nonzero ??= new Set();
+    }
+  }
+
+  // A child can contribute to several assigned ancestors. Index each account
+  // once and apply each original posting directly to every matching scope.
+  const targets = new Map<string, Scope[]>();
+  function targetsFor(account: string): Scope[] {
+    const cached = targets.get(account);
+    if (cached) return cached;
+    const result: Scope[] = [];
+    const own = direct.get(account);
+    if (own) result.push(own);
+    if (inclusive.size) {
+      let path = account;
+      while (path) {
+        const scope = inclusive.get(path);
+        if (scope) result.push(scope);
+        const separator = path.lastIndexOf(':');
+        if (separator < 0) break;
+        path = path.slice(0, separator);
       }
     }
+    targets.set(account, result);
+    return result;
   }
   const events: ({ date: string } & (
     | { posting: Posting }
@@ -42,7 +78,12 @@ export function resolveAssignments(
       events.push({ date: transaction.date, transaction });
     } else {
       for (const posting of transaction.postings) {
-        if (running.get(posting.account)?.has(posting.amount.commodity)) {
+        if (
+          targetsFor(posting.account).some(
+            (scope) =>
+              scope.nonzero || scope.amounts.has(posting.amount.commodity),
+          )
+        ) {
           events.push({
             date: effectivePostingDate(posting, transaction.date),
             posting,
@@ -53,11 +94,16 @@ export function resolveAssignments(
   }
   events.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 
-  function apply(account: string, amount: Amount) {
-    const tracked = running.get(account);
-    const prior = tracked?.get(amount.commodity);
-    if (prior !== undefined)
-      tracked!.set(amount.commodity, add(prior, amount.quantity));
+  function apply(account: string, { commodity, quantity }: Amount) {
+    for (const { amounts, nonzero } of targetsFor(account)) {
+      if (!nonzero && !amounts.has(commodity)) continue;
+      const next = add(amounts.get(commodity) ?? '0', quantity);
+      amounts.set(commodity, next);
+      if (nonzero) {
+        if (isZero(next)) nonzero.delete(commodity);
+        else nonzero.add(commodity);
+      }
+    }
   }
 
   function fail(source: Location, message: string): Diagnostic[] {
@@ -95,12 +141,22 @@ export function resolveAssignments(
           omitted = posting;
           continue;
         }
-        if (omitted?.account === posting.account)
+        const scope = scopesFor(posting).get(posting.account)!;
+        if (omitted && targetsFor(omitted.account).includes(scope))
           return fail(
             posting.source,
-            'An earlier omitted amount on the assigned account makes its prior balance ambiguous.',
+            'An earlier omitted amount in the assigned scope makes its prior balance ambiguous.',
           );
-        const prior = running.get(posting.account)!.get(target.commodity)!;
+        if (
+          posting.balanceAssertionTotal &&
+          scope.nonzero &&
+          scope.nonzero.size > (scope.nonzero.has(target.commodity) ? 1 : 0)
+        )
+          return fail(
+            posting.source,
+            'Clear other nonzero commodities explicitly before a total balance assignment.',
+          );
+        const prior = scope.amounts.get(target.commodity)!;
         const quantity = add(target.quantity, negate(prior));
         // hledger represents an unchanged assignment as a unitless zero.
         posting.amount = isZero(quantity)

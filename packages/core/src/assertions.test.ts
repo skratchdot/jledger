@@ -106,7 +106,7 @@ describe('plain balance assertions', () => {
     ['10 USD === 10 USD', 'balance-assertion-syntax'],
     ['10 USD =** 10 USD', 'balance-assertion-syntax'],
     ['10 USD ==** 10 USD', 'balance-assertion-syntax'],
-    ['== 10 USD', 'balance-assignment'],
+    ['== 10 USD @ 1 EUR', 'balance-assertion-syntax'],
     ['10 USD =', 'balance-assertion-syntax'],
     ['10 USD = 10 USD = 10 USD', 'balance-assertion-syntax'],
     ['10 USD = 10 USD @ 1 EUR', 'balance-assertion-syntax'],

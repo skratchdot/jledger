@@ -5039,7 +5039,35 @@
     "accepted": false
   },
   "total-assignment": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-01",
+        "description": "Assignment",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Assignment",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
   },
   "total-inclusive": {
     "accepted": true,
@@ -5820,7 +5848,35 @@
     "accepted": false
   },
   "inclusive-assignment": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-01",
+        "description": "Purchase",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Purchase",
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
   },
   "inclusive-space": {
     "accepted": false
@@ -8815,7 +8871,49 @@
     "accepted": false
   },
   "inclusive-total-assignment": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-01",
+        "description": "Opening",
+        "account": "assets:bank:checking",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Opening",
+        "account": "equity:usd",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "date": "2024-01-03",
+        "description": "Check",
+        "account": "assets:bank",
+        "commodity": "",
+        "quantity": "0"
+      },
+      {
+        "date": "2024-01-03",
+        "description": "Check",
+        "account": "equity:usd",
+        "commodity": "",
+        "quantity": "0"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:bank:checking",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "account": "equity:usd",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ]
   },
   "inclusive-total-dates": {
     "accepted": true,
@@ -9123,6 +9221,456 @@
         "account": "expenses:food",
         "commodity": "USD",
         "quantity": "7.25"
+      }
+    ]
+  },
+  "direct-total-prior-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "12.25"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "assets:bank:checking",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-32.25"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust direct balance",
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "-3.75"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust direct balance",
+        "account": "expenses:fees",
+        "commodity": "USD",
+        "quantity": "3.75"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "8.5"
+      },
+      {
+        "account": "assets:bank:checking",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-32.25"
+      },
+      {
+        "account": "expenses:fees",
+        "commodity": "USD",
+        "quantity": "3.75"
+      }
+    ],
+    "rollups": [
+      {
+        "account": "assets",
+        "commodity": "USD",
+        "quantity": "28.5"
+      },
+      {
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "28.5"
+      },
+      {
+        "account": "assets:bank:checking",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "account": "equity",
+        "commodity": "USD",
+        "quantity": "-32.25"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-32.25"
+      },
+      {
+        "account": "expenses",
+        "commodity": "USD",
+        "quantity": "3.75"
+      },
+      {
+        "account": "expenses:fees",
+        "commodity": "USD",
+        "quantity": "3.75"
+      }
+    ]
+  },
+  "inclusive-prior-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "12.25"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "assets:bank:checking",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "assets:banking",
+        "commodity": "USD",
+        "quantity": "99"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-131.25"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust parent with checking",
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "-2.25"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust parent with checking",
+        "account": "expenses:fees",
+        "commodity": "USD",
+        "quantity": "2.25"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "account": "assets:bank:checking",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "account": "assets:banking",
+        "commodity": "USD",
+        "quantity": "99"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-131.25"
+      },
+      {
+        "account": "expenses:fees",
+        "commodity": "USD",
+        "quantity": "2.25"
+      }
+    ],
+    "rollups": [
+      {
+        "account": "assets",
+        "commodity": "USD",
+        "quantity": "129"
+      },
+      {
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "30"
+      },
+      {
+        "account": "assets:bank:checking",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "account": "assets:banking",
+        "commodity": "USD",
+        "quantity": "99"
+      },
+      {
+        "account": "equity",
+        "commodity": "USD",
+        "quantity": "-131.25"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-131.25"
+      },
+      {
+        "account": "expenses",
+        "commodity": "USD",
+        "quantity": "2.25"
+      },
+      {
+        "account": "expenses:fees",
+        "commodity": "USD",
+        "quantity": "2.25"
+      }
+    ]
+  },
+  "inclusive-total-prior-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "12.25"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "assets:bank:checking",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "assets:bank:savings:reserve",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-37.25"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust parent with nested accounts",
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "2.75"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust parent with nested accounts",
+        "account": "income:interest",
+        "commodity": "USD",
+        "quantity": "-2.75"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "15"
+      },
+      {
+        "account": "assets:bank:checking",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "account": "assets:bank:savings:reserve",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-37.25"
+      },
+      {
+        "account": "income:interest",
+        "commodity": "USD",
+        "quantity": "-2.75"
+      }
+    ],
+    "rollups": [
+      {
+        "account": "assets",
+        "commodity": "USD",
+        "quantity": "40"
+      },
+      {
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "40"
+      },
+      {
+        "account": "assets:bank:checking",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "account": "assets:bank:savings",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "account": "assets:bank:savings:reserve",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "account": "equity",
+        "commodity": "USD",
+        "quantity": "-37.25"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-37.25"
+      },
+      {
+        "account": "income",
+        "commodity": "USD",
+        "quantity": "-2.75"
+      },
+      {
+        "account": "income:interest",
+        "commodity": "USD",
+        "quantity": "-2.75"
+      }
+    ]
+  },
+  "mixed-reset-assignment": {
+    "accepted": true
+  },
+  "household-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-01",
+        "description": "Opening",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "100"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Opening",
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-100"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Salary",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "2000"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Salary",
+        "account": "income:salary",
+        "commodity": "USD",
+        "quantity": "-2000"
+      },
+      {
+        "date": "2024-01-02",
+        "description": "Lunch",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "date": "2024-01-02",
+        "description": "Lunch",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-3.75"
+      },
+      {
+        "date": "2024-01-03",
+        "description": "Refund",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "-1"
+      },
+      {
+        "date": "2024-01-03",
+        "description": "Refund",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "1.4"
+      },
+      {
+        "date": "2024-01-04",
+        "description": "Check",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "0"
+      },
+      {
+        "date": "2024-01-04",
+        "description": "Check",
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "0"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 4,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "1.25"
+      },
+      {
+        "postingIndex": 6,
+        "kind": "total",
+        "commodity": "USD",
+        "quantity": "-1.4"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "2097.65"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-100"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "2"
+      },
+      {
+        "account": "income:salary",
+        "commodity": "USD",
+        "quantity": "-2000"
       }
     ]
   }

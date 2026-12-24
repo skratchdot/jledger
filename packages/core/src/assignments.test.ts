@@ -141,3 +141,116 @@ alias wallet = assets:cash
     expect(() => balances(journal)).toThrow('reports are disabled');
   });
 });
+
+describe('inclusive and total balance assignments', () => {
+  it.each([
+    ['==', '9.50'],
+    ['=*', '5.25'],
+    ['==*', '5.25'],
+  ])(
+    'uses chronological balances and exact account boundaries for %s',
+    (operator, expected) => {
+      const journal = parse(`2024-01-03 Target
+  A  ${operator} 11 USD
+  Equity
+
+2024-01-04 Earlier postings
+  A  1.50 USD  ; [2024-01-01]
+  A:Bank  2 USD  ; [2024-01-02]
+  A:Bank:Cash  2.25 USD  ; [2024-01-02]
+  AB:Bank  15 USD  ; [2024-01-01]
+  A:Later  1 USD
+  Equity
+`);
+      expect(journal.diagnostics).toEqual([]);
+      expect(journal.transactions[0]!.postings[0]).toMatchObject({
+        amount: { quantity: expected, commodity: 'USD' },
+        balanceAssertion: { quantity: '11', commodity: 'USD' },
+        inferred: true,
+      });
+    },
+  );
+
+  it('updates direct and overlapping inclusive scopes exactly once for every assigned delta', () => {
+    const journal = parse(`2024-01-01 Adjust
+  A:B:C  2 USD
+  A:B  =* 6 USD
+  A  ==* 10 USD
+  A  == 3 USD
+  offset
+`);
+    expect(journal.diagnostics).toEqual([]);
+    expect(
+      journal.transactions[0]!.postings.map((p) => p.amount.quantity),
+    ).toEqual(['2', '4', '4', '-1', '-9']);
+  });
+
+  it('ignores other commodities for partial assignments and excludes children for direct total assignments', () => {
+    const journal = parse(`2024-01-01 Opening
+  A:C  3 EUR
+  offset
+
+2024-01-02 Adjust
+  A  =* 5 USD
+  A  == 8 USD
+  offset
+`);
+    expect(journal.diagnostics).toEqual([]);
+    expect(
+      journal.transactions[1]!.postings.map((p) => p.amount.quantity),
+    ).toEqual(['5', '3', '-8']);
+  });
+
+  it('accepts canceled balances across children and represents no change with unitless zero', () => {
+    const journal = parse(`2024-01-01 Opening
+  A:C  3 EUR
+  A:D  -3 EUR
+  A:E  2 USD
+  offset  -2 USD
+
+2024-01-02 Adjust
+  A  ==* 2 USD
+  offset
+`);
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.transactions[1]!.postings[0]!.amount).toEqual({
+      quantity: '0',
+      commodity: '',
+    });
+  });
+
+  it.each([
+    ['A', '=='],
+    ['A', '==*'],
+    ['A:C', '==*'],
+  ])('rejects an outstanding commodity in %s for %s', (account, operator) => {
+    const journal = parse(`2024-01-01 Opening
+  ${account}  0.000000000000000001 EUR
+  offset
+
+2024-01-02 Target
+  A  ${operator} 2 USD
+  offset
+`);
+    expect(journal.diagnostics[0]).toMatchObject({
+      code: 'balance-assignment',
+      line: 6,
+    });
+    expect(() => balances(journal)).toThrow('reports are disabled');
+  });
+
+  it.each(['=*', '==*'])(
+    'refuses an earlier unresolved descendant amount for %s',
+    (operator) => {
+      const journal = parse(`2024-01-01 Adjust
+  A:B:C
+  A  ${operator} 2 USD
+`);
+      expect(journal.diagnostics[0]).toMatchObject({
+        code: 'balance-assignment',
+        line: 3,
+      });
+      expect(() => balances(journal)).toThrow('reports are disabled');
+    },
+  );
+});

@@ -1,0 +1,10 @@
+2024-01-01 Opening
+  assets:cash  = 100 USD
+  equity:opening
+2024-01-01 Salary
+  assets:cash  2000 USD
+  income:salary
+include trip.journal
+2024-01-04 Check
+  assets:cash  0 USD = 2097.65 USD
+  equity:opening
