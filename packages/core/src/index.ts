@@ -1,3 +1,5 @@
+import { attachTags, type Tag } from './tags.js';
+export { createPostingTagResolver, type Tag } from './tags.js';
 import {
   inferAmounts,
   resolveAssignments,
@@ -86,6 +88,7 @@ export interface Amount {
 }
 export type Status = '' | '*' | '!';
 export interface Posting {
+  tags?: Tag[];
   /** Parentheses exempt this posting from balancing. Brackets balance separately. */
   virtual?: 'unbalanced' | 'balanced';
   account: string;
@@ -115,6 +118,7 @@ export interface Posting {
   source: Location;
 }
 export interface Transaction {
+  tags?: Tag[];
   date: string;
   /** Optional secondary date following = in the header. */
   date2?: string;
@@ -204,6 +208,7 @@ export function parseJournal(
     comment: string,
     location: Location,
   ) => {
+    attachTags(declaration, comment, location);
     if (declaration.type) return;
     const parsed = parseAccountTypeComment(comment);
     if (parsed.error) {
@@ -375,6 +380,11 @@ export function parseJournal(
       const semicolon = raw.indexOf(';');
       if (tx && /^\s/.test(raw) && semicolon >= 0) {
         const comment = raw.slice(semicolon + 1);
+        if (postingComment) {
+          if (!tx.postings.length) attachTags(tx, comment, location);
+          else if (continuationPosting)
+            attachTags(continuationPosting, comment, location);
+        }
         if (hasPostingDateSyntax(comment)) {
           // Before the first posting, an indented comment belongs to the header.
           if (postingComment && !tx.postings.length) continue;
@@ -664,6 +674,7 @@ export function parseJournal(
           source: location,
           postings: [],
         };
+        if (semicolon >= 0) attachTags(tx, raw.slice(semicolon + 1), location);
       } else {
         if (
           !tx &&
@@ -809,6 +820,8 @@ export function parseJournal(
           inferred: !parsed,
           source: location,
         };
+        if (semicolon >= 0)
+          attachTags(posting, raw.slice(semicolon + 1), location);
         tx.postings.push(posting);
         continuationPosting = posting;
       }

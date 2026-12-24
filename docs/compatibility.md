@@ -207,6 +207,28 @@ the complete description in either case.
 A payee declaration runs to the first semicolon. A tag name is one token,
 so put whitespace before a trailing comment. Declarations are informational.
 The parser retains duplicates and locations through includes, accepts
-undeclared names and rejects unsupported indented rules. General tag
-values, inheritance, strict name checking and tag queries remain outside
-this subset.
+undeclared names and rejects unsupported indented rules. Strict name checking
+and tag queries remain outside this subset.
+
+### Attached tags
+
+```journal
+account expenses  ; budget:household
+2026-03-04 Corner Café  ; project:office
+  expenses:food  12.50 USD  ; receipt:, note: team lunch
+    ; paid: card
+  assets:cash
+```
+
+The project belongs to the transaction. The food posting has an empty
+receipt flag, a note, a payment method and an inherited budget. A comma
+starts another field. Colons inside values are preserved. Indented
+semicolon comments can continue the header, a posting or an account
+declaration. Dates and account types still use their own validation rules.
+
+Posting tags retain their written order and duplicates. The resolver adds
+account tags from the posting account up to its parents, keeping only the
+first inherited occurrence of each name and value pair and skipping pairs
+already on the posting. Transaction tags stay separate. The inspector shows
+the first 50 entries with their source locations and indicates overflow.
+The original journal remains unchanged.

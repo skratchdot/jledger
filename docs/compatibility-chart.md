@@ -15,7 +15,7 @@ does not establish equal amounts or dates.
 | Feature | Cases | jledger | hledger 1.52 | Ledger 3.3.2 | Blocked | Ledger differences |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Virtual postings | 15 | 11 | 11 | 10 | 2 | 0 |
-| Payees and tags | 8 | 6 | 6 | 6 | 0 | 0 |
+| Payees and tags | 15 | 13 | 13 | 13 | 0 | 0 |
 | Costs | 10 | 8 | 8 | 8 | 0 | 1 |
 | Balance assignments | 16 | 16 | 16 | 3 | 0 | 0 |
 | Assertions | 51 | 36 | 37 | 5 | 1 | 0 |
@@ -31,7 +31,7 @@ does not establish equal amounts or dates.
 | Posting status | 7 | 7 | 7 | 7 | 0 | 0 |
 | Zero balances | 16 | 15 | 15 | 13 | 0 | 0 |
 | Basic transactions | 4 | 3 | 3 | 3 | 0 | 0 |
-| Total | 300 | 250 | 254 | 193 | 13 | 42 |
+| Total | 307 | 257 | 261 | 200 | 13 | 42 |
 
 ## Blocked examples
 

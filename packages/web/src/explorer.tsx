@@ -1299,6 +1299,39 @@ export function Explorer() {
               );
             })}
           </dl>
+          {selected.detailTags.length > 0 && (
+            <section aria-label="Journal tags">
+              <h3>Tags</h3>
+              <ul className="detail-tags">
+                {selected.detailTags.map((tag, i) => (
+                  <li key={i}>
+                    <span>
+                      <strong>{tag.name}</strong>
+                      {tag.value && `: ${tag.value}`}
+                    </span>
+                    <small>
+                      {tag.postingIndex === undefined ? (
+                        'Transaction'
+                      ) : (
+                        <>
+                          Posting {tag.postingIndex + 1} ·{' '}
+                          {selected.postings[tag.postingIndex]!.account}
+                          {tag.inherited && ' (inherited)'}
+                        </>
+                      )}{' '}
+                      · {tag.source.file}:{tag.source.line}
+                    </small>
+                  </li>
+                ))}
+              </ul>
+              {selected.tagsTruncated && (
+                <p>
+                  Showing the first {selected.detailTags.length} tags. More tags
+                  are present in the journal.
+                </p>
+              )}
+            </section>
+          )}
           <h3>Original source</h3>
           <pre>{selected.excerpt}</pre>
         </dialog>

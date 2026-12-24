@@ -13375,5 +13375,371 @@
   },
   "metadata-empty-tag": {
     "accepted": false
+  },
+  "metadata-tags-inline": {
+    "accepted": true,
+    "attachedTags": [
+      {
+        "transaction": [
+          ["project", "home"],
+          ["trip", "Spring break"]
+        ],
+        "postings": [
+          {
+            "account": "expenses:food",
+            "tags": [
+              ["category", "produce"],
+              ["organic", ""]
+            ]
+          },
+          {
+            "account": "assets:cash",
+            "tags": []
+          }
+        ]
+      }
+    ],
+    "postings": [
+      {
+        "date": "2026-05-01",
+        "description": "Market | Vegetables",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      },
+      {
+        "date": "2026-05-01",
+        "description": "Market | Vegetables",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      }
+    ]
+  },
+  "metadata-tags-continuation": {
+    "accepted": true,
+    "attachedTags": [
+      {
+        "transaction": [
+          ["project", "home"],
+          ["trip", "Spring break"]
+        ],
+        "postings": [
+          {
+            "account": "expenses:food",
+            "tags": [
+              ["method", "cash"],
+              ["category", "produce"],
+              ["organic", ""]
+            ]
+          },
+          {
+            "account": "assets:cash",
+            "tags": [["location", "Wallet"]]
+          }
+        ]
+      }
+    ],
+    "postings": [
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      },
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      }
+    ]
+  },
+  "metadata-tags-duplicate": {
+    "accepted": true,
+    "attachedTags": [
+      {
+        "transaction": [
+          ["project", "A"],
+          ["project", "B"],
+          ["project", "A"]
+        ],
+        "postings": [
+          {
+            "account": "expenses:food",
+            "tags": [
+              ["item", "lemon"],
+              ["item", "apple"],
+              ["item", "lemon"]
+            ]
+          },
+          {
+            "account": "assets:cash",
+            "tags": []
+          }
+        ]
+      }
+    ],
+    "postings": [
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      },
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      }
+    ]
+  },
+  "metadata-tags-empty": {
+    "accepted": true,
+    "attachedTags": [
+      {
+        "transaction": [
+          ["travel", ""],
+          ["reimbursable", ""],
+          ["receipt", ""]
+        ],
+        "postings": [
+          {
+            "account": "expenses:food",
+            "tags": [
+              ["lunch", ""],
+              ["note", "after school"],
+              ["meal", ""]
+            ]
+          },
+          {
+            "account": "assets:cash",
+            "tags": [["wallet", ""]]
+          }
+        ]
+      }
+    ],
+    "postings": [
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      },
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      }
+    ]
+  },
+  "metadata-tags-nested": {
+    "accepted": true,
+    "attachedTags": [
+      {
+        "transaction": [],
+        "postings": [
+          {
+            "account": "expenses:food:produce",
+            "tags": [
+              ["group", "fruit"],
+              ["group", "groceries"],
+              ["aisle", "fresh"],
+              ["group", "living"],
+              ["budget", "essential"]
+            ]
+          },
+          {
+            "account": "assets:cash",
+            "tags": []
+          }
+        ]
+      }
+    ],
+    "postings": [
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "expenses:food:produce",
+        "commodity": "USD",
+        "quantity": "4"
+      },
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "account": "expenses:food:produce",
+        "commodity": "USD",
+        "quantity": "4"
+      }
+    ]
+  },
+  "metadata-tags-repeated": {
+    "accepted": true,
+    "attachedTags": [
+      {
+        "transaction": [],
+        "postings": [
+          {
+            "account": "expenses:food",
+            "tags": [
+              ["group", "living"],
+              ["food", ""],
+              ["group", "groceries"],
+              ["aisle", "fresh"]
+            ]
+          },
+          {
+            "account": "assets:cash",
+            "tags": []
+          }
+        ]
+      }
+    ],
+    "postings": [
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      },
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      }
+    ]
+  },
+  "metadata-tags-account-continuation": {
+    "accepted": true,
+    "attachedTags": [
+      {
+        "transaction": [],
+        "postings": [
+          {
+            "account": "expenses:food",
+            "tags": [
+              ["owner", "Alex"],
+              ["section", "grocery"],
+              ["category", "food"]
+            ]
+          },
+          {
+            "account": "assets:cash",
+            "tags": []
+          }
+        ]
+      }
+    ],
+    "postings": [
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      },
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      }
+    ]
   }
 }

@@ -8666,5 +8666,222 @@
   },
   "metadata-empty-tag": {
     "accepted": false
+  },
+  "metadata-tags-inline": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-05-01",
+        "description": "Market | Vegetables",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      },
+      {
+        "date": "2026-05-01",
+        "description": "Market | Vegetables",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      }
+    ]
+  },
+  "metadata-tags-continuation": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      },
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      }
+    ]
+  },
+  "metadata-tags-duplicate": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      },
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      }
+    ]
+  },
+  "metadata-tags-empty": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      },
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      }
+    ]
+  },
+  "metadata-tags-nested": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "expenses:food:produce",
+        "commodity": "USD",
+        "quantity": "4"
+      },
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "account": "expenses:food:produce",
+        "commodity": "USD",
+        "quantity": "4"
+      }
+    ]
+  },
+  "metadata-tags-repeated": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      },
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      }
+    ]
+  },
+  "metadata-tags-account-continuation": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      },
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      }
+    ]
   }
 }

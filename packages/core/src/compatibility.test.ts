@@ -10,12 +10,14 @@ import {
   isZero,
   accountHierarchy,
   createAccountTypeResolver,
+  createPostingTagResolver,
   matchesAccountType,
   balances,
   effectivePostingDate,
   effectivePostingStatus,
   parseJournal,
   splitDescription,
+  type Tag,
 } from './index.js';
 
 const canonical = (value: string) => {
@@ -54,6 +56,22 @@ describe('compatibility corpus v1 (captured hledger 1.52 / Ledger 3.3.2)', () =>
         return;
       }
       expect(journal.diagnostics).toEqual([]);
+      if (fixture.attachedTags) {
+        const expected = hledger[fixture.id as keyof typeof hledger];
+        const tagsFor = createPostingTagResolver(journal);
+        const pair = ({ name, value }: Tag) => [name, value];
+        expect(
+          journal.transactions.map((t) => ({
+            transaction: (t.tags ?? []).map(pair),
+            postings: t.postings.map((p) => ({
+              account: p.account,
+              tags: tagsFor(p).map(pair),
+            })),
+          })),
+        ).toEqual(
+          'attachedTags' in expected ? expected.attachedTags : undefined,
+        );
+      }
       if (fixture.metadata) {
         const expected = hledger[fixture.id as keyof typeof hledger];
         const unique = (values: string[]) => [...new Set(values)].sort();

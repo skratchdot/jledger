@@ -295,6 +295,17 @@ for (const tool of tools) {
             '$1"$2"',
           ),
         ).sort((a, b) => a.tindex - b.tindex);
+        if (fixture.attachedTags) {
+          // Keep tag pairs in reference order, including repeated names and
+          // empty values. ptags includes account tags but excludes ttags.
+          entry.attachedTags = transactions.map((t) => ({
+            transaction: t.ttags,
+            postings: t.tpostings.map((p) => ({
+              account: p.paccount,
+              tags: p.ptags,
+            })),
+          }));
+        }
         if (fixture.secondaryDates) {
           // Preserve explicit dates separately, including missing markers.
           entry.secondaryDates = transactions.map((t) => ({
