@@ -103,6 +103,7 @@ export interface Report {
   incomeAccounts: [string, string][];
   savingsRate: string | null;
   mix: ReturnType<typeof spendingMix>;
+  annualSurplus: { year: string; value: string }[];
   annualIncome: { year: string; value: string }[];
   stacks: ReturnType<typeof annualStacks>;
   annual: { year: string; value: string }[];
@@ -559,6 +560,12 @@ export function createReportIndex(journal: Journal) {
       month,
       value: negate(monthlyIncome.get(month) ?? '0'),
     }));
+    const monthlySurplus = scopedMonths.map((month) => ({
+      month,
+      value: negate(
+        add(monthlyIncome.get(month) ?? '0', monthly.get(month) ?? '0'),
+      ),
+    }));
     const report: Report = {
       savingsRate: percentage(surplus, shownIncome),
       mix: spendingMix(categories, filters.account),
@@ -599,12 +606,8 @@ export function createReportIndex(journal: Journal) {
       monthly: monthlyRows,
       stacks: annualStacks(byYear, categories, filters.account),
       annual: annualSpending(monthlyRows),
-      monthlySurplus: scopedMonths.map((month) => ({
-        month,
-        value: negate(
-          add(monthlyIncome.get(month) ?? '0', monthly.get(month) ?? '0'),
-        ),
-      })),
+      monthlySurplus,
+      annualSurplus: annualSpending(monthlySurplus),
       monthlyIncome: incomeRows,
     };
     return { report, matches, runningTotals };

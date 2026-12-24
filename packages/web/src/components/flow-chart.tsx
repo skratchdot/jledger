@@ -15,8 +15,7 @@ const compact = new Intl.NumberFormat('en-US', {
 
 // Only geometry and tick labels are approximate. Keep a common scale across
 // pages, normalizing before conversion even for extreme decimal exponents.
-function dimensions(rows: readonly Flow[]) {
-  const values = rows.flatMap((row) => [row.income, row.spending]);
+export function dimensions(values: string[]) {
   const heights = chartPercentages(values);
   const peak = values[heights.indexOf(100)]?.replace(/^[-+]/, '') ?? '1';
   const digits = peak.replace('.', '');
@@ -77,7 +76,10 @@ export function FlowChart({
   const highlight = focused ?? hovered;
   const active =
     highlight && visible.includes(highlight) ? highlight : undefined;
-  const { zero, ticks, heights } = useMemo(() => dimensions(rows), [rows]);
+  const { zero, ticks, heights } = useMemo(
+    () => dimensions(rows.flatMap((row) => [row.income, row.spending])),
+    [rows],
+  );
   return (
     <section
       className="panel flow-chart"

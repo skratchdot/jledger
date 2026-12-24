@@ -1,6 +1,8 @@
 import { Money } from './components/money';
 import { monthBounds } from '@jledger/core';
 import { useLayoutEffect, useState } from 'react';
+import { chartPercentages } from './chart-scale';
+import { navigate } from './use-workspace';
 import { commodityLabel } from './commodity-label';
 import { Button } from './components/ui/button';
 import {
@@ -9,7 +11,7 @@ import {
   type StatementPage,
 } from './journal-engine';
 import type { useJournal } from './use-journal';
-import { MonthlyBudgetPanel } from './monthly-budget';
+import { MonthlyBudgetPanel, EmptyBudget } from './monthly-budget';
 import './finances.css';
 
 interface FinancesProps {
@@ -41,7 +43,10 @@ export function Finances({ engine, onAccount, path }: FinancesProps) {
   const valuation = all || prices || path === '/accounts/net-worth';
   const cash = all || path === '/finances/cash-flow';
   const balance =
-    all || path === '/reports/balance-sheet' || path === '/accounts/net-worth';
+    all ||
+    path === '/reports/balance-sheet' ||
+    path === '/accounts/net-worth' ||
+    path === '/investments/holdings';
   const holdings = all || path === '/investments/holdings';
   const { summary, requestStatement, statement, statementError } = engine;
   const { months, statementCommodities: commodities = summary.commodities } =
@@ -110,6 +115,12 @@ export function Finances({ engine, onAccount, path }: FinancesProps) {
     setBudgetOffset(0);
     setPriceOffset(0);
   }
+  function selectCommodity(value: string) {
+    setCommodity(value);
+    setOffset(0);
+    setBudgetOffset(0);
+    setPriceOffset(0);
+  }
   const amount = (quantity: string) => (
     <Money quantity={quantity} commodity={commodity} />
   );
@@ -117,117 +128,114 @@ export function Finances({ engine, onAccount, path }: FinancesProps) {
   const pageEnd = statement ? statement.offset + statement.positions.length : 0;
   return (
     <div className="finances">
-      <div className="finances-controls">
-        <label>
-          Statement month
-          <select value={month} onChange={(e) => selectMonth(e.target.value)}>
-            {months.map((m) => (
-              <option key={m} value={m}>
-                {labelMonth(m)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Reporting commodity
-          <select
-            value={commodity}
-            onChange={(e) => {
-              setCommodity(e.target.value);
-              setOffset(0);
-              setBudgetOffset(0);
-              setPriceOffset(0);
-            }}
-          >
-            {commodities.map((c) => (
-              <option key={c} value={c}>
-                {commodityLabel(c)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <p>
-          Full journal through <time dateTime={through}>{through}</time>
-        </p>
-      </div>
+      <div className="statement-toolbar panel">
+        <div className="finances-controls">
+          <label>
+            Statement month
+            <select value={month} onChange={(e) => selectMonth(e.target.value)}>
+              {months.map((m) => (
+                <option key={m} value={m}>
+                  {labelMonth(m)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Reporting commodity
+            <select
+              value={commodity}
+              onChange={(e) => selectCommodity(e.target.value)}
+            >
+              {commodities.map((c) => (
+                <option key={c} value={c}>
+                  {commodityLabel(c)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p>
+            Full journal through <time dateTime={through}>{through}</time>
+          </p>
+        </div>
 
-      <nav className="statement-periods" aria-label="Statement periods">
-        <p>
-          {latestUnit ? (
-            <>
-              Latest posting in <strong>{commodityLabel(commodity)}</strong> ·{' '}
-              {labelMonth(latestUnit)}
-            </>
-          ) : (
-            'This commodity appears only in prices.'
-          )}
-          {latestUnit !== latestJournal && (
-            <> · Latest journal month is {labelMonth(latestJournal)}</>
-          )}
-        </p>
-        {months.length > 1 && (
-          <div>
-            <Button
-              variant="outline"
-              size="sm"
-              aria-label={
-                previous
-                  ? `Previous posting month, ${labelMonth(previous)}`
-                  : 'Previous posting month'
-              }
-              disabled={!previous}
-              onClick={() => previous && selectMonth(previous)}
-            >
-              ← {previous ? labelMonth(previous) : 'Earlier'}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              aria-label={
-                next
-                  ? `Next posting month, ${labelMonth(next)}`
-                  : 'Next posting month'
-              }
-              disabled={!next}
-              onClick={() => next && selectMonth(next)}
-            >
-              {next ? labelMonth(next) : 'Later'} →
-            </Button>
-            {latestUnit && latestUnit !== latestJournal && (
+        <nav className="statement-periods" aria-label="Statement periods">
+          <p>
+            {latestUnit ? (
+              <>
+                Latest posting in <strong>{commodityLabel(commodity)}</strong> ·{' '}
+                {labelMonth(latestUnit)}
+              </>
+            ) : (
+              'This commodity appears only in prices.'
+            )}
+            {latestUnit !== latestJournal && (
+              <> · Latest journal month is {labelMonth(latestJournal)}</>
+            )}
+          </p>
+          {months.length > 1 && (
+            <div>
               <Button
                 variant="outline"
                 size="sm"
-                disabled={month === latestUnit}
-                onClick={() => selectMonth(latestUnit)}
+                aria-label={
+                  previous
+                    ? `Previous posting month, ${labelMonth(previous)}`
+                    : 'Previous posting month'
+                }
+                disabled={!previous}
+                onClick={() => previous && selectMonth(previous)}
               >
-                Latest for commodity
+                ← {previous ? labelMonth(previous) : 'Earlier'}
               </Button>
-            )}
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={month === latestJournal}
-              onClick={() => selectMonth(latestJournal)}
-            >
-              Latest in journal
-            </Button>
-          </div>
-        )}
-      </nav>
+              <Button
+                variant="outline"
+                size="sm"
+                aria-label={
+                  next
+                    ? `Next posting month, ${labelMonth(next)}`
+                    : 'Next posting month'
+                }
+                disabled={!next}
+                onClick={() => next && selectMonth(next)}
+              >
+                {next ? labelMonth(next) : 'Later'} →
+              </Button>
+              {latestUnit && latestUnit !== latestJournal && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={month === latestUnit}
+                  onClick={() => selectMonth(latestUnit)}
+                >
+                  Latest for commodity
+                </Button>
+              )}
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={month === latestJournal}
+                onClick={() => selectMonth(latestJournal)}
+              >
+                Latest in journal
+              </Button>
+            </div>
+          )}
+        </nav>
 
-      {valuation && (
-        <label className="price-policy">
-          <input
-            type="checkbox"
-            checked={currentPricesOnly}
-            onChange={(e) => {
-              setCurrentPricesOnly(e.target.checked);
-              setPriceOffset(0);
-            }}
-          />
-          Require prices from this month
-        </label>
-      )}
+        {valuation && (
+          <label className="price-policy">
+            <input
+              type="checkbox"
+              checked={currentPricesOnly}
+              onChange={(e) => {
+                setCurrentPricesOnly(e.target.checked);
+                setPriceOffset(0);
+              }}
+            />
+            Require prices from this month
+          </label>
+        )}
+      </div>
       {statementError ? (
         <p role="alert">{statementError}</p>
       ) : !statement ? (
@@ -280,7 +288,15 @@ export function Finances({ engine, onAccount, path }: FinancesProps) {
             </section>
           )}
           {prices && !statement.priceCount && (
-            <p>No price details available for this period.</p>
+            <section>
+              <h2>Price details</h2>
+              <p>No price details available for this period.</p>
+              <p>
+                Direct prices are needed when a nonzero balance is held in
+                another commodity. Choose another month or reporting commodity
+                to compare.
+              </p>
+            </section>
           )}
           {valuation && statement.priceCount > 0 && (
             <PriceDetails
@@ -290,8 +306,13 @@ export function Finances({ engine, onAccount, path }: FinancesProps) {
               showPrices={showPrices}
               setShowPrices={setShowPrices}
               setPriceOffset={setPriceOffset}
+              onHoldings={(value) => {
+                selectCommodity(value);
+                navigate('/investments/holdings');
+              }}
             />
           )}
+          {path === '/reports/budget' && !statement.budget && <EmptyBudget />}
           {(all || path === '/reports/budget') && statement.budget && (
             <MonthlyBudgetPanel
               budget={statement.budget}
@@ -308,54 +329,45 @@ export function Finances({ engine, onAccount, path }: FinancesProps) {
                 {(balance || cash) && (
                   <div className="finances-summary">
                     {cash && (
-                      <section aria-label="Cash movement">
-                        <h2>Cash movement</h2>
-                        <p>
-                          {labelMonth(month)} · {commodityLabel(commodity)}
-                        </p>
-                        <dl>
-                          <div>
-                            <dt>Opening cash</dt>
-                            <dd>{amount(unit.cash.opening)}</dd>
-                          </div>
-                          <div>
-                            <dt>Net movement</dt>
-                            <dd>{amount(unit.cash.movement)}</dd>
-                          </div>
-                          <div>
-                            <dt>Closing cash</dt>
-                            <dd>{amount(unit.cash.closing)}</dd>
-                          </div>
-                        </dl>
-                      </section>
+                      <StatementChart
+                        title="Cash movement"
+                        caption={labelMonth(month)}
+                        commodity={commodity}
+                        rows={[
+                          ['Opening cash', unit.cash.opening],
+                          ['Net movement', unit.cash.movement],
+                          ['Closing cash', unit.cash.closing],
+                        ]}
+                      />
                     )}
                     {balance && (
-                      <section aria-label="Balance sheet">
-                        <h2>Balance sheet</h2>
-                        <p>
-                          As of {through} · {commodityLabel(commodity)}
-                        </p>
-                        <dl>
-                          <div>
-                            <dt>Assets including cash</dt>
-                            <dd>{amount(unit.assets)}</dd>
-                          </div>
-                          <div>
-                            <dt>Liabilities owed</dt>
-                            <dd>{amount(unit.liabilities)}</dd>
-                          </div>
-                          <div>
-                            <dt>Net assets</dt>
-                            <dd>{amount(unit.net)}</dd>
-                          </div>
-                        </dl>
-                      </section>
+                      <StatementChart
+                        title="Balance sheet"
+                        caption={'As of ' + through}
+                        commodity={commodity}
+                        rows={[
+                          ['Assets including cash', unit.assets],
+                          ['Liabilities owed', unit.liabilities],
+                          ['Net assets', unit.net],
+                        ]}
+                      />
                     )}
                   </div>
                 )}
+                {!holdings && (
+                  <a className="statement-link" href="#/investments/holdings">
+                    Explore account balances in {commodityLabel(commodity)} →
+                  </a>
+                )}
                 {holdings && (
                   <section aria-label="Holdings" className="finances-holdings">
-                    <h2>Holdings</h2>
+                    <div className="statement-heading">
+                      <h2>Holdings</h2>
+                      <span>
+                        {statement.count.toLocaleString()}{' '}
+                        {statement.count === 1 ? 'account' : 'accounts'}
+                      </span>
+                    </div>
                     <p>
                       Direct balances in {commodityLabel(commodity)}. Open an
                       account to see its transactions and subaccounts through{' '}
@@ -374,7 +386,7 @@ export function Finances({ engine, onAccount, path }: FinancesProps) {
                             >
                               {position.account} <span aria-hidden="true" />
                             </Button>
-                            <small>
+                            <small data-kind={position.kind}>
                               {position.kind === 'unclassified'
                                 ? 'Unclassified · excluded from totals'
                                 : position.kind}
@@ -454,6 +466,7 @@ function PriceDetails({
   showPrices,
   setShowPrices,
   setPriceOffset,
+  onHoldings,
 }: {
   statement: StatementPage;
   from: string;
@@ -461,9 +474,18 @@ function PriceDetails({
   showPrices: boolean;
   setShowPrices: (value: boolean) => void;
   setPriceOffset: (offset: number) => void;
+  onHoldings: (commodity: string) => void;
 }) {
   return (
     <section className="price-coverage" aria-label="Price details">
+      <div className="statement-heading">
+        <h2>Price coverage</h2>
+        <span data-warning={statement.unpriced > 0}>
+          {statement.unpriced > 0
+            ? statement.unpriced + ' unresolved'
+            : 'All required prices available'}
+        </span>
+      </div>
       <Button
         variant="outline"
         aria-expanded={showPrices}
@@ -477,7 +499,16 @@ function PriceDetails({
             {statement.prices.map((line) => (
               <li key={line.commodity}>
                 <div>
-                  <b>{commodityLabel(line.commodity)}</b>
+                  <Button
+                    variant="ghost"
+                    className="statement-link"
+                    onClick={() => onHoldings(line.commodity)}
+                    aria-label={
+                      'Explore holdings in ' + commodityLabel(line.commodity)
+                    }
+                  >
+                    {commodityLabel(line.commodity)} →
+                  </Button>
                   {line.issue !== 'unclassified' && (
                     <p>
                       Net balance ·{' '}
@@ -496,7 +527,7 @@ function PriceDetails({
                     </p>
                   )}
                 </div>
-                <div>
+                <div className="price-result" data-warning={!!line.issue}>
                   {line.issue
                     ? priceIssues[line.issue]
                     : line.value !== undefined && amount(line.value)}
@@ -539,6 +570,63 @@ function PriceDetails({
           )}
         </>
       )}
+    </section>
+  );
+}
+
+// Only the geometry uses approximate values. Keep a common zero across the
+// three measurements, including when balances cross zero during the month.
+function StatementChart({
+  title,
+  caption,
+  commodity,
+  rows,
+}: {
+  title: string;
+  caption: string;
+  commodity: string;
+  rows: [string, string][];
+}) {
+  const widths = chartPercentages(rows.map(([, quantity]) => quantity));
+  let left = 0,
+    right = 0;
+  rows.forEach(([, quantity], i) => {
+    if (quantity.startsWith('-')) left = Math.max(left, widths[i]!);
+    else right = Math.max(right, widths[i]!);
+  });
+  const scale = 100 / (left + right || 100);
+  const origin = left * scale;
+  return (
+    <section aria-label={title}>
+      <div className="statement-heading">
+        <h2>{title}</h2>
+        <span>{commodityLabel(commodity)}</span>
+      </div>
+      <p>{caption}</p>
+      <dl>
+        {rows.map(([label, quantity], i) => {
+          const width = widths[i]! * scale;
+          const negative = quantity.startsWith('-');
+          return (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>
+                <Money commodity={commodity} quantity={quantity} />
+              </dd>
+              <dd className="statement-track" aria-hidden="true">
+                <span
+                  data-negative={negative}
+                  style={{
+                    left: (negative ? origin - width : origin) + '%',
+                    width: width + '%',
+                  }}
+                />
+                <i style={{ left: origin + '%' }} />
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
     </section>
   );
 }
