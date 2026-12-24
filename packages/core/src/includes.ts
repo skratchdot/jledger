@@ -169,12 +169,18 @@ export function resolveIncludes(sources: readonly Source[]): IncludeGraph {
         );
         return graph;
       }
-      const target = content.slice('include'.length).trim();
+      // Only the native journal reader is available. Validate the remaining
+      // path exactly like an ordinary include, without trimming it again.
+      const target = content
+        .slice('include'.length)
+        .trim()
+        .replace(/^journal:/, '');
       const firstWildcard = target.search(/[*?]/);
       const wildcard = firstWildcard >= 0;
       const comment = body.indexOf(';');
       if (
         !/^[\p{L}\p{N}._/*? -]+$/u.test(target) ||
+        target.startsWith(' ') ||
         target.includes('**') ||
         (wildcard && /\/\.\.(?:\/|$)/.test(target.slice(firstWildcard))) ||
         (comment >= 0 && !/\s/.test(body[comment - 1] ?? ''))

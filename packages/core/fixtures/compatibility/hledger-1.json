@@ -15643,5 +15643,95 @@
         "quantity": "1"
       }
     ]
+  },
+  "include-reader": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-02",
+        "description": "Child",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "0.1"
+      },
+      {
+        "date": "2024-01-02",
+        "description": "Child",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-0.1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-0.1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "0.1"
+      }
+    ]
+  },
+  "include-reader-glob": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-05-01",
+        "description": "alpha",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "alpha",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "middle",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "3"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "middle",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-3"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "zeta",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "zeta",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-6"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "6"
+      }
+    ]
   }
 }

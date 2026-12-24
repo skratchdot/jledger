@@ -2235,5 +2235,22 @@
     "supported": false,
     "captureReferenceReports": true,
     "referenceAcceptance": { "hledger": true, "ledger": false }
+  },
+  {
+    "id": "include-reader",
+    "supported": true,
+    "sources": ["include-reader.journal", "space parts/child journal.journal"],
+    "referenceAcceptance": { "hledger": true, "ledger": false }
+  },
+  {
+    "id": "include-reader-glob",
+    "supported": true,
+    "sources": [
+      "include-reader-glob.journal",
+      "wild-star/zeta.journal",
+      "wild-star/middle.journal",
+      "wild-star/alpha.journal"
+    ],
+    "referenceAcceptance": { "hledger": true, "ledger": false }
   }
 ]

@@ -409,3 +409,55 @@ describe('selected wildcard includes', () => {
     expect(journal.diagnostics[0]?.line).toBe(9);
   });
 });
+
+describe('explicit journal reader', () => {
+  it('resolves relative to the including file without changing source spans or scopes', () => {
+    const text =
+      'apply account home\ninclude journal:parts/a b.journal ; local\n';
+    const sources = [
+      { name: 'root/main', text },
+      { name: 'root/parts/a b.journal', text: transaction('Meal') },
+    ];
+    const graph = resolveIncludes(sources);
+    expect(graph.entryPoints).toEqual(['root/main']);
+    expect(graph.edges).toHaveLength(1);
+    const edge = graph.edges[0]!;
+    expect(text.slice(edge.start, edge.end).trim()).toBe(
+      'include journal:parts/a b.journal ; local',
+    );
+    const journal = parseJournal(sources);
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.transactions[0]?.postings[0]?.account).toBe(
+      'home:expenses:food',
+    );
+  });
+  it.each([
+    'journal:',
+    'journal: child',
+    'journal:../child',
+    'journal:/child',
+    'journal:journal:child',
+    'journal:csv:child',
+    'journal:https://example.invalid',
+    'journal:**/child',
+    'journal:"child"',
+    "journal:'child'",
+    'JOURNAL:child',
+    'csv:child',
+  ])('rejects %s even with a matching child', (target) => {
+    invalid(
+      [
+        { name: 'main', text: 'include ' + target },
+        { name: 'child', text: transaction('Child') },
+      ],
+      'include-path',
+    );
+  });
+  it('requires a selected file and detects cycles through the prefix', () => {
+    invalid(
+      [{ name: 'main', text: 'include journal:child' }],
+      'include-missing',
+    );
+    invalid([{ name: 'main', text: 'include journal:main' }], 'include-cycle');
+  });
+});
