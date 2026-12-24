@@ -1,6 +1,6 @@
 # Selected-source include resolution
 
-Literal relative includes now work in both the static explorer and CLI. Every
+Relative includes work in both the static explorer and CLI. Every
 referenced file must be explicitly selected. Core resolves names from an in-memory
 bundle; includes never cause a filesystem read or a network fetch.
 
@@ -35,13 +35,13 @@ privacy boundary described in architecture.md.
 ## Supported subset and accounting behavior
 
 - Paths use `/` and are case-sensitive. Targets contain only letters, numbers,
-  ordinary ASCII spaces, dots, underscores, hyphens, and slashes. `./` and `../`
+  ordinary ASCII spaces, dots, underscores, hyphens, slashes and the wildcards below. `./` and `../`
   are allowed when they stay within the selected hierarchy. Intermediate directories must be evidenced by
   selected paths; a missing directory or file cannot be normalized away.
 - A semicolon comment may follow whitespace after the target. Quoted names,
-  tabs inside targets, glob patterns, environment/tilde expansion, URLs,
-  absolute paths, drive letters, and backslashes are errors. Nothing is fetched,
-  expanded, decoded from URLs, or matched by basename.
+  tabs inside targets, recursive patterns, environment/tilde expansion, URLs,
+  absolute paths, drive letters, and backslashes are errors. Matching never fetches files,
+  decodes URLs or guesses a basename.
 - Unreferenced selected files are entry points, in selection order. Children are
   expanded at the include directive, in directive order. Selecting a child makes
   it available; it does not also count it as a second entry point. This source
@@ -56,6 +56,25 @@ privacy boundary described in architecture.md.
   and other unsupported financial syntax in children still disable every report.
   Plain `=` assertions validate across the expanded bundle in effective posting-date
   order. Includes do not make incomplete totals usable.
+
+### Wildcards
+
+```journal
+include months/2026-??.journal
+include trips/*/expenses.journal
+```
+
+Each `?` matches one Unicode code point. A single `*` matches zero or more
+characters within a path component. Neither crosses a slash. Start a component
+with a literal dot to match hidden names. Patterns are case-sensitive and each
+directive expands in Unicode code point order, so `10.journal` precedes
+`2.journal`. Each child receives the parent context at that line.
+
+Only supplied files participate. Zero matches disable reports. A partial
+selection can still match, so check the selection before relying on the
+totals. Unreferenced selected files (including hidden files) still count as
+independent roots. Both adapters flag wildcard use. Bracket classes, `**`,
+and parent steps after a wildcard are unsupported.
 
 Paths with spaces are literal and **unquoted inside the journal**:
 
@@ -90,7 +109,9 @@ indexing, and reports in its worker; React still receives only summaries and row
 
 Adapters retain the 256 MiB total input limit and accept at most 4,096 files. Core
 limits include depth to 32 files, unique directive locations to 8,192 and
-expanded include visits to 8,192. Repeated visits may add at most 16,777,216
+expanded include visits to 8,192. Wildcards share a 16,777,216 unit budget
+for pattern and candidate path lengths plus matching steps. Each match counts
+toward the 8,192 edge limit. Repeated visits may add at most 16,777,216
 UTF-16 code units of source text beyond the first visit to each file. The graph
 walk checks both limits before interpreting transactions. These are safety
 limits, not performance or memory guarantees. Graphs with no include-shaped text
@@ -105,5 +126,5 @@ cases cover flat imports, real folder imports, replacement forgetting targets,
 source drill-down, and a 13-file, 24,000-transaction include bundle. The existing
 200,000-transaction regression is preserved.
 
-Automatic disk discovery under an explicitly authorized root, quoted/glob paths,
+Automatic disk discovery under an explicitly authorized root, recursive patterns,
 and explicit root selection remain future work.

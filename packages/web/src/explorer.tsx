@@ -446,6 +446,13 @@ export function Explorer() {
                   Close journals
                 </Button>
               </div>
+              {valid && summary.hasWildcardIncludes && (
+                <p className="muted">
+                  Wildcard includes match only selected files. Check that you
+                  selected every expected file. Unreferenced files also
+                  contribute to totals.
+                </p>
+              )}
               {valid && summary.hasVirtualPostings && (
                 <p className="muted">
                   Reports include virtual postings. Parentheses mark postings

@@ -1,3 +1,4 @@
+import { compareNames } from './name-order.js';
 import { balancingAmount } from './amounts.js';
 import { add, isZero, negate } from './decimal.js';
 import { effectivePostingDate } from './dates.js';
@@ -16,18 +17,6 @@ export type AssignmentTransaction = Omit<Transaction, 'postings'> & {
 
 const MAX_PARTS_PER_POSTING = 4096;
 const MAX_EXTRA_POSTINGS = 100_000;
-
-// hledger sorts commodity names by Unicode code point, independently of locale.
-// JS string comparisons instead order UTF-16 code units for astral characters.
-function compareNames(a: string, b: string): number {
-  for (let i = 0; i < a.length && i < b.length;) {
-    const left = a.codePointAt(i)!;
-    const right = b.codePointAt(i)!;
-    if (left !== right) return left - right;
-    i += left > 0xffff ? 2 : 1;
-  }
-  return a.length - b.length;
-}
 
 function compareAmounts(a: Amount, b: Amount) {
   return compareNames(a.commodity, b.commodity);

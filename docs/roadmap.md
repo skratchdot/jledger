@@ -74,8 +74,9 @@ the [streaming parser](parser.md). Extract fields as needed for each feature.
    for both posting orders, signed totals, split costs and an exact ten-place
    rate. Investigate additional currencies with zero balances and interactions
    with assignments. Keep inexact inferred rates blocked.
-2. **Selected-file includes.** Test quoted paths and glob order, collisions
-   and cycles against a supplied file set. Keep expansion bounded and offline.
+2. **Selected-file includes.** Component wildcards now expand in source order
+   within the selected bundle. Quoted patterns remain errors in both pinned
+   tools. Review recursive patterns and explicit entry points separately.
 3. **Rules and prices.** Capture automatic posting and periodic template
    examples separately from ordinary transactions. Distinguish recorded
    activity from projections. Preserve dates and units on journal prices

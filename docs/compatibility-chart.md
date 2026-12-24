@@ -25,13 +25,13 @@ does not establish equal amounts or dates.
 | Quoted commodities | 19 | 15 | 15 | 15 | 2 | 4 |
 | Amount formats | 20 | 20 | 20 | 17 | 0 | 6 |
 | Precision | 6 | 6 | 6 | 6 | 0 | 0 |
-| Includes | 12 | 9 | 9 | 8 | 0 | 1 |
+| Includes | 17 | 12 | 12 | 10 | 0 | 1 |
 | Accounts and types | 23 | 21 | 21 | 23 | 2 | 0 |
 | Aliases | 19 | 16 | 18 | 16 | 2 | 6 |
 | Posting status | 7 | 7 | 7 | 7 | 0 | 0 |
 | Zero balances | 16 | 15 | 15 | 13 | 0 | 0 |
 | Basic transactions | 4 | 3 | 3 | 3 | 0 | 0 |
-| Total | 320 | 266 | 271 | 210 | 14 | 42 |
+| Total | 325 | 269 | 274 | 212 | 14 | 42 |
 
 ## Blocked examples
 

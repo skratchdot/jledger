@@ -29,6 +29,10 @@ async function journal() {
   for (const d of result.diagnostics)
     process.stderr.write(`${d.file}:${d.line}: ${d.code}: ${d.message}\n`);
   assertValid(result);
+  if (result.hasWildcardIncludes)
+    process.stderr.write(
+      'Wildcard includes match only selected files. Check that you selected every expected file. Unreferenced files also contribute to totals.\n',
+    );
   return result;
 }
 program

@@ -150,6 +150,7 @@ export interface MetadataDeclaration {
 }
 
 export interface Journal {
+  hasWildcardIncludes?: true;
   metadataDeclarations: MetadataDeclaration[];
   transactions: Transaction[];
   diagnostics: Diagnostic[];
@@ -187,11 +188,14 @@ export function parseJournal(
   const graph = resolveIncludes(sources);
   journal.diagnostics.push(...graph.diagnostics);
   if (journal.diagnostics.length) return journal;
+  if (graph.hasWildcardIncludes) journal.hasWildcardIncludes = true;
   const byName = new Map(sources.map((source) => [source.name, source]));
-  const includes = new Map<string, Map<number, string>>();
+  const includes = new Map<string, Map<number, string[]>>();
   for (const edge of graph.edges) {
-    const lines = includes.get(edge.from) ?? new Map<number, string>();
-    lines.set(edge.line, edge.to);
+    const lines = includes.get(edge.from) ?? new Map<number, string[]>();
+    const names = lines.get(edge.line) ?? [];
+    names.push(edge.to);
+    lines.set(edge.line, names);
     includes.set(edge.from, lines);
   }
   let hasAssertions = false;
@@ -476,9 +480,10 @@ export function parseJournal(
         accountBlock = undefined;
         commodityBlock = undefined;
         finish();
-        const child = includes.get(source.name)?.get(node.line);
-        if (child !== undefined) {
-          parseSource(byName.get(child)!, context);
+        const children = includes.get(source.name)?.get(node.line);
+        if (children) {
+          for (const child of children)
+            parseSource(byName.get(child)!, context);
           continue;
         }
         if (/^(payee|tag)(?:\s|$)/.test(raw)) {
