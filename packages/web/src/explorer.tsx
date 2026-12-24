@@ -126,7 +126,7 @@ export function Explorer() {
     months = summary.months;
   const currency = commodities.includes(commodity)
     ? commodity
-    : (commodities[0] ?? '');
+    : (summary.everydayCommodity ?? commodities[0] ?? '');
   const latestDate = summary.latestPostingDates?.get(currency);
   const reportCurrency = report.commodity;
   const accountMatches = engine.accountView.matchCount;
@@ -237,6 +237,11 @@ export function Explorer() {
       const nextFilters = {
         ...filters,
         ...emptyAdvancedFilters,
+        commodity:
+          commodity !== before.commodity ||
+          (journalRevision > 1 && local && nextLocal.current)
+            ? currency
+            : (summary.everydayCommodity ?? commodities[0] ?? ''),
         query: query === before.query ? '' : query,
         account: account === before.account ? '' : account,
         month: month === before.month ? '' : month,
@@ -654,6 +659,12 @@ export function Explorer() {
                       <span className="sr-only">Commodity</span>
                       <select
                         aria-label="Commodity"
+                        title={
+                          currency === summary.everydayCommodity &&
+                          commodities.length > 1
+                            ? 'Most transactions with income or spending'
+                            : undefined
+                        }
                         value={currency}
                         onChange={(e) => setCommodity(e.target.value)}
                       >

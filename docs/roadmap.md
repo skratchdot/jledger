@@ -148,6 +148,8 @@ restore the previous view without leaking journal details into URLs.
   original files, links diagnostics and transaction details to source lines,
   and filters the register by source file.
 
+- [Starting commodity](explorer-filters.md#starting-commodity) uses income and
+  expense transaction counts to open Overview and Finances on everyday activity.
 - [Journal periods](explorer-filters.md#journal-periods) offer fixed date
   ranges based on the latest posting per commodity. The initial scope
   remains all dates so imports expose the complete register.

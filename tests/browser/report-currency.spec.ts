@@ -236,3 +236,70 @@ test('a superseded currency report cannot replace newer labels or values', async
     page.getByRole('table', { name: 'Transaction register' }),
   ).not.toContainText('EUR purchase');
 });
+
+test('new journals open on everyday spending and preserve manual unitless selection', async ({
+  page,
+}) => {
+  await page.goto('./');
+  const open = (unit: string) =>
+    page.getByLabel('Import journal files').setInputFiles({
+      name: 'mixed.journal',
+      mimeType: 'text/plain',
+      buffer: Buffer.from(`2025-01-01 Shares
+  assets:shares  3 ABC
+  equity
+2025-01-02 Points
+  expenses  2
+  cash
+2025-01-03 Pay
+  income  -50 ${unit}
+  cash
+2025-01-04 Cafe
+  expenses  7 ${unit}
+  cash`),
+    });
+  await open('USD');
+  const commodity = page.getByLabel('Commodity', { exact: true });
+  await expect(commodity).toHaveValue('USD');
+  await expect(page.getByLabel('Filtered totals')).toContainText('7.00 USD');
+  await page.getByRole('button', { name: 'Finances' }).click();
+  await expect(page.getByLabel('Reporting commodity')).toHaveValue('USD');
+  await page.getByRole('button', { name: 'Overview' }).click();
+  await commodity.selectOption('');
+  await expect(page.getByRole('table')).toContainText('Points');
+  await expect(page.getByRole('table')).not.toContainText('Cafe');
+  await open('EUR');
+  await expect(commodity).toHaveValue('EUR');
+  await expect(page.getByLabel('Filtered totals')).toContainText('7.00 EUR');
+});
+
+test('local startup picks the everyday currency and reload keeps an explicit selection', async ({
+  page,
+  context,
+}) => {
+  test.skip(Boolean(process.env.JLEDGER_TEST_BASE_PATH), 'Local server only');
+  let version = 0;
+  await context.route('**/api/journals', (route) =>
+    route.fulfill({
+      json: [
+        {
+          name: 'local.journal',
+          text: `2025-01-01 Points ${++version}
+  assets:points  2
+  equity
+2025-01-02 Food
+  expenses  5 USD
+  cash`,
+        },
+      ],
+    }),
+  );
+  await page.goto('./?local=1');
+  const commodity = page.getByLabel('Commodity', { exact: true });
+  await expect(commodity).toHaveValue('USD');
+  await commodity.selectOption('');
+  await expect(page.getByRole('table')).toContainText('Points 1');
+  await page.getByRole('button', { name: 'Reload files' }).click();
+  await expect(page.getByRole('table')).toContainText('Points 2');
+  await expect(commodity).toHaveValue('');
+});

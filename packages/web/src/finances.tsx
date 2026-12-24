@@ -29,6 +29,8 @@ export function Finances({ engine, onAccount }: FinancesProps) {
     summary;
   const [month, setMonth] = useState(months.at(-1) ?? '');
   const [commodity, setCommodity] = useState(() => {
+    if (summary.everydayCommodity !== undefined)
+      return summary.everydayCommodity;
     const currencies = new Set(Intl.supportedValuesOf('currency'));
     return (
       commodities.find(

@@ -1,4 +1,4 @@
-import { add, compare, negate } from './decimal.js';
+import { add, compare, isZero, negate } from './decimal.js';
 import { effectivePostingDate } from './dates.js';
 import {
   createAccountTypeResolver,
@@ -186,17 +186,43 @@ export function createReportIndex(journal: Journal) {
     );
   const latestPostingDates = new Map<string, string>(),
     months = new Set<string>();
+  // Count transactions, not individual splits or quantities across units.
+  const everyday = new Map<string, { count: number; last: Transaction }>();
   let hasVirtualPostings = false;
   for (const transaction of journal.transactions)
     for (const posting of transaction.postings) {
       if (posting.virtual) hasVirtualPostings = true;
       const { commodity } = posting.amount;
+      if (!posting.virtual) {
+        const entry = everyday.get(commodity);
+        if (entry?.last !== transaction) {
+          const type = classify(posting.account).type;
+          if (
+            (type === 'X' || type === 'R') &&
+            !isZero(posting.amount.quantity)
+          )
+            everyday.set(commodity, {
+              count: (entry?.count ?? 0) + 1,
+              last: transaction,
+            });
+        }
+      }
       const date = effectivePostingDate(posting, transaction.date);
       if (date > (latestPostingDates.get(commodity) ?? ''))
         latestPostingDates.set(commodity, date);
       months.add(date.slice(0, 7));
     }
 
+  const commodities = [...latestPostingDates.keys()].sort();
+  let everydayCommodity: string | undefined;
+  let mostTransactions = 0;
+  for (const commodity of commodities) {
+    const count = everyday.get(commodity)?.count ?? 0;
+    if (count > mostTransactions) {
+      everydayCommodity = commodity;
+      mostTransactions = count;
+    }
+  }
   const availableMonths = [...months].sort();
   let resolveTags: ReturnType<typeof createPostingTagResolver> | undefined;
   // Both report accumulation and on-demand previews resolve the same posting
@@ -474,7 +500,8 @@ export function createReportIndex(journal: Journal) {
     postingPreview,
     classify,
     months: availableMonths,
-    commodities: [...latestPostingDates.keys()].sort(),
+    commodities,
+    everydayCommodity,
     latestPostingDates,
     hasVirtualPostings,
   };

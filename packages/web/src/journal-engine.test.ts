@@ -615,3 +615,55 @@ it('drops superseded tag searches and resets the directory on replacement', asyn
       ?.activity?.tags?.total,
   ).toBe(0);
 });
+
+it('ranks real income and expense transactions once per unit, including inherited types', () => {
+  const engine = new JournalEngine();
+  const summary = engine.load([
+    {
+      name: 'mixed',
+      text: `account repas  ; type:X
+2025-01-01 Split
+  expenses:a  100 EUR
+  expenses:b  200 EUR
+  expenses:c  300 EUR
+  cash
+2025-01-02 Pay
+  assets:cash  50 USD
+  income
+2025-01-03 Lunch
+  repas:cafe  0.00000000000001 USD
+  cash
+2025-01-04 Transfer
+  assets:fund  1 EUR
+  cash
+2025-01-05 Plan
+  (expenses:trip)  3 EUR
+2025-01-06 Zero
+  expenses  0 EUR
+  cash  0 EUR
+2025-01-07 Gain
+  income:gains  -2 EUR
+  cash`,
+    },
+  ]);
+  expect(summary.diagnostics).toEqual([]);
+  expect(summary.commodities).toEqual(['EUR', 'USD']);
+  expect(summary.everydayCommodity).toBe('USD');
+  expect(engine.load([]).everydayCommodity).toBeUndefined();
+  expect(
+    engine.load([{ name: 'bad', text: 'include missing' }]).everydayCommodity,
+  ).toBeUndefined();
+});
+
+it('resolves ties by commodity order and distinguishes unitless activity from no activity', () => {
+  const engine = new JournalEngine();
+  const load = (text: string) =>
+    engine.load([{ name: 'test', text }]).everydayCommodity;
+  expect(
+    load('2025-01-01 Fund\n  assets:fund  2 ABC\n  equity'),
+  ).toBeUndefined();
+  const spending =
+    '2025-01-01 Shop\n  expenses  2 USD\n  expenses  1 EUR\n  cash';
+  expect(load(spending)).toBe('EUR');
+  expect(load(spending + '\n2025-01-02 Lunch\n  expenses  1\n  cash')).toBe('');
+});
