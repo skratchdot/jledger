@@ -118,6 +118,7 @@ export function Explorer() {
     accountRange,
     includeSubaccounts,
     view === 'activity' ? tagPage : false,
+    path === '/finances/spending',
   );
   const {
     summary,
@@ -212,8 +213,9 @@ export function Explorer() {
     } else history.change(clearAdvancedFilter(filter));
     setSelected(null);
   }
-  function selectYear(year: string) {
+  function selectYear(year: string, nextAccount = account) {
     history.change({
+      account: nextAccount,
       month: '',
       dateFrom: dateFrom.startsWith(year) ? dateFrom : year + '-01-01',
       dateTo: dateTo.startsWith(year) ? dateTo : year + '-12-31',
@@ -961,6 +963,9 @@ export function Explorer() {
                           {path === '/finances/spending' && (
                             <AnnualSpending
                               rows={report.annual}
+                              stacks={report.stacks}
+                              scope={account}
+                              onAccount={setAccount}
                               commodity={reportCurrency}
                               busy={busy}
                               onSelect={selectYear}

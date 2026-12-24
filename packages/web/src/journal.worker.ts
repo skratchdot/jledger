@@ -34,7 +34,13 @@ export type Request =
   | { type: 'cancel-source'; id: number; loadId: number }
   | { type: 'statement'; id: number; loadId: number; options: StatementRequest }
   | { type: 'cancel-statement'; id: number; loadId: number }
-  | { type: 'query'; id: number; filters: Filters; activity?: ActivityRequest }
+  | {
+      type: 'query';
+      id: number;
+      filters: Filters;
+      activity?: ActivityRequest;
+      spendingStacks?: boolean;
+    }
   | { type: 'rows'; id: number; start: number; end: number }
   | { type: 'detail'; id: number }
   | {
@@ -176,6 +182,7 @@ self.onmessage = async (event: MessageEvent<Request>) => {
         request.filters,
         () => current !== generation,
         request.activity,
+        request.spendingStacks,
       );
       if (report) {
         activeQuery = request.id;

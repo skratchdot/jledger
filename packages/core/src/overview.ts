@@ -2,20 +2,28 @@ import { add, compare, percentage } from './decimal.js';
 
 /** Group by the next account segment. Top-level expense postings make
  * the root a single drillable group so descendants are never counted twice. */
+export function spendingGroup(
+  categories: ReadonlyMap<string, string>,
+  scope: string,
+  account: string,
+) {
+  const root = account.split(':', 1)[0]!;
+  const depth = scope
+    ? scope.length + 1
+    : categories.has(root)
+      ? 0
+      : root.length + 1;
+  const end = account.indexOf(':', depth);
+  return end < 0 ? account : account.slice(0, end);
+}
+
 export function spendingMix(
   categories: ReadonlyMap<string, string>,
   scope: string,
 ) {
   const groups = new Map<string, string>();
   for (const [account, value] of categories) {
-    const root = account.split(':', 1)[0]!;
-    const depth = scope
-      ? scope.length + 1
-      : categories.has(root)
-        ? 0
-        : root.length + 1;
-    const end = account.indexOf(':', depth);
-    const key = end < 0 ? account : account.slice(0, end);
+    const key = spendingGroup(categories, scope, account);
     groups.set(key, add(groups.get(key) ?? '0', value));
   }
   const ranked = [...groups]

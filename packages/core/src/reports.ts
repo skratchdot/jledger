@@ -1,5 +1,5 @@
 import { spendingMix } from './overview.js';
-import { annualSpending } from './annual.js';
+import { annualSpending, annualStacks } from './annual.js';
 import {
   budgetTargets,
   collectBudgetTargets,
@@ -104,6 +104,7 @@ export interface Report {
   savingsRate: string | null;
   mix: ReturnType<typeof spendingMix>;
   annualIncome: { year: string; value: string }[];
+  stacks: ReturnType<typeof annualStacks>;
   annual: { year: string; value: string }[];
   monthly: { month: string; value: string }[];
   monthlyIncome: { month: string; value: string }[];
@@ -175,6 +176,7 @@ function tagCounts(
 }
 
 export interface QueryControl {
+  spendingStacks?: boolean;
   /** Enable Activity. Supply page options to also compute the tag directory. */
   activity?: boolean | { search: string; offset: number };
   cancelled?: () => boolean;
@@ -339,6 +341,7 @@ export function createReportIndex(journal: Journal) {
     }
     const runningTotals: string[] = [];
     const matches: number[] = [],
+      byYear = new Map<string, Map<string, string>>(),
       categories = new Map<string, string>(),
       incomeAccounts = new Map<string, string>(),
       monthly = new Map<string, string>(),
@@ -439,6 +442,15 @@ export function createReportIndex(journal: Journal) {
             add(categories.get(p.account) ?? '0', p.amount.quantity),
           );
           const month = effectivePostingDate(p, t.date).slice(0, 7);
+          if (control.spendingStacks) {
+            const year = month.slice(0, 4);
+            let accounts = byYear.get(year);
+            if (!accounts) byYear.set(year, (accounts = new Map()));
+            accounts.set(
+              p.account,
+              add(accounts.get(p.account) ?? '0', p.amount.quantity),
+            );
+          }
           monthly.set(month, add(monthly.get(month) ?? '0', p.amount.quantity));
         }
         if (matchesAccountType(type, 'R')) {
@@ -585,6 +597,7 @@ export function createReportIndex(journal: Journal) {
         ])
         .sort((a, b) => compare(b[1], a[1])),
       monthly: monthlyRows,
+      stacks: annualStacks(byYear, categories, filters.account),
       annual: annualSpending(monthlyRows),
       monthlySurplus: scopedMonths.map((month) => ({
         month,
