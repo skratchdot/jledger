@@ -35,7 +35,7 @@ Run these commands at the repository root:
 mise trust
 mise install
 pnpm install --frozen-lockfile
-pnpm build
+pnpm test
 pnpm dev
 ```
 
@@ -232,8 +232,9 @@ JLEDGER_TEST_BASE_PATH=/jledger/ pnpm test:browser
 pnpm build                   # restore the root-path build for jledger server
 ```
 
-`pnpm typecheck` prepares core's declarations. On a fresh checkout, run `pnpm build`
-before the first typecheck so TanStack can generate its route tree.
+`pnpm dev`, `pnpm test` and `pnpm jledger` load core directly from TypeScript.
+`pnpm typecheck` prepares core's declarations and uses the checked-in route tree.
+Run `pnpm build` after changing routes to regenerate it and build production assets.
 
 CI and Pages run browser tests in the official Playwright container, with browsers
 and Linux dependencies preinstalled. The shared
