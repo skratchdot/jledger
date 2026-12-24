@@ -217,7 +217,7 @@ export function Finances({ engine, onAccount, path }: FinancesProps) {
                 size="sm"
                 aria-label={
                   (investments
-                    ? 'Previous statement month'
+                    ? 'Previous valuation month'
                     : 'Previous posting month') +
                   (previous ? ', ' + labelMonth(previous) : '')
                 }
@@ -231,7 +231,7 @@ export function Finances({ engine, onAccount, path }: FinancesProps) {
                 size="sm"
                 aria-label={
                   (investments
-                    ? 'Next statement month'
+                    ? 'Next valuation month'
                     : 'Next posting month') +
                   (next ? ', ' + labelMonth(next) : '')
                 }
