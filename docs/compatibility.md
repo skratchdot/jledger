@@ -219,7 +219,10 @@ Reports and balance checks include all three kinds under the account name
 inside the delimiters. Using the same expense account for both a purchase
 and its budget therefore adds both amounts to spending. The explorer flags
 journals with virtual postings and labels each kind in transaction details.
-There is no real-only filter yet.
+Select **Real postings only** to exclude both virtual kinds from filtered
+income, spending, comparisons and register amounts. Account balances, Finances,
+assignment and assertion checks still use the full journal. Text searches and
+transaction details keep the original transaction context.
 
 Assignments use the combined account balance in posting order. Only real and
 bracketed amounts affect the corresponding group’s counterpart. An earlier

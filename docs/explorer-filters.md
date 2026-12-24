@@ -11,6 +11,21 @@ account, commodity and complete date scope together.
 Only matching postings contribute to income, spending, categories and monthly totals.
 Rows count each matching transaction once, even if several postings match.
 
+## Real postings only
+
+When a journal includes virtual postings, **Overview** shows a **Real postings only**
+checkbox. By default, income and spending include both unbalanced virtual postings
+such as `(expenses:plan)` and balanced virtual postings such as `[expenses:plan]`.
+Check the box to exclude both kinds from the totals, charts, report tables,
+comparisons and register. A transaction with a real lunch purchase and a virtual
+budget entry still appears once if the purchase matches the other filters.
+A transaction made entirely of virtual postings disappears.
+
+The transaction inspector still shows the original transaction. Account balances
+and **Finances** use the full journal regardless of this checkbox. Clear the
+**Real postings only** chip to include virtual postings again without changing
+the date range or other filters.
+
 ## Month shortcuts and clearing
 
 Selecting a month in the dropdown or monthly chart replaces the date range with
@@ -19,10 +34,11 @@ the date scope. Leap years are handled explicitly by UTC calendar operations.
 Editing either date clears the month shortcut so no hidden month restriction remains.
 
 **Clear dates** removes both bounds and the month shortcut while retaining text,
-account, commodity and status choices. **Clear filters** also resets the other
+account, commodity, status and real-only choices. **Clear filters** also resets the other
 optional filters. Successful imports, demo selection, closing journals and local
 reload reset the unchanged optional filters, including the date range. Values
-changed during an import remain in place and apply to the replacement journal.
+changed during an import remain in place except for Real postings only, which
+always resets when the journal changes.
 
 Monthly charts show the existing journal months that overlap the selected scope,
 with totals calculated only from matching postings in those months. They do not
@@ -34,7 +50,7 @@ A custom range may therefore show a partial month's total.
 Select a full month with the dropdown, a chart/table month button, or a saved month
 scope to compare income, net spending and matching transaction counts against the
 immediately preceding calendar month. The comparison uses the same search, account
-(and descendants), commodity and effective posting status. Its date scope alone changes
+(and descendants), commodity, effective posting status and real-only setting. Its date scope alone changes
 to the full prior month; it never compares a partial month with a full one.
 
 The main metric cards, charts, tables and register remain scoped to the selected
@@ -78,7 +94,7 @@ with the prior day. UTC calendar arithmetic avoids local timezone and daylight
 saving changes; leap days and year boundaries count as ordinary calendar days.
 
 The panel names the exact prior bounds and uses the same search, account, commodity,
-effective posting status, account types, exact totals and signed changes as month
+effective posting status, real-only setting, account types, exact totals and signed changes as month
 comparisons. Current cards, charts, tables and register keep their current scope.
 A split transaction can count once in each period, but each total includes only
 postings matching that period and every other posting filter.
@@ -86,7 +102,7 @@ postings matching that period and every other posting filter.
 **Explore FROM through THROUGH** applies both prior bounds as one filter-history
 step, keeps the non-date filters, and focuses **From**. Undo restores the original
 range atomically. Saved custom-range filters recreate comparisons when reapplied.
-The comparison is derived metadata, not an eighth saved filter or persisted state.
+The explorer recalculates comparisons from the selected filters.
 
 Open-ended and all-dates ranges have no comparison. If the entire preceding range
 would extend before year 0001, the comparison is omitted rather than shortened.
@@ -142,16 +158,16 @@ perform money arithmetic, export data, or persist financial information.
 ## Visible scope and saved filters
 
 Active filter chips show search text, an account and its descendants, dates/month,
-effective posting status, and the selected commodity. Clear one optional chip without
+effective posting status, the real-only setting and the selected commodity. Clear one optional chip without
 changing the others. Removing a chip returns keyboard focus to the relevant
-control (search for account/search chips, From for dates, or Status).
+control, such as From for dates or the checkbox for real postings.
 Dates are one scope: clearing that chip removes both bounds
 and any month shortcut. The commodity chip is informational because report totals
 always use one selected commodity; use the dropdown to change it.
 
 Expand **Saved filters**, enter a name, and choose **Save current filters** (or
-press Enter in the name field). Each preset snapshots all seven filter fields:
-search, account, month shortcut, From, Through, commodity, and status. Applying it
+press Enter in the name field). Each preset snapshots all eight filter fields:
+search, account, month shortcut, From, Through, commodity, status and the real-only setting. Applying it
 restores the whole scope together, including the effective selected commodity,
 then runs the existing worker query. Editing or clearing filters does not change
 the saved snapshot. Matching presets indicate their active state. View selection
@@ -180,8 +196,8 @@ the selected commodity.
 ## Undo and redo filter changes
 
 Use **Undo** and **Redo** in **Filter history** to restore recent report scopes.
-Each step restores all seven fields together: search, account, month shortcut,
-From, Through, commodity and effective posting status. Month shortcuts, chart/account
+Each step restores all eight fields together: search, account, month shortcut,
+From, Through, commodity, effective posting status and the real-only setting. Month shortcuts, chart/account
 clicks, clearing filters/chips and applying a named preset are single steps, so
 undoing a month selection also restores its date bounds. Month comparisons are
 recomputed from the restored scope by the worker.

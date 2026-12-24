@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
+import { sameFilters } from '../filter-history';
 import type { Filters } from '../report-filters';
 import { Button } from './ui/button';
 
@@ -50,7 +51,7 @@ export function SavedFilters({
     const entry = {
       id: ++nextId.current,
       name: label,
-      filters: { ...filters },
+      filters: { ...filters, realOnly: filters.realOnly ?? false },
     };
     setSaved((previous) => [...previous, entry]);
     setName('');
@@ -110,9 +111,7 @@ export function SavedFilters({
       {saved.length > 0 && (
         <ul className="saved-filter-list" aria-label="Saved filter presets">
           {saved.map((entry) => {
-            const active = (
-              Object.keys(entry.filters) as (keyof Filters)[]
-            ).every((key) => entry.filters[key] === filters[key]);
+            const active = sameFilters(entry.filters, filters);
             return (
               <li key={entry.id}>
                 <Button

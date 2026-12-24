@@ -16,6 +16,7 @@ export function VirtualRegister({
   dateFrom,
   dateTo,
   status,
+  realOnly = false,
   onRange,
   onAccount,
   onInspect,
@@ -30,6 +31,7 @@ export function VirtualRegister({
   dateFrom: string;
   dateTo: string;
   status: string;
+  realOnly?: boolean;
   onRange: (range: { start: number; end: number }) => void;
   onAccount: (name: string) => void;
   onInspect: (id: number) => void;
@@ -41,6 +43,7 @@ export function VirtualRegister({
     dateFrom,
     dateTo,
     status,
+    realOnly,
   };
   const registerId = useId();
   const scroll = useRef<HTMLDivElement>(null);

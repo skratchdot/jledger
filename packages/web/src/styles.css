@@ -1490,3 +1490,18 @@ select[aria-label='Commodity'] option {
     width: auto;
   }
 }
+
+.real-only {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  color: var(--green);
+  font-size: 13px;
+  cursor: pointer;
+}
+.real-only input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--green);
+}
