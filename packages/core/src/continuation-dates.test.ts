@@ -15,6 +15,7 @@ describe('dates on posting continuation comments', () => {
     '[2024.2.29]',
     '[2/29]',
     'date:2/29',
+    'project:tea, ::date:2/29',
     'project:tea, date:2024-02-29',
   ])(
     'resolves %s on the preceding posting with separate date provenance',
