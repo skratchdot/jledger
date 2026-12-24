@@ -99,3 +99,26 @@ test('pattern aliases and literal suffixes survive import and invalid replacemen
   await page.getByRole('button', { name: '· Purchase', exact: true }).click();
   await expect(page.getByRole('dialog')).not.toContainText('original account');
 });
+
+test('scoped declarations classify only prefixed meals and preserve the source posting', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await page
+    .getByLabel('Import journal files')
+    .setInputFiles(
+      'packages/core/fixtures/compatibility/account-scope.journal',
+    );
+  await expect(page.getByLabel('Filtered totals')).toContainText('5.00 USD');
+  await page
+    .getByRole('button', { name: 'Filter home:food', exact: true })
+    .click();
+  await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '2');
+  await page.getByRole('button', { name: '· Meal', exact: true }).click();
+  await expect(page.getByRole('dialog')).toContainText(
+    'declared on home:food at account-scope.journal:2',
+  );
+  await expect(page.getByRole('dialog').locator('pre')).toContainText(
+    'food  5 USD',
+  );
+});

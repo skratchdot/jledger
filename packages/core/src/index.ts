@@ -242,7 +242,12 @@ export function parseJournal(
     else if (previous.first.type !== parsed.type)
       previous.other ??= declaration;
   };
+  interface AccountScope {
+    prefix: string;
+    parent: AccountScope | undefined;
+  }
   interface ParsingContext {
+    scope: AccountScope | undefined;
     aliases?: AccountAliases;
     defaultYear?: NonNullable<Transaction['inferredYear']>;
     decimalMark?: DecimalMark;
@@ -507,6 +512,35 @@ export function parseJournal(
           );
           continue;
         }
+        if (/^apply account(?:\s|$)/.test(raw)) {
+          const name = raw.slice('apply account'.length).trim();
+          const prefix = (context.scope?.prefix ?? '') + name + ':';
+          if (
+            !name ||
+            /[;[\]()=\t]| {2}/.test(name) ||
+            name.split(':').some((part) => !part || part.trim() !== part) ||
+            prefix.length > 1024
+          ) {
+            error(
+              location,
+              'account-scope',
+              'Use a plain account prefix without comments. Combined prefixes may contain at most 1024 characters including separators.',
+            );
+          } else {
+            context.scope = { prefix, parent: context.scope };
+          }
+          continue;
+        }
+        if (/^end apply account(?:\s|$)/.test(raw)) {
+          if (!context.scope || raw.trimEnd() !== 'end apply account')
+            error(
+              location,
+              'account-scope',
+              'Use end apply account on its own line inside an account scope.',
+            );
+          else context.scope = context.scope.parent;
+          continue;
+        }
         const children = includes.get(source.name)?.get(node.line);
         if (children) {
           for (const child of children)
@@ -651,6 +685,7 @@ export function parseJournal(
             );
             continue;
           }
+          if (context.scope) account = context.scope.prefix + account;
           if (context.aliases) {
             try {
               account = context.aliases.resolve(account).account;
@@ -815,6 +850,7 @@ export function parseJournal(
           );
           continue;
         }
+        if (context.scope) account = context.scope.prefix + account;
         let accountAlias: AccountAliasInfo | undefined;
         if (context.aliases) {
           try {
@@ -914,7 +950,10 @@ export function parseJournal(
       );
   }
   for (root of graph.entryPoints)
-    parseSource(byName.get(root)!, { commodityFormats: new Map() });
+    parseSource(byName.get(root)!, {
+      scope: undefined,
+      commodityFormats: new Map(),
+    });
   if (assignments.length)
     journal.diagnostics.push(
       ...resolveAssignments(journal.transactions, assignments),

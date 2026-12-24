@@ -47,7 +47,8 @@ marked high-precision fixtures use exact CSV evidence beyond the JSON limit.
 | Secondary dates                                          | [Transaction and posting metadata](posting-dates.md) visible in the inspector. Reports use primary dates.                                                                  |
 | Automatic/periodic transactions                          | [Rule diagnostics](#automatic-and-periodic-rules) pause reports at the header                                                                                              |
 | Account aliases                                          | Segment prefixes and restricted slash-delimited patterns with optional anchors. See [account aliases](account-aliases.md)                                                  |
-| General regex aliases, apply blocks, expressions         | Error                                                                                                                                                                      |
+| [Account scopes](account-types.md#account-scopes)        | Nested apply account prefixes for postings and declarations, before aliases                                                                                                |
+| General regex aliases, other apply blocks, expressions   | Error                                                                                                                                                                      |
 
 Include graph roots are inferred from selected files without incoming includes;
 other selected sources are expanded at each directive location. This differs

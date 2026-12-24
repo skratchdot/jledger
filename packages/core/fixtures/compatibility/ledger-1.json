@@ -10143,5 +10143,115 @@
         "quantity": "2048"
       }
     ]
+  },
+  "account-scope": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Rent",
+        "account": "home:shared:rent",
+        "commodity": "USD",
+        "quantity": "500"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Rent",
+        "account": "home:shared:cash",
+        "commodity": "USD",
+        "quantity": "-500"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "Meal",
+        "account": "home:food",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "Meal",
+        "account": "home:cash",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "date": "2025-01-03",
+        "description": "Outside",
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "date": "2025-01-03",
+        "description": "Outside",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "account": "home:cash",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "account": "home:food",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "account": "home:shared:cash",
+        "commodity": "USD",
+        "quantity": "-500"
+      },
+      {
+        "account": "home:shared:rent",
+        "commodity": "USD",
+        "quantity": "500"
+      }
+    ]
+  },
+  "account-scope-alias": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-02",
+        "description": "Meal",
+        "account": "home:food",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "Meal",
+        "account": "home:cash",
+        "commodity": "USD",
+        "quantity": "-5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "home:cash",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "account": "home:food",
+        "commodity": "USD",
+        "quantity": "5"
+      }
+    ]
   }
 }

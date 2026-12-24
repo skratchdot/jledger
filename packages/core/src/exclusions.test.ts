@@ -22,7 +22,7 @@ const examples = [
   ['predicate', 'assert amount > 0'],
   ['check', 'check amount > 0'],
   ['bucket', 'bucket equity:opening'],
-  ['account scope', 'apply account household\nend apply account'],
+  ['unsupported scope', 'apply fixed USD 1 EUR\nend apply fixed'],
   ['tag scope', 'apply tag project:household\nend apply tag'],
   ['account rule', 'account assets\n  assert commodity == "USD"'],
   ['timeclock', 'i 2026/01/01 09:00:00 work\no 2026/01/01 17:00:00'],

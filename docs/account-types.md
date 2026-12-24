@@ -120,3 +120,35 @@ cross-root declaration compatibility remain future work.
 as well as postings. Types attach globally to the resulting canonical name; a type
 declared before an alias is not retroactively renamed. Repeated declaration
 precedence applies after alias resolution.
+
+## Account scopes
+
+Use a prefix to group related postings and declarations. A nested block
+adds another component. Closing it restores the preceding prefix.
+
+```journal
+apply account home
+account food  ; type:X
+2025-01-02 Meal
+  food  5 USD
+  cash
+end apply account
+```
+
+This declares `home:food` as spending and posts against `home:cash`.
+A later unscoped `food` account stays separate. Virtual posting delimiters
+surround the resulting account. Assertions and assignments use the full name.
+
+A child file inherits its parent's prefix stack. Changes in the child expire
+when it returns, and each independent root starts without a prefix. An open
+scope at EOF is valid. An unmatched close disables reporting.
+
+Use plain account paths with single internal spaces and nonempty components.
+Keep comments on separate lines. The combined prefix, including the final
+colon, is limited to 1,024 UTF-16 code units. Use the full closing directive
+`end apply account`. Other apply directives remain unsupported.
+
+jledger follows hledger by applying aliases to the prefixed name. In the
+[alias example](../packages/core/fixtures/compatibility/account-scope-alias.journal),
+`alias home = household` changes `home:food` to `household:food`.
+Ledger 3.3.2 keeps `home:food`. The compatibility chart counts this difference.

@@ -30,12 +30,12 @@ does not establish equal amounts or dates.
 | Amount formats | 21 | 21 | 21 | 18 | 0 | 6 |
 | Precision | 6 | 6 | 6 | 6 | 0 | 0 |
 | Includes | 17 | 12 | 12 | 10 | 0 | 1 |
-| Accounts and types | 23 | 21 | 21 | 23 | 2 | 0 |
+| Accounts and types | 25 | 23 | 23 | 25 | 2 | 1 |
 | Aliases | 19 | 16 | 18 | 16 | 2 | 6 |
 | Posting status | 7 | 7 | 7 | 7 | 0 | 0 |
 | Zero balances | 16 | 15 | 15 | 13 | 0 | 0 |
 | Basic transactions | 4 | 3 | 3 | 3 | 0 | 0 |
-| Total | 347 | 282 | 292 | 228 | 19 | 43 |
+| Total | 349 | 284 | 294 | 230 | 19 | 44 |
 
 ## Blocked examples
 
