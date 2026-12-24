@@ -164,6 +164,7 @@ export function VirtualRegister({
                   <td role="cell">
                     <button
                       className="transaction-link"
+                      disabled={busy}
                       onClick={() => onInspect(tx.id)}
                     >
                       <span
@@ -189,6 +190,7 @@ export function VirtualRegister({
                       <button
                         key={i}
                         className="account-chip"
+                        disabled={busy}
                         onClick={() => onAccount(p.account)}
                       >
                         {p.account}

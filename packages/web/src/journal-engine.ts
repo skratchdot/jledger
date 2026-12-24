@@ -29,6 +29,7 @@ import {
 } from './report-filters';
 export type { Filters } from './report-filters';
 export interface Summary {
+  fallbackYear?: string;
   names: string[];
   diagnostics: Diagnostic[];
   diagnosticCount: number;
@@ -100,7 +101,8 @@ export class JournalEngine {
   load(sources: Source[]): Summary {
     // Compute before committing: a hierarchy limit must not mix new transactions
     // with the previous journal's summary or result IDs after a failed import.
-    const journal = parseJournal(sources);
+    const defaultYear = String(new Date().getFullYear()).padStart(4, '0');
+    const journal = parseJournal(sources, { defaultYear });
     const valid = !journal.diagnostics.length;
     const hierarchy = valid
       ? accountHierarchy(journal)
@@ -127,6 +129,9 @@ export class JournalEngine {
         months.add(effectivePostingDate(posting, transaction.date).slice(0, 7));
       }
     const summary: Summary = {
+      ...(journal.transactions.some((t) => t.fallbackYear)
+        ? { fallbackYear: defaultYear }
+        : {}),
       names: sources.map((s) => s.name),
       diagnostics: journal.diagnostics.slice(0, 200),
       diagnosticCount: journal.diagnostics.length,

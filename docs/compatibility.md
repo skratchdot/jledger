@@ -17,7 +17,7 @@ marked high-precision fixtures use exact CSV evidence beyond the JSON limit.
 | Feature                                                  | Current behavior                                                                                                                                                           |
 | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | UTF-8, BOM, LF/CRLF                                      | Supported; CLI rejects invalid UTF-8                                                                                                                                       |
-| Full dates                                               | `YYYY-M-D`, `YYYY/M/D`, `YYYY.M.D`; calendar-validated; [yearless headers](default-years.md) require an explicit directive                                                 |
+| Full dates                                               | `YYYY-M-D`, `YYYY/M/D`, `YYYY.M.D`; calendar-validated; [yearless headers](default-years.md) use a directive or caller default                                             |
 | Transaction description, status, code                    | Supported; descriptions retain payee/note text                                                                                                                             |
 | Indented postings, colon-separated account names         | Supported, including single spaces in names                                                                                                                                |
 | Account/amount separator                                 | Two or more spaces or a tab                                                                                                                                                |
@@ -49,17 +49,18 @@ marked high-precision fixtures use exact CSV evidence beyond the JSON limit.
 | General regex aliases, apply blocks, expressions         | Error                                                                                                                                                                      |
 
 Include graph roots are inferred from selected files without incoming includes;
-other selected sources are expanded once at their directive location. This differs
+other selected sources are expanded at each directive location. This differs
 from passing both parent and child as independent `-f` entry points to a reference
-tool. Repeated includes are an intentional error, even where hledger/Ledger would
-accept them and count the child again. Missing targets, invalid paths, cycles,
+tool. Repeated includes contribute once per reference, within the
+[expansion limits](includes.md#limits-and-evidence). Missing targets, invalid paths, cycles,
 normalized source collisions, and graph limits disable all reports. Include support
 does not enable unsupported directives or financial syntax in any child.
 
 [Default-year directives](default-years.md) resolve month/day transaction headers
 before reporting. Includes inherit and locally override the parent year; independent
 roots start fresh. Full headers and decreasing months do not change the directive.
-There is no implicit current-year fallback. Month/day posting overrides use the
+The browser and CLI supply the local calendar year at import. Core callers can
+pass `defaultYear` or leave unanchored headers invalid. Month/day posting overrides use the
 resolved transaction year, independently of the active year directive.
 
 Primary posting dates drive monthly reports and plain assertion ordering, while

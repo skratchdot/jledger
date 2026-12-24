@@ -47,10 +47,10 @@ privacy boundary described in architecture.md.
   it available; it does not also count it as a second entry point. This source
   bundle policy differs from reference CLI commands with independently repeated
   parent/child `-f` entry points.
-- Repeated includes, including aliases or a shared child reached from different
-  roots, are errors. Both pinned references accept the repeated-child sample;
-  jledger intentionally rejects it to avoid unexpected double counting. Repeat
-  semantics and explicit root selection need a separate implementation.
+- Every include expands its target again, including equivalent paths and
+  children shared between roots. Each expansion inherits the context at that
+  directive. Two references to one annual fee file can post the same source
+  lines in different years. Remove duplicate directives to count a fee once.
 - Transactions do not span include/file boundaries. Unknown directives, malformed costs,
   unsupported assignments, unsupported date forms,
   and other unsupported financial syntax in children still disable every report.
@@ -80,7 +80,7 @@ that suffix as part of the filename and rejects the corpus sample. This is an
 explicit acceptance difference, not broad include-language parity.
 
 Core first validates the complete graph, including rootless cycles. Missing targets,
-normalized path collisions, file/directory ambiguity, cycles, repeats, and limits
+normalized path collisions, file/directory ambiguity, cycles and limits
 produce source-located diagnostics. Invalid graphs are not financially interpreted.
 Valid graphs retain original source names and line numbers, without concatenating
 or rewriting source text. The browser performs mapping, graph traversal, parsing,
@@ -89,7 +89,10 @@ indexing, and reports in its worker; React still receives only summaries and row
 ## Limits and evidence
 
 Adapters retain the 256 MiB total input limit and accept at most 4,096 files. Core
-limits include depth to 32 files and total directives to 8,192. These are safety
+limits include depth to 32 files, unique directive locations to 8,192 and
+expanded include visits to 8,192. Repeated visits may add at most 16,777,216
+UTF-16 code units of source text beyond the first visit to each file. The graph
+walk checks both limits before interpreting transactions. These are safety
 limits, not performance or memory guarantees. Graphs with no include-shaped text
 avoid an extra syntax scan; graphs with includes retain only edges, not full trees.
 
@@ -103,4 +106,4 @@ source drill-down, and a 13-file, 24,000-transaction include bundle. The existin
 200,000-transaction regression is preserved.
 
 Automatic disk discovery under an explicitly authorized root, quoted/glob paths,
-reference repeat semantics, and explicit root selection remain future work.
+and explicit root selection remain future work.

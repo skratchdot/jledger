@@ -52,9 +52,11 @@ the [streaming parser](parser.md). Extract fields as needed for each feature.
    Ledger accepts the file.
 4. **Implemented — commodities, formats and aliases.** Preserve literal
    commodity identities and compare inferred quantities to the reference tools.
-5. **Next — repeated includes and remaining exclusions.** Verify expansion order,
-   repeated source locations, cycle diagnostics and resource limits. Track
-   unsupported or ambiguous forms separately from reference disagreements.
+5. **Implemented — repeated includes and caller years.** Interpret each directive
+   in its current context, check expansion limits before parsing and keep source
+   locations stable across visits. The explorer displays the local fallback year.
+6. **Next — mixed balance assignments.** Compare each unit and counterpart
+   against hledger, including nested targets and exact residuals.
 
 For each batch, first capture valid, invalid and interacting examples with
 [both pinned tools](conformance.md). Compare acceptance separately from exact

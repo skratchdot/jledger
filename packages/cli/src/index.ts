@@ -1,13 +1,8 @@
 #!/usr/bin/env node
 import { Command } from 'commander';
 import { fileURLToPath } from 'node:url';
-import {
-  assertValid,
-  balances,
-  formatAmount,
-  parseJournal,
-} from '@jledger/core';
-import { readSources, resolveFiles } from './files.js';
+import { assertValid, balances, formatAmount } from '@jledger/core';
+import { readJournal, resolveFiles } from './files.js';
 import { createJournalServer } from './server.js';
 
 const program = new Command();
@@ -25,12 +20,12 @@ program.option(
 );
 program.addHelpText(
   'after',
-  '\nFile precedence: explicit -f/--file > nonempty LEDGER_FILE > ~/.hledger.journal.\nLEDGER_FILE glob patterns select the alphabetically first matching file.\nInclude targets must also be explicitly selected with -f/--file. No files are discovered.\nUnsupported journal syntax is an error; see docs/compatibility.md.',
+  '\nFile precedence: explicit -f/--file > nonempty LEDGER_FILE > ~/.hledger.journal.\nLEDGER_FILE glob patterns select the alphabetically first matching file.\nInclude targets must also be explicitly selected with -f/--file. No files are discovered.\nMonth/day headers use the local calendar year unless a Y or year directive sets it.\nUnsupported journal syntax is an error; see docs/compatibility.md.',
 );
 
 async function journal() {
   const files = await resolveFiles(program.opts<{ file: string[] }>().file);
-  const result = parseJournal(await readSources(files));
+  const result = await readJournal(files);
   for (const d of result.diagnostics)
     process.stderr.write(`${d.file}:${d.line}: ${d.code}: ${d.message}\n`);
   assertValid(result);

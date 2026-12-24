@@ -39,6 +39,24 @@ describe('private read-only server', () => {
       { name: 'private.journal', text: 'updated' },
     ]);
   });
+  it('leaves yearless source intact for the explorer to resolve at import time', async () => {
+    const text = '1/2 New year\n  a  1 USD\n  b\n';
+    await writeFile(join(root, 'private.journal'), text);
+    const response = await fetch(`${base}/api/journals`);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    const sources = await response.json();
+    expect(sources).toEqual([{ name: 'private.journal', text }]);
+    for (const defaultYear of ['2024', '2025']) {
+      const journal = parseJournal(sources, { defaultYear });
+      expect(journal.transactions[0]).toMatchObject({
+        date: defaultYear + '-01-02',
+        fallbackYear: defaultYear,
+      });
+    }
+    expect((await fetch(`${base}/api/journals?defaultYear=2024`)).status).toBe(
+      400,
+    );
+  });
   it('rejects writes, arbitrary path requests, cross-origin requests and rebinding hosts', async () => {
     expect(
       (await fetch(`${base}/api/journals`, { method: 'POST' })).status,

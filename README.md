@@ -50,7 +50,8 @@ For nested folders, choose **Import journal folder** where supported, preserving
 relative paths. The folder picker imports every file: choose a journal-only folder.
 A [progress indicator and Cancel import control](docs/imports.md) let you stop a
 pending replacement while keeping the open journal and its filters. Missing targets,
-cycles, ambiguous paths, and repeated includes disable reports.
+cycles and ambiguous paths disable reports. Each explicit include counts
+the referenced file again, even if another directive names the same file.
 Globs, quoted include paths, and automatic disk/network discovery are not supported.
 See [include resolution](docs/includes.md) for the supported path subset.
 The development server listens on all interfaces for cloud development; it serves
@@ -134,8 +135,8 @@ installation is a later milestone.
   format fallback to bare posting/assertion quantities with file-local include scope
   and directive source explanations.
 - [Explicit default years](docs/default-years.md) for month/day transaction headers,
-  with include inheritance and directive source explanations. No clock-based year
-  guess or automatic rollover is applied.
+  with include inheritance and source explanations. Without a directive the
+  CLI and browser use the local year at import. Pin a year for reproducible reports.
 - [Primary posting dates](docs/posting-dates.md), including month/day overrides in
   the transaction year and attached continuation comments, for month filters, monthly charts,
   and assertion checks. The inspector also shows secondary transaction and

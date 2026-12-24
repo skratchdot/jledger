@@ -4,6 +4,9 @@ import { scanJournalLines } from './syntax.js';
 export const MAX_JOURNAL_SOURCES = 4096;
 export const MAX_INCLUDE_DEPTH = 32;
 const MAX_INCLUDE_EDGES = 8192;
+// A small acyclic graph can reference a large child exponentially many times.
+// Limit the extra work separately from the adapters' unique input size limit.
+const MAX_REPEATED_CODE_UNITS = 16 * 1024 * 1024;
 export interface IncludeEdge {
   from: string;
   to: string;
@@ -38,7 +41,7 @@ function virtualPath(base: string[], path: string): string | null {
 
 /**
  * Resolve only explicitly supplied sources. Unreferenced sources are entry points;
- * referenced children are expanded once in directive order, never counted again
+ * referenced children expand at each directive in source order, never counted again
  * merely because they were selected. Invalid graphs disable interpretation.
  */
 export function resolveIncludes(sources: readonly Source[]): IncludeGraph {
@@ -173,6 +176,9 @@ export function resolveIncludes(sources: readonly Source[]): IncludeGraph {
     .map((s) => s.name);
   const active = new Set<string>(),
     visited = new Set<string>();
+  const sizes = new Map(sources.map((s) => [s.name, s.text.length]));
+  let expansions = 0;
+  let repeatedLength = 0;
   function visit(name: string, depth: number, edge?: IncludeEdge) {
     const location = { file: edge?.from ?? name, line: edge?.line ?? 1 };
     if (depth > MAX_INCLUDE_DEPTH) {
@@ -193,24 +199,36 @@ export function resolveIncludes(sources: readonly Source[]): IncludeGraph {
       );
       return;
     }
-    if (visited.has(name)) {
+    if (visited.has(name)) repeatedLength += sizes.get(name)!;
+    if (
+      (edge && ++expansions > MAX_INCLUDE_EDGES) ||
+      repeatedLength > MAX_REPEATED_CODE_UNITS
+    ) {
       error(
         location.file,
         location.line,
-        'include-repeat',
-        'Repeated includes are not supported; the same selected file must not contribute twice.',
+        'include-limit',
+        'Too many expanded includes or too much repeated journal text.',
       );
       return;
     }
     visited.add(name);
     active.add(name);
-    for (const child of outgoing.get(name) ?? [])
+    for (const child of outgoing.get(name) ?? []) {
       visit(child.to, depth + 1, child);
+      if (graph.diagnostics.length) break;
+    }
     active.delete(name);
   }
-  for (const name of graph.entryPoints) visit(name, 1);
+  if (graph.diagnostics.length) return graph;
+  for (const name of graph.entryPoints) {
+    visit(name, 1);
+    if (graph.diagnostics.length) return graph;
+  }
   // A component containing only a cycle has no inferred entry point. Inspect it too.
-  for (const source of sources)
+  for (const source of sources) {
     if (!visited.has(source.name)) visit(source.name, 1);
+    if (graph.diagnostics.length) break;
+  }
   return graph;
 }

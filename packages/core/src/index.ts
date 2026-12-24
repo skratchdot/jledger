@@ -115,6 +115,8 @@ export interface Transaction {
   date2?: string;
   /** Present only when a yearless header used an explicit year directive. */
   inferredYear?: { year: string; source: Location };
+  /** Present only when a yearless header used the caller's defaultYear. */
+  fallbackYear?: string;
   status: Status;
   code: string;
   description: string;
@@ -137,7 +139,15 @@ type PendingTransaction = Omit<Transaction, 'postings'> & {
   postings: PendingPosting[];
 };
 
-export function parseJournal(sources: Source[]): Journal {
+export interface ParseJournalOptions {
+  /** Four-digit year for month/day headers without a scoped Y or year directive. */
+  defaultYear?: string;
+}
+
+export function parseJournal(
+  sources: Source[],
+  { defaultYear }: ParseJournalOptions = {},
+): Journal {
   const journal: Journal = {
     transactions: [],
     diagnostics: [],
@@ -400,11 +410,11 @@ export function parseJournal(sources: Source[]): Journal {
         }
         if (/^(?:Y(?=\s|\d|$)|year(?:\s|$))/.test(content)) {
           const declaration = content.match(/^(?:Y\s*|year\s+)(\d{4})$/);
-          if (!declaration || declaration[1] === '0000')
+          if (!declaration)
             error(
               location,
               'default-year',
-              'Use Y2024, Y 2024, or year 2024 with a four-digit year from 0001 through 9999.',
+              'Use Y2024, Y 2024, or year 2024 with a four-digit year from 0000 through 9999.',
             );
           else
             context.defaultYear = { year: declaration[1]!, source: location };
@@ -521,18 +531,16 @@ export function parseJournal(sources: Source[]): Journal {
           continue;
         }
         const partial = !/^\d{4}[-/.]/.test(header[1]!);
-        if (partial && !context.defaultYear) {
+        const year = context.defaultYear?.year ?? defaultYear;
+        if (partial && (typeof year !== 'string' || !/^\d{4}$/.test(year))) {
           error(
             location,
             'default-year-required',
-            'Yearless transaction dates require an earlier explicit Y2024 or year 2024 directive in this file or an including parent. Full dates do not set a default year.',
+            'Yearless transaction dates require a four-digit defaultYear or an earlier Y2024 or year 2024 directive. Full dates do not set a default year.',
           );
           continue;
         }
-        const date = parseTransactionDate(
-          header[1]!,
-          context.defaultYear?.year,
-        );
+        const date = parseTransactionDate(header[1]!, year);
         if (!date) {
           error(location, 'date', 'Invalid calendar date.');
           continue;
@@ -564,7 +572,10 @@ export function parseJournal(sources: Source[]): Journal {
         tx = {
           date,
           ...(date2 ? { date2 } : {}),
-          ...(partial ? { inferredYear: context.defaultYear! } : {}),
+          ...(partial && context.defaultYear
+            ? { inferredYear: context.defaultYear }
+            : {}),
+          ...(partial && !context.defaultYear ? { fallbackYear: year! } : {}),
           status,
           code,
           description: rest,

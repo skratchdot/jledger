@@ -10,9 +10,15 @@ import {
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseJournal, balances } from '@jledger/core';
-import { MAX_BYTES, readSources, resolveFiles, selectFiles } from './files.js';
+import {
+  MAX_BYTES,
+  readJournal,
+  readSources,
+  resolveFiles,
+  selectFiles,
+} from './files.js';
 let root = '';
 afterEach(async () => {
   if (root) await rm(root, { recursive: true, force: true });
@@ -121,4 +127,35 @@ describe('journal file selection', () => {
       await expect(readSources([pipe])).rejects.toThrow('regular file');
     },
   );
+});
+
+it('uses the local calendar year at parse time unless the journal declares a year', async () => {
+  root = await mkdtemp(join(tmpdir(), 'jledger-year-'));
+  const file = join(root, 'dates.journal');
+  await writeFile(
+    file,
+    '2/29 Leap\n  a  1 USD\n  b\nY2022\n1/1 Explicit\n  a  2 USD\n  b\n',
+  );
+  const files = await resolveFiles([file]);
+  vi.useFakeTimers({ toFake: ['Date'] });
+  try {
+    vi.setSystemTime(new Date(2024, 0, 1, 0, 1));
+    const journal = await readJournal(files);
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.transactions[0]).toMatchObject({
+      date: '2024-02-29',
+      fallbackYear: '2024',
+    });
+    expect(journal.transactions[1]).toMatchObject({
+      date: '2022-01-01',
+      inferredYear: { year: '2022' },
+    });
+    vi.setSystemTime(new Date(2025, 0, 1, 0, 1));
+    expect((await readJournal(files)).diagnostics[0]).toMatchObject({
+      code: 'date',
+      line: 1,
+    });
+  } finally {
+    vi.useRealTimers();
+  }
 });

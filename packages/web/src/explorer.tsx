@@ -446,6 +446,12 @@ export function Explorer() {
                   Close journals
                 </Button>
               </div>
+              {valid && summary.fallbackYear && (
+                <p className="muted">
+                  Dates without a year use {summary.fallbackYear}, the local
+                  year at import. Set a Y directive to pin the year.
+                </p>
+              )}
               {!valid ? (
                 <section className="panel diagnostics" role="alert">
                   <div className="eyebrow">LET’S CHECK A FEW THINGS</div>
@@ -1141,6 +1147,12 @@ export function Explorer() {
           {(selected.date2 || selected.postings.some((p) => p.date2)) && (
             <p className="muted">
               Reports and balance checks use primary dates.
+            </p>
+          )}
+          {selected.fallbackYear && (
+            <p className="muted">
+              Year {selected.fallbackYear} supplied by the local calendar at
+              import.
             </p>
           )}
           {selected.inferredYear && (
