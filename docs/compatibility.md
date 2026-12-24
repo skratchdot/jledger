@@ -1,5 +1,7 @@
 # Journal compatibility contract
 
+See the [parser decision and language inventory](parser.md) for planned work.
+
 The target is [hledger 1.52 journal format](https://hledger.org/1.52/hledger.html#journal),
 with explicitly documented [Ledger](https://ledger-cli.org/docs.html) interoperability.
 Those formats overlap but are not identical. **This prototype is not fully compatible
