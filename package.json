@@ -15,16 +15,13 @@
     "lint": "oxlint --deny-warnings .",
     "lint:fix": "oxlint --fix .",
     "benchmark:excerpts": "node --expose-gc --import tsx scripts/benchmark-excerpts.mjs",
-    "test:compatibility": "pnpm --filter @jledger/core build && node scripts/compatibility.mjs",
-    "test:peggy": "vitest run --config scripts/peggy.config.mjs",
-    "compare:parsers": "pnpm --filter @jledger/core build && node --expose-gc scripts/compare-parsers.mjs"
+    "test:compatibility": "pnpm --filter @jledger/core build && node scripts/compatibility.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",
     "@types/node": "^26.6.5",
     "oxfmt": "0.74.0",
     "oxlint": "1.89.0",
-    "peggy": "^5.1.1",
     "tsx": "^4.23.15",
     "typescript": "7.0.2",
     "vitest": "5.0.5"

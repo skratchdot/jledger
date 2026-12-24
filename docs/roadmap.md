@@ -35,25 +35,23 @@ compatibility, investment valuation, npm distribution, or production-grade perfo
 
 ## Milestone 1 — journal correctness (active)
 
-Pause unrelated explorer features. Keep the existing read-only app usable while
-we close language gaps in browser-safe core. Target hledger 1.52 first and
-record Ledger 3.3.2 differences explicitly. The [language inventory and parser
-decision](parser.md) sets the order. The [compatibility contract](compatibility.md)
-defines what can ship today.
+Use the [compatibility chart](compatibility-chart.md) to choose work and
+the [syntax contract](compatibility.md) to explain what users can rely on.
+Target hledger 1.52 first and document Ledger 3.3.2 differences. Preserve
+the [streaming parser](parser.md). Extract fields as needed for each feature.
 
-1. Separate syntax from evaluation as we touch each construct. Keep streaming
-   source spans. Extract posting fields and amount tokens before adding cost
-   syntax. Resolve defaults, aliases and includes in source order. Preserve raw
-   inputs for diagnostics. Evaluate exact amounts and assertions separately.
-2. Deliver costs and conversions as one batch. Start with unit and total costs,
-   signed quantities, explicit and inferred counterpart postings, rounding and
-   mixed commodities. Test both original units and balancing values. Never
-   silently turn a cost into a market valuation.
-3. Cover running balances and timing together. Handle assignments, effective
-   dates, and virtual posting groups with ordering and cross-file tests.
-4. Broaden file and directive coverage, then tackle generated transactions,
-   prices and lots. Keep file selection explicit and isolate executable or
-   environment-dependent Ledger features. Record intentional exclusions.
+1. **Next PR — costs.** Start with the three blocked cost examples in the chart.
+   Capture exact units, costs and balancing amounts for unit (`@`) and total
+   (`@@`) prices. Add signed purchases and refunds, explicit and inferred
+   counterparts, quoted commodities and defaults. Verify source units remain
+   visible and unvalued. Reject ambiguous conversions and unsupported lots.
+2. **Then — balance assignments.** Start with direct assignments and test
+   opening balances, prior activity and multiple commodities. Extend to total
+   and inclusive forms with posting-date and cross-file ordering tests.
+3. **Then — posting dates and account declarations.** Triage each blocked
+   example against the manuals and pinned tools. Separate valid syntax from
+   ambiguous input and intentional restrictions. Prioritize common forms
+   accepted by both references.
 
 For each batch, first capture valid, invalid and interacting examples with
 [both pinned tools](conformance.md). Compare acceptance separately from exact
@@ -62,10 +60,12 @@ unsupported financial forms. Update the contract and inventory in the same PR.
 Preserve source round trips, worker cancellation and the 200,000-transaction
 browser regression.
 
-**Exit:** every inventory family has a tested implementation or a documented
-exclusion with safety tests. Everyday multi-file journals combining costs,
-assignments, assertions and posting dates must pass differential checks with
-no unexplained differences. Review outstanding exclusions before resuming UI work.
+**First usable milestone:** verify a synthetic multi-file household journal
+with income, refunds, foreign-currency spending, assignments and dated assertions.
+Require exact postings and balances, explain any reference differences and
+confirm drill-down in the browser. Resume everyday explorer improvements at
+that point. Track remaining [language gaps](parser.md#language-inventory)
+separately, including automatic transactions, market prices and lots.
 
 ## Milestone 2 — a great everyday finance workspace
 

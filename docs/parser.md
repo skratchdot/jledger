@@ -8,41 +8,7 @@ the whole posting on whitespace loses information. Resolve decimal marks and
 defaults only after establishing the file context. Keep each original quantity
 alongside its exact normalized value and balance in a separate pass.
 
-## What the experiment measures
-
-[Peggy grammar](../scripts/journal.peggy) recognizes physical lines, block
-comments, date and directive prefixes, indentation and trivia. It produces
-the same line kinds and UTF-16 ranges as [the scanner](syntax.md). Both
-classify an indented cost as a posting even when accounting rejects it.
-This experiment tests replacing the source layer. It leaves posting fields,
-amount parsing, include resolution, validation and accounting unchanged.
-
-- Run `pnpm compare:parsers` for strict record equality on the corpus and six
-  boundary inputs, followed by timing on repeated three-line transactions.
-- Run `pnpm test:peggy` to substitute the generated scanner in the core suite.
-  The existing syntax tree helper still uses its internal scanner binding.
-  Accounting consumes the substituted export. Peggy is a development dependency.
-- Run `pnpm test` for the production path. See [reference reproduction](conformance.md#reproduce)
-  for live verification.
-
-All 267 distinct sources across 238 cases and six additional inputs matched.
-Both paths passed 926 core tests. On Linux x64, Node 26.15.1, Peggy 5.1.1,
-the median of seven runs after two warmups was as follows. Order alternates,
-GC runs before timing, and both sides materialize all records. Grammar
-generation and file reads are excluded.
-
-| Transactions | TypeScript ms | Peggy ms |
-| -----------: | ------------: | -------: |
-|        1,000 |          0.94 |    15.59 |
-|       10,000 |          4.65 |    64.14 |
-|      100,000 |         81.92 |   572.78 |
-
-The prototype takes about seven times as long at the largest size and retains
-the entire array. Production can consume the generator one line at a time.
-These timings describe one grammar and workload. They cannot predict complete
-import latency or rule out a generated grammar for a bounded field. Revisit
-that option if a difficult construct benefits from clearer rules and passes
-the same differential, diagnostic and large-file checks.
+Track tested examples in the [compatibility chart](compatibility-chart.md).
 
 ## Language inventory
 

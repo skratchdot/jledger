@@ -388,4 +388,4 @@ source text to change. It also checks balance equality or report refusal.
 Twelve mixed journals surround invalid or unsupported constructs with valid
 salary entries to guard against publishing plausible partial totals.
 These are local invariants. The pinned reference corpus remains at 238 cases.
-See the [scanner comparison](parser.md) for the optional Peggy run.
+The [compatibility chart](compatibility-chart.md) groups the original cases once per feature.
