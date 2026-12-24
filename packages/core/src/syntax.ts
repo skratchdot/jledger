@@ -1,3 +1,4 @@
+import { transactionHeader } from './dates.js';
 import type { Source } from './index.js';
 
 /** Classification describes source shape, never financial validity or support. */
@@ -30,7 +31,6 @@ export interface JournalSyntax {
   readonly lines: readonly SyntaxLine[];
 }
 
-const transactionStart = /^((?:\d{4}[-/.])?\d{1,2}[-/.]\d{1,2})(?:\s|$)/;
 const directiveStart =
   /^(?:(?:account|include|commodity|decimal-mark|alias|apply|end|payee|tag|D|P|Y|year)(?:\s|$)|Y\d)/;
 
@@ -70,7 +70,7 @@ export function* scanJournalLines(
     } else if (!body.trim()) kind = 'blank';
     else if (/^\s*[;#]/.test(body)) kind = 'comment';
     else if (/^\s/.test(body)) kind = 'posting';
-    else if (transactionStart.test(body.split(';', 1)[0]!.trimEnd()))
+    else if (transactionHeader.test(body.split(';', 1)[0]!.trimEnd()))
       kind = 'transaction';
     else if (directiveStart.test(body)) kind = 'directive';
     else kind = 'unknown';

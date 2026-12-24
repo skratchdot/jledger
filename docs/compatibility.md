@@ -43,7 +43,8 @@ marked high-precision fixtures use exact CSV evidence beyond the JSON limit.
 | Single-commodity inclusive assertions (`=*`)             | Explicit posting amounts; exact running account-plus-descendant checks at colon boundaries; other commodities are unchecked; see [semantics](assertions.md)                |
 | Balance assignments                                      | [Direct and inclusive assignments](#costs-and-assignments) in header-dated transactions without costs                                                                      |
 | Virtual/balanced virtual postings                        | Error                                                                                                                                                                      |
-| Secondary dates, automatic/periodic transactions         | Error                                                                                                                                                                      |
+| Secondary dates                                          | [Transaction and posting metadata](posting-dates.md) visible in the inspector. Reports use primary dates.                                                                  |
+| Automatic/periodic transactions                          | Error                                                                                                                                                                      |
 | Literal account aliases                                  | Source-ordered segment prefixes with file/include scope; see [account aliases](account-aliases.md)                                                                         |
 | Regex aliases, apply blocks, expressions                 | Error                                                                                                                                                                      |
 
@@ -62,7 +63,8 @@ There is no implicit current-year fallback. Month/day posting overrides use the
 resolved transaction year, independently of the active year directive.
 
 Primary posting dates drive monthly reports and plain assertion ordering, while
-the register stays grouped by transaction date. Ledger ignores hledger `date:` tags;
+the register stays grouped by transaction date. A secondary date is retained
+separately and never shifts the default reporting period. Ledger ignores hledger `date:` tags;
 see [date interoperability](posting-dates.md).
 
 Plain assertions follow hledger effective posting-date ordering and commodity-specific semantics.
@@ -90,8 +92,9 @@ compatibility is implied by the explorer's substring search.
 Income/spending reports use [journal-defined account types](account-types.md),
 including parent inheritance and child overrides. Otherwise common English account
 names supply defaults. Unrecognized names remain in balances/registers without
-being counted as income/spending. Invalid/ambiguous type tags and conflicting
-repeated declarations disable reports. The corpus compares sampled hledger type
+being counted as income/spending. The first lowercase `type:` in a declaration determines its explicit type.
+Repeated declarations within one expanded root follow hledger type precedence.
+Invalid type values and conflicting types across independent roots disable reports. The corpus compares sampled hledger type
 queries separately from postings and balances; Ledger tag acceptance does not imply
 classification parity. General financial statements remain unsupported.
 

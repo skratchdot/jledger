@@ -107,6 +107,39 @@ describe('compatibility corpus v1 (captured hledger 1.52 / Ledger 3.3.2)', () =>
           continue;
         }
         expect(expected.accepted).toBe(true);
+        if (fixture.secondaryDates) {
+          if (tool === 'hledger') {
+            const dates = journal.transactions.map((t) => ({
+              transaction: t.date2 ?? null,
+              postings: t.postings.map((p) => p.date2 ?? null),
+            }));
+            expect(dates).toEqual(
+              'secondaryDates' in expected
+                ? expected.secondaryDates
+                : undefined,
+            );
+          } else {
+            const effective = journal.transactions.flatMap((t) =>
+              t.postings.map(
+                (p) => p.date2 ?? t.date2 ?? effectivePostingDate(p, t.date),
+              ),
+            );
+            const captured =
+              'effectiveDates' in expected
+                ? expected.effectiveDates
+                : undefined;
+            if (fixture.ledgerSecondaryDatesDiffer) {
+              // Ledger ignores the date2 tag and uses its default year in
+              // partial brackets. Both samples yield the header date2.
+              expect(captured).not.toEqual(effective);
+              expect(captured).toEqual(
+                journal.transactions.flatMap((t) =>
+                  t.postings.map(() => t.date2),
+                ),
+              );
+            } else expect(captured).toEqual(effective);
+          }
+        }
         if (tool === 'ledger' && fixture.ledgerParity === false) {
           // Captured acceptance is not accounting parity. The declared difference
           // must be real, and live verification still checks both full captures.
@@ -118,8 +151,8 @@ describe('compatibility corpus v1 (captured hledger 1.52 / Ledger 3.3.2)', () =>
           continue;
         }
         if (tool === 'ledger' && fixture.ledgerPostingDatesDiffer) {
-          // Ledger uses the active default year for partial brackets; hledger
-          // uses the transaction year. Keep quantity and balance parity checked.
+          // Partial years, duplicate markers and header comments can differ.
+          // Keep quantity and balance parity checked.
           const captured = 'postings' in expected ? expected.postings : [];
           expect(captured).not.toEqual(postings);
           const withoutDates = (rows: typeof postings) =>

@@ -41,7 +41,7 @@ describe('financial syntax must not disappear among valid transactions', () => {
     'P 2024-01-02 EUR 1.1 USD',
     '~ monthly\n  Expenses:Rent  10 USD\n  Assets:Cash',
     '= Expenses\n  Assets:Cash  -1 USD\n  Equity  1 USD',
-    '2024-01-02=2024-01-03 Deferred\n  A  1\n  B',
+    '2024-01-02=2024-02-30 Invalid secondary date\n  A  1\n  B',
     ...[
       '1 EUR @@@ 2 USD',
       '1 EUR @@ USD',

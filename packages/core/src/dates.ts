@@ -38,52 +38,69 @@ export function hasPostingDateSyntax(comment: string): boolean {
   return /\bdate2?\s*:|\[(?:\s*=|\d)/i.test(comment);
 }
 
-/** Deliberately conservative primary-date comment subset; date-shaped text never vanishes. */
+/** Match optional secondary dates without interpreting status, codes or descriptions. */
+export const transactionHeader =
+  /^((?:\d{4}[-/.])?\d{1,2}[-/.]\d{1,2})(?:=((?:\d{4}[-/.])?\d{1,2}[-/.]\d{1,2}))?(?:\s+([\s\S]*))?$/;
+
+interface PostingDates {
+  date?: string;
+  date2?: string;
+  error?: string;
+}
+
+/** Validate every marker, retaining the first value of each kind in source order. */
 export function parsePostingDateComment(
   comment: string,
   transactionDate: string,
-): {
-  date?: string;
-  error?: string;
-} {
-  if (!hasPostingDateSyntax(comment)) return {};
-  if (/\bdate2\s*:|\[\s*=/i.test(comment))
-    return { error: 'Secondary posting dates are not supported yet.' };
-  const bracketStarts = [...comment.matchAll(/\[(?=\d)/g)];
-  const brackets = [...comment.matchAll(/\[(\d[^\]]*)\]/g)];
-  const tagStarts = [...comment.matchAll(/\bdate\s*:/gi)];
-  const tags = [...comment.matchAll(/\bdate:\s*([^\s,;]+)/g)];
-  if (
-    bracketStarts.length !== brackets.length ||
-    tagStarts.length !== tags.length
-  )
-    return {
-      error:
-        'Use one complete primary posting date: [YYYY-MM-DD], [M/D], or a lowercase date: tag.',
-    };
-  if (brackets.length + tags.length !== 1)
-    return {
-      error:
-        'Use exactly one primary posting date per posting. Duplicate or combined date markers are not supported.',
-    };
-  const tag = tags[0];
-  if (
-    tag &&
-    comment.slice(0, tag.index).trimEnd() &&
-    !comment.slice(0, tag.index).trimEnd().endsWith(',')
-  )
-    return {
-      error:
-        'A date: tag must start the comment or follow a comma. Use a bracket date for other comment notes.',
-    };
-  const value = (brackets[0] ?? tags[0])![1]!;
-  // hledger resolves month/day overrides against the containing transaction,
-  // independently of the file default year and without month rollover.
-  const date = parseTransactionDate(value, transactionDate.slice(0, 4));
-  return date
-    ? { date }
-    : {
-        error:
-          'Invalid or unsupported posting date. Use a full calendar date or month/day in the transaction year; combined primary/secondary dates are not supported.',
-      };
+): PostingDates {
+  const result: PostingDates = {};
+  const year = transactionDate.slice(0, 4);
+  const invalid = {
+    error:
+      'Invalid posting date. Use [M/D], [=DATE], [DATE=DATE2] or lowercase date: and date2: tags with valid calendar dates.',
+  };
+  let inTag = false;
+  const markers = /[,:]|\[(?=\d|\s*=)([^\]]*\]?)|\b(date2?\s*:)\s*([^\s,;]*)/gi;
+  for (const marker of comment.matchAll(markers)) {
+    // A previous tag's value continues until the next comma. In particular,
+    // "project:tea date:2/1" must not silently change the reporting date.
+    if (marker[0] === ':' || marker[0] === ',') {
+      inTag = marker[0] === ':';
+      continue;
+    }
+    const [, bracket, tag, value] = marker;
+    let first: string | undefined;
+    let second: string | undefined;
+    if (bracket !== undefined) {
+      // A digit-only note such as [28] is not a partial date in hledger.
+      if (/^\d+\]$/.test(bracket)) continue;
+      if (!bracket.endsWith(']')) return invalid;
+      const fields = bracket.slice(0, -1).split('=');
+      if (fields.length > 2) return invalid;
+      first = fields[0] || undefined;
+      second = fields[1];
+    } else {
+      if (inTag || (marker.index && !/[\s,]/.test(comment[marker.index - 1]!)))
+        return invalid;
+      inTag = true;
+      if (tag === 'date:') first = value;
+      else if (tag === 'date2:') second = value;
+      else return invalid;
+    }
+    const primary =
+      first === undefined ? undefined : parseTransactionDate(first, year);
+    if (primary === null) return invalid;
+    if (primary) result.date ??= primary;
+    // A combined bracket inherits its own primary year. Standalone markers
+    // always use the transaction year, even after a different posting date.
+    if (second !== undefined) {
+      const secondary = parseTransactionDate(
+        second,
+        primary?.slice(0, 4) ?? year,
+      );
+      if (!secondary) return invalid;
+      result.date2 ??= secondary;
+    }
+  }
+  return result;
 }

@@ -44,6 +44,7 @@ export { parseAmount } from './amounts.js';
 export type { AmountContext, CommodityFormat, DecimalMark } from './amounts.js';
 import {
   hasPostingDateSyntax,
+  transactionHeader,
   parseTransactionDate,
   parsePostingDateComment,
 } from './dates.js';
@@ -90,6 +91,9 @@ export interface Posting {
   date?: string;
   /** Source of a date on a separate continuation line; the posting source is unchanged. */
   dateSource?: Location;
+  /** Explicit secondary date, independent of the primary reporting date. */
+  date2?: string;
+  date2Source?: Location;
   /** Original units used for reports and balance assertions. */
   amount: Amount;
   /** Explicit @ or @@ annotation, used only for transaction balancing. */
@@ -106,6 +110,8 @@ export interface Posting {
 }
 export interface Transaction {
   date: string;
+  /** Optional secondary date following = in the header. */
+  date2?: string;
   /** Present only when a yearless header used an explicit year directive. */
   inferredYear?: { year: string; source: Location };
   status: Status;
@@ -151,39 +157,42 @@ export function parseJournal(sources: Source[]): Journal {
   }
   let hasAssertions = false;
   const assignments: AssignmentTransaction[] = [];
-  const typedDeclarations = new Map<string, AccountDeclaration>();
+  // Repeated declarations within one include tree share hledger's type
+  // precedence. Independent roots have different merging rules.
+  const typedDeclarations = new Map<
+    string,
+    { root: string; first: AccountDeclaration; other?: AccountDeclaration }
+  >();
+  let root: string;
   const readAccountType = (
     declaration: AccountDeclaration,
     comment: string,
     location: Location,
   ) => {
+    if (declaration.type) return;
     const parsed = parseAccountTypeComment(comment);
     if (parsed.error) {
       error(location, 'account-type', parsed.error);
       return;
     }
     if (!parsed.type) return;
-    if (declaration.type) {
-      error(
-        location,
-        'account-type',
-        'Use one type: tag per account declaration; duplicate tags are not supported.',
-      );
-      return;
-    }
     const previous = typedDeclarations.get(declaration.account);
-    if (previous?.type && previous.type !== parsed.type) {
+    const conflict =
+      previous?.first.type === parsed.type ? previous.other : previous?.first;
+    if (conflict && previous?.root !== root) {
       error(
         location,
         'account-type',
-        `Conflicting account types for ${declaration.account}; the earlier type is at ${previous.typeSource!.file}:${previous.typeSource!.line}.`,
+        `Conflicting account types across independent roots for ${declaration.account}; the earlier type is at ${conflict.typeSource!.file}:${conflict.typeSource!.line}.`,
       );
       return;
     }
     declaration.type = parsed.type;
     declaration.typeSource = location;
-    // Repeating the same type does not change its original provenance.
-    if (!previous) typedDeclarations.set(declaration.account, declaration);
+    if (!previous)
+      typedDeclarations.set(declaration.account, { root, first: declaration });
+    else if (previous.first.type !== parsed.type)
+      previous.other ??= declaration;
   };
   interface ParsingContext {
     aliases?: AccountAliases;
@@ -287,13 +296,16 @@ export function parseJournal(sources: Source[]): Journal {
         continue;
       }
       let postingDate: string | undefined;
+      let postingDate2: string | undefined;
       const semicolon = raw.indexOf(';');
-      if ((tx || postingComment) && /^\s/.test(raw) && semicolon >= 0) {
+      if (tx && /^\s/.test(raw) && semicolon >= 0) {
         const comment = raw.slice(semicolon + 1);
         if (hasPostingDateSyntax(comment)) {
+          // Before the first posting, an indented comment belongs to the header.
+          if (postingComment && !tx.postings.length) continue;
           if (
             node.kind === 'comment' &&
-            (!postingComment || !tx || !continuationPosting)
+            (!postingComment || !continuationPosting)
           ) {
             error(
               location,
@@ -302,24 +314,23 @@ export function parseJournal(sources: Source[]): Journal {
             );
             continue;
           }
-          const parsed = parsePostingDateComment(comment, tx!.date);
+          const parsed = parsePostingDateComment(comment, tx.date);
           if (parsed.error) {
             error(location, 'posting-date', parsed.error);
             continue;
           }
-          if (node.kind === 'comment') {
-            if (continuationPosting!.date) {
-              error(
-                location,
-                'posting-date',
-                'Use exactly one primary posting date per posting, across inline and continuation comments.',
-              );
-            } else if (parsed.date) {
-              continuationPosting!.date = parsed.date;
-              continuationPosting!.dateSource = location;
+          if (continuationPosting) {
+            if (parsed.date && !continuationPosting.date) {
+              continuationPosting.date = parsed.date;
+              continuationPosting.dateSource = location;
+            }
+            if (parsed.date2 && !continuationPosting.date2) {
+              continuationPosting.date2 = parsed.date2;
+              continuationPosting.date2Source = location;
             }
             continue;
           }
+          postingDate2 = parsed.date2;
           postingDate = parsed.date;
         }
       }
@@ -454,9 +465,14 @@ export function parseJournal(sources: Source[]): Journal {
           continue;
         }
         if (/^account\s+\S/.test(content)) {
-          let account = content.slice('account'.length).trim();
+          // A semicolon preceded by a single space or tab belongs to the name.
+          const body = raw.slice('account'.length).trim();
+          const delimiter = /[ \t]{2,}/.exec(body);
+          let account = body.slice(0, delimiter?.index).replaceAll('\t', ' ');
           if (
-            /[[\]()=\t]| {2,}/.test(account) ||
+            (delimiter &&
+              body[delimiter.index + delimiter[0].length] !== ';') ||
+            /[[\]()=]/.test(account) ||
             account.split(':').some((part) => !part.trim())
           ) {
             error(
@@ -476,21 +492,15 @@ export function parseJournal(sources: Source[]): Journal {
           }
           accountBlock = { account, source: location };
           journal.accountDeclarations.push(accountBlock);
-          if (semicolon >= 0 && hasAccountTypeTag(raw.slice(semicolon + 1))) {
-            if (!/(?: {2,}|\t)\s*$/.test(raw.slice(0, semicolon)))
-              error(
-                location,
-                'account-type',
-                'Use two spaces or a tab before an inline account type comment.',
-              );
-            else
-              readAccountType(accountBlock, raw.slice(semicolon + 1), location);
-          }
+          if (delimiter)
+            readAccountType(
+              accountBlock,
+              body.slice(delimiter.index + delimiter[0].length),
+              location,
+            );
           continue;
         }
-        const header = content.match(
-          /^((?:\d{4}[-/.])?\d{1,2}[-/.]\d{1,2})(?:\s+(.*))?$/,
-        );
+        const header = content.match(transactionHeader);
         if (!header) {
           error(
             location,
@@ -516,7 +526,14 @@ export function parseJournal(sources: Source[]): Journal {
           error(location, 'date', 'Invalid calendar date.');
           continue;
         }
-        let rest = header[2] ?? '';
+        const date2 = header[2]
+          ? parseTransactionDate(header[2], date.slice(0, 4))
+          : undefined;
+        if (date2 === null) {
+          error(location, 'date', 'Invalid secondary calendar date.');
+          continue;
+        }
+        let rest = header[3] ?? '';
         let status: Status = '';
         if (/^[*!](?:\s|$)/.test(rest)) {
           status = rest[0] as Status;
@@ -535,6 +552,7 @@ export function parseJournal(sources: Source[]): Journal {
         txErrors = journal.diagnostics.length;
         tx = {
           date,
+          ...(date2 ? { date2 } : {}),
           ...(partial ? { inferredYear: context.defaultYear! } : {}),
           status,
           code,
@@ -654,6 +672,7 @@ export function parseJournal(sources: Source[]): Journal {
             ? { balanceAssertionInclusive: true }
             : {}),
           ...(postingDate ? { date: postingDate } : {}),
+          ...(postingDate2 ? { date2: postingDate2 } : {}),
           account,
           ...(accountAlias ? { accountAlias } : {}),
           amount: parsed?.amount ?? null,
@@ -674,8 +693,8 @@ export function parseJournal(sources: Source[]): Journal {
         'Unterminated comment block.',
       );
   }
-  for (const name of graph.entryPoints)
-    parseSource(byName.get(name)!, { commodityFormats: new Map() });
+  for (root of graph.entryPoints)
+    parseSource(byName.get(root)!, { commodityFormats: new Map() });
   if (assignments.length)
     journal.diagnostics.push(
       ...resolveAssignments(journal.transactions, assignments),

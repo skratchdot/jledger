@@ -115,8 +115,9 @@ installation is a later milestone.
   a failed assertion disables every report. Total `==` checks also require zero
   balances in all other direct-account commodities. Inclusive `=*` checks one
   commodity across an account and its descendants. Strict `==*` checks every
-  inclusive commodity, with a documented hledger acceptance difference. Assignments
-  remain unsupported.
+  inclusive commodity, with a documented hledger acceptance difference. [Assignments and costs](docs/compatibility.md#costs-and-assignments)
+  support direct and inclusive targets, unit prices and total prices. Mixed
+  resets that need multiple amounts on one posting disable reports.
 - Interactive expense categories and monthly charts, plus inclusive [date ranges](docs/explorer-filters.md), status, commodity,
   account, and text filters. [Posting status](docs/posting-status.md) overrides
   transaction status, with inheritance explained in details. Income/spending follows [journal account types](docs/account-types.md),
@@ -137,7 +138,8 @@ installation is a later milestone.
   guess or automatic rollover is applied.
 - [Primary posting dates](docs/posting-dates.md), including month/day overrides in
   the transaction year and attached continuation comments, for month filters, monthly charts,
-  and assertion checks; transaction and posting dates remain visible in drill-down.
+  and assertion checks. The inspector also shows secondary transaction and
+  posting dates without changing the reporting period.
 - [Income by account](docs/explorer-filters.md#income-by-account) shows exact net
   income, reversals and account drill-down in bounded, keyboard-accessible pages.
   [Income over time](docs/explorer-filters.md#monthly-income) adds exact monthly

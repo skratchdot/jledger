@@ -66,32 +66,74 @@ describe('journal account types', () => {
     });
   });
   it.each([
-    'account expenses  ; type:X, type:A',
-    'account expenses  ; type:X\n  ; type:X',
-    'account expenses  ; type:X\naccount expenses  ; type:A',
+    ['account food  ; type:R, type:X', 'R', 1],
+    ['account food  ; type:X, type:Q', 'X', 1],
+    ['account food  ; type:X\n  ; type:R', 'X', 1],
+    ['account food  ; Type:Q\n  ; type:expense', 'X', 2],
+    ['account food  ; note: type:Q, type:X', 'X', 1],
+    ['account food  ; type:X\naccount food  ; type:A', 'X', 1],
+    ['account food  ; type:A\naccount food  ; type:X', 'X', 2],
+    ['account food  ; type:G\naccount food  ; type:V', 'G', 1],
+  ] as const)(
+    'resolves repeated tags and declarations: %s',
+    (text, type, line) => {
+      const journal = parse(text);
+      expect(journal.diagnostics).toEqual([]);
+      expect(createAccountTypeResolver(journal)('food:meal')).toMatchObject({
+        type,
+        origin: 'declared',
+        source: { file: 'types.journal', line },
+      });
+    },
+  );
+  it.each(['Type:X', 'type :X', 'note: type:X'])(
+    'ignores non-type metadata %s',
+    (comment) => {
+      const journal = parse('account food  ; ' + comment);
+      expect(journal.diagnostics).toEqual([]);
+      expect(createAccountTypeResolver(journal)('food:meal').type).toBeNull();
+    },
+  );
+  it.each([' ', '\t', ''])(
+    'keeps semicolons in names with insufficient spacing %j',
+    (space) => {
+      const journal = parse('account food' + space + '; type:X');
+      expect(journal.diagnostics).toEqual([]);
+      expect(journal.accountDeclarations[0]!.account).toBe(
+        'food' + (space ? ' ' : '') + '; type:X',
+      );
+      expect(createAccountTypeResolver(journal)('food:meal').type).toBeNull();
+    },
+  );
+  it('resolves repeated declarations across an include as one journal', () => {
+    const journal = parseJournal([
+      { name: 'parent', text: 'account food  ; type:X\ninclude child' },
+      { name: 'child', text: 'account food  ; type:R' },
+    ]);
+    expect(createAccountTypeResolver(journal)('food')).toMatchObject({
+      type: 'X',
+      source: { file: 'parent', line: 1 },
+    });
+  });
+  it.each([
+    'account expenses  ; type:Q, type:X',
     'account expenses  ; type:income',
     'account expenses  ; type:Gain',
     'account expenses  ; type:expenses',
     'account expenses  ; type:X trailing prose',
-    'account expenses  ; Type:X',
-    'account expenses  ; type :X',
-    'account expenses ; type:X',
     'account expenses\n  # type:X',
     'account expenses\n  # note ; type:X',
-  ])(
-    'disables all reports for unsupported or conflicting %s',
-    (declarations) => {
-      const journal = parse(declarations);
-      expect(journal.diagnostics.some((d) => d.code === 'account-type')).toBe(
-        true,
-      );
-      expect(() => createAccountTypeResolver(journal)).toThrow(
-        'reports are disabled',
-      );
-      expect(() => balances(journal)).toThrow('reports are disabled');
-      expect(() => accountHierarchy(journal)).toThrow('reports are disabled');
-    },
-  );
+  ])('disables all reports for unsupported %s', (declarations) => {
+    const journal = parse(declarations);
+    expect(journal.diagnostics.some((d) => d.code === 'account-type')).toBe(
+      true,
+    );
+    expect(() => createAccountTypeResolver(journal)).toThrow(
+      'reports are disabled',
+    );
+    expect(() => balances(journal)).toThrow('reports are disabled');
+    expect(() => accountHierarchy(journal)).toThrow('reports are disabled');
+  });
   it('rejects ambiguous declared names rather than applying a type to the wrong account', () => {
     expect(parse('account expenses  extra  ; type:X').diagnostics).toEqual([
       expect.objectContaining({ code: 'account', line: 1 }),
@@ -104,12 +146,12 @@ describe('journal account types', () => {
     expect(journal.diagnostics).toEqual([]);
     expect(journal.accountDeclarations.every((a) => !a.type)).toBe(true);
   });
-  it('supports tab separators, notes and comma-delimited tags without confusing similar keys', () => {
+  it('supports two whitespace characters, notes and comma-delimited tags without confusing similar keys', () => {
     const journal = parse(
-      'account expenses\t; note: synthetic, prototype: Q, type:x, other: hello',
+      'account dépenses\t ; note: synthetic, prototype: Q, type:x, other: hello',
     );
     expect(journal.diagnostics).toEqual([]);
-    expect(createAccountTypeResolver(journal)('expenses:food').type).toBe('X');
+    expect(createAccountTypeResolver(journal)('dépenses:food').type).toBe('X');
   });
   it('resolves types across includes and independent roots with original source provenance', () => {
     const journal = parseJournal([
@@ -176,6 +218,32 @@ describe('journal account types', () => {
       expect(matchesAccountType(child, child)).toBe(true);
     },
   );
+  it.each([
+    ['account other  ; type:C\naccount other  ; type:V', 'A'],
+    ['account other  ; type:V\naccount other  ; type:C', 'A'],
+    ['account other  ; type:V, type:C', 'C'],
+    ['account other  ; note: type:C', 'C'],
+  ])(
+    'suppresses inferred cash only for a recognized C declaration: %s',
+    (text, expected) => {
+      const classify = createAccountTypeResolver(parse(text));
+      expect(classify('assets:cash').type).toBe(expected);
+    },
+  );
+  it('rejects conflicting independent roots even when one type matches a repeated declaration', () => {
+    const journal = parseJournal([
+      { name: 'one', text: 'account food  ; type:X\naccount food  ; type:A' },
+      { name: 'two', text: 'account food  ; type:X' },
+    ]);
+    expect(journal.diagnostics).toEqual([
+      expect.objectContaining({
+        file: 'two',
+        line: 1,
+        code: 'account-type',
+        message: expect.stringContaining('one:2'),
+      }),
+    ]);
+  });
   it('uses inferred parent types when an explicit subtype elsewhere suppresses that name default', () => {
     const classify = createAccountTypeResolver(
       parse(

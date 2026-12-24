@@ -499,7 +499,7 @@ test('posting dates drive month totals while register rows retain transaction co
   await expect(page.getByLabel('Filtered totals')).toContainText('2.00 USD');
 });
 
-test('unsupported secondary posting dates are diagnostics rather than inert comments', async ({
+test('secondary dates are visible without shifting primary reports', async ({
   page,
 }) => {
   await page.goto('./');
@@ -507,14 +507,20 @@ test('unsupported secondary posting dates are diagnostics rather than inert comm
     name: 'secondary.journal',
     mimeType: 'text/plain',
     buffer: Buffer.from(
-      '2026-01-01 Secondary\n  expenses:food  2 USD ; [=2026-02-01]\n  assets:cash\n',
+      '2026-01-01=2026-03-01 Secondary\n  expenses:food  2 USD ; [=2026-02-01]\n  assets:cash\n    ; [=2026-04-02]\n',
     ),
   });
-  await expect(page.getByRole('alert')).toContainText('secondary.journal:2');
-  await expect(page.getByRole('alert')).toContainText(
-    'Secondary posting dates are not supported',
+  await page.getByLabel('Month', { exact: true }).selectOption('2026-01');
+  await expect(page.getByLabel('Filtered totals')).toContainText('2.00 USD');
+  await page.getByRole('button', { name: '· Secondary', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('Secondary transaction date 2026-03-01');
+  await expect(dialog).toContainText('secondary posting date 2026-02-01');
+  await expect(dialog).toContainText('secondary posting date 2026-04-02');
+  await expect(dialog).toContainText(
+    'secondary date from continuation at secondary.journal:4',
   );
-  await expect(page.getByRole('table')).toHaveCount(0);
+  await expect(dialog.locator('pre')).toContainText('[=2026-04-02]');
 });
 
 test('explicit commodity formats normalize exact totals and preserve original source', async ({
@@ -843,7 +849,7 @@ test('journal account types drive exact spending and income with linked categori
       name: 'types.journal',
       mimeType: 'text/plain',
       buffer: Buffer.from(
-        'account dépenses\n  ; type:expense\naccount revenus  ; type:R\naccount expenses  ; type:A',
+        'account dépenses\n  ; type:expense, type:R\naccount revenus  ; type:R\naccount expenses  ; type:A\naccount dépenses  ; type:R',
       ),
     },
   ]);

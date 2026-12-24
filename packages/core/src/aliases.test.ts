@@ -95,7 +95,7 @@ describe('literal account aliases', () => {
       'food',
     ]);
   });
-  it('rewrites declarations before classification and detects conflicts after resolution', () => {
+  it('resolves repeated declarations after aliases rewrite the names', () => {
     const journal = parse(
       'alias food = dépenses:repas\naccount food  ; type:X\n' + tx(),
     );
@@ -104,12 +104,13 @@ describe('literal account aliases', () => {
       type: 'X',
       origin: 'declared',
     });
-    const invalid = parse(
+    const repeated = parse(
       'account dépenses:repas  ; type:R\nalias food = dépenses:repas\naccount food  ; type:X\n' +
         tx(),
     );
-    expect(invalid.diagnostics[0]!.code).toBe('account-type');
-    expect(() => balances(invalid)).toThrow('reports are disabled');
+    expect(createAccountTypeResolver(repeated)('dépenses:repas')).toMatchObject(
+      { type: 'X', source: { line: 3 } },
+    );
   });
   it('combines exact assertions across aliases and inferred postings', () => {
     const journal = parse(

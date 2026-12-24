@@ -234,49 +234,74 @@ for (const tool of tools) {
       // CSV supplies the original units and inferred counterpart only.
       const costs = [];
       let postingIndex = 0;
-      entry.postings =
-        tool.name === 'ledger'
-          ? csv(parsed.stdout).map(
-              ([date, , description, account, commodity, q]) => ({
-                date: date.replaceAll('/', '-'),
-                description,
-                account,
-                commodity: ledgerCommodity(commodity),
-                quantity: quantity(q),
-              }),
-            )
-          : JSON.parse(
-              parsed.stdout.replace(
-                /("decimalMantissa"\s*:\s*)(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/g,
-                '$1"$2"',
-              ),
-            )
-              .sort((a, b) => a.tindex - b.tindex)
-              .flatMap((t) =>
-                t.tpostings.flatMap((p) =>
-                  // An unchanged assignment has [] in JSON but a unitless
-                  // zero in CSV. Retain its identity for exact CSV verification.
-                  (p.pamount.length ? p.pamount : [null]).map((a) => {
-                    if (fixture.costs && a?.acost) {
-                      assert(['UnitCost', 'TotalCost'].includes(a.acost.tag));
-                      costs.push({
-                        postingIndex,
-                        kind: a.acost.tag === 'UnitCost' ? 'unit' : 'total',
-                        ...hledgerAmount(a.acost.contents),
-                      });
-                    }
-                    postingIndex++;
-                    return {
-                      date: p.pdate ?? t.tdate,
-                      description: t.tdescription,
-                      account: p.paccount,
-                      ...(a
-                        ? hledgerAmount(a)
-                        : { commodity: '', quantity: null }),
-                    };
-                  }),
-                ),
-              );
+      if (tool.name === 'ledger') {
+        const rows = csv(parsed.stdout);
+        entry.postings = rows.map(
+          ([date, , description, account, commodity, q]) => ({
+            date: date.replaceAll('/', '-'),
+            description,
+            account,
+            commodity: ledgerCommodity(commodity),
+            quantity: quantity(q),
+          }),
+        );
+        if (fixture.secondaryDates) {
+          const effective = run(tool, [
+            ...prefix,
+            'csv',
+            '--effective',
+            ...(fixture.emptyPostings ? ['--empty'] : []),
+          ]);
+          assert.equal(effective.status, 0, effective.stderr);
+          const alternate = csv(effective.stdout);
+          assert.equal(alternate.length, rows.length);
+          entry.effectiveDates = alternate.map(([date, ...fields], index) => {
+            assert.deepEqual(
+              fields,
+              rows[index].slice(1),
+              'Ledger effective posting identity differs',
+            );
+            return date.replaceAll('/', '-');
+          });
+        }
+      } else {
+        const transactions = JSON.parse(
+          parsed.stdout.replace(
+            /("decimalMantissa"\s*:\s*)(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/g,
+            '$1"$2"',
+          ),
+        ).sort((a, b) => a.tindex - b.tindex);
+        if (fixture.secondaryDates) {
+          // Preserve explicit dates separately, including missing markers.
+          entry.secondaryDates = transactions.map((t) => ({
+            transaction: t.tdate2,
+            postings: t.tpostings.map((p) => p.pdate2),
+          }));
+        }
+        entry.postings = transactions.flatMap((t) =>
+          t.tpostings.flatMap((p) =>
+            // An unchanged assignment has [] in JSON but a unitless
+            // zero in CSV. Retain its identity for exact CSV verification.
+            (p.pamount.length ? p.pamount : [null]).map((a) => {
+              if (fixture.costs && a?.acost) {
+                assert(['UnitCost', 'TotalCost'].includes(a.acost.tag));
+                costs.push({
+                  postingIndex,
+                  kind: a.acost.tag === 'UnitCost' ? 'unit' : 'total',
+                  ...hledgerAmount(a.acost.contents),
+                });
+              }
+              postingIndex++;
+              return {
+                date: p.pdate ?? t.tdate,
+                description: t.tdescription,
+                account: p.paccount,
+                ...(a ? hledgerAmount(a) : { commodity: '', quantity: null }),
+              };
+            }),
+          ),
+        );
+      }
       if (fixture.costs && tool.name === 'hledger') {
         assert(costs.length, 'Expected explicit costs in ' + fixture.id);
         entry.costs = costs;

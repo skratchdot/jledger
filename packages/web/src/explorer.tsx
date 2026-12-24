@@ -1136,6 +1136,12 @@ export function Explorer() {
             Transaction date {selected.date} · {selected.source.file}:
             {selected.source.line}
           </p>
+          {selected.date2 && <p>Secondary transaction date {selected.date2}</p>}
+          {(selected.date2 || selected.postings.some((p) => p.date2)) && (
+            <p className="muted">
+              Reports and balance checks use primary dates.
+            </p>
+          )}
           {selected.inferredYear && (
             <p className="muted">
               Year {selected.inferredYear.year} supplied by{' '}
@@ -1216,6 +1222,16 @@ export function Explorer() {
                         {' '}
                         · date from continuation at {p.dateSource.file}:
                         {p.dateSource.line}
+                      </small>
+                    )}
+                    {p.date2 && (
+                      <small> · secondary posting date {p.date2}</small>
+                    )}
+                    {p.date2Source && (
+                      <small>
+                        {' '}
+                        · secondary date from continuation at{' '}
+                        {p.date2Source.file}:{p.date2Source.line}
                       </small>
                     )}
                     {p.balanceAssertion?.commoditySource && (

@@ -86,7 +86,7 @@ Multi-commodity resets, costs in assertion targets and expressions remain errors
 spaced `== *`, repeated stars and extra equals signs remain errors.
 Grouped/comma quantities require a compatible [explicit amount format](amount-formats.md)
 on both sides; undeclared grouping is not guessed. These forms change semantics and are never treated
-as plain assertions or ignored. Unsupported format directives, secondary or unattached continuation posting dates and other
+as plain assertions or ignored. Unsupported format directives, malformed posting dates and other
 unsupported financial syntax remain errors too. Supported full and month/day primary
 posting dates retain their documented meaning.
 
@@ -187,4 +187,4 @@ Core/worker/browser cases protect repeated and overlapping checks, source order,
 exact fine/large quantities, empty/named commodity separation, bounded diagnostics,
 source drill-down and all-report failure for an extra currency outside the selected
 UI scope. Details label valid checks as including subaccounts and all commodities.
-Multi-commodity resets, costs in assertion targets, secondary dates and malformed operators remain errors.
+Multi-commodity resets, costs in assertion targets and malformed operators remain errors.

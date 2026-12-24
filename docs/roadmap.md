@@ -46,10 +46,13 @@ the [streaming parser](parser.md). Extract fields as needed for each feature.
 2. **Implemented — total and inclusive targets.** Keep mixed resets disabled
    until one source posting can carry multiple commodities through the parser,
    index and reports. Never drop an adjustment to another currency.
-3. **Next — posting dates and account declarations.** Triage each blocked
-   example against the manuals and pinned tools. Separate valid syntax from
-   ambiguous input and intentional restrictions. Prioritize common forms
-   accepted by both references.
+3. **Implemented — posting dates and account declarations.** All hledger-accepted
+   examples in these families now have posting and balance comparisons. Keep
+   invalid calendar dates and invalid type values visible as errors even when
+   Ledger accepts the file.
+4. **Next — commodities, formats and aliases.** Check quoted delimiters, grouping
+   and declaration precedence against exact reference quantities. Test how
+   identifiers propagate through aliases, includes, filters and assertions.
 
 For each batch, first capture valid, invalid and interacting examples with
 [both pinned tools](conformance.md). Compare acceptance separately from exact

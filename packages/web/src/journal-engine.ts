@@ -316,6 +316,7 @@ export class JournalEngine {
                   end,
                   posting.source.line,
                   posting.dateSource?.line ?? 0,
+                  posting.date2Source?.line ?? 0,
                 ),
               t.source.line,
             ),
