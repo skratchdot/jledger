@@ -47,7 +47,14 @@ interface ActivityDay {
   count: number;
 }
 
+interface TagCount {
+  name: string;
+  value: string;
+  count: number;
+}
+
 export interface Activity {
+  tags?: { rows: TagCount[]; total: number; offset: number };
   calendar: { month: string; days: ActivityDay[] };
   payees: { name: string; spending: string; count: number }[];
   purchases: {
@@ -95,16 +102,69 @@ export interface Report {
 export type ReportQuery = Filters;
 
 type TagFilter = NonNullable<Filters['tag']>;
-function hasTag(tags: readonly Tag[] | undefined, tag: TagFilter) {
-  return tags?.some(
-    (t) =>
-      t.name === tag.name && (tag.value === undefined || tag.value === t.value),
+function matchesTag(t: Tag, tag: TagFilter) {
+  return (
+    t.name === tag.name && (tag.value === undefined || tag.value === t.value)
   );
 }
 
+function hasTag(tags: readonly Tag[] | undefined, tag: TagFilter) {
+  return tags?.some((t) => matchesTag(t, tag));
+}
+
+export const TAG_PAGE_SIZE = 10;
+function tagCounts(
+  options: { search: string; offset: number },
+  filter: TagFilter | undefined,
+) {
+  const search = options.search.trim().toLowerCase();
+  const requested = Number.isSafeInteger(options.offset)
+    ? Math.max(0, options.offset)
+    : 0;
+  const groups = new Map<string, TagCount & { lastId: number }>();
+  return {
+    record(tags: readonly Tag[], id: number) {
+      for (const t of tags) {
+        if (filter && !matchesTag(t, filter)) continue;
+        const { name, value } = t;
+        if (
+          search &&
+          !name.toLowerCase().includes(search) &&
+          !value.toLowerCase().includes(search)
+        )
+          continue;
+        // Tag names cannot contain a colon. The entire remainder is the value.
+        const key = name + ':' + value;
+        const group = groups.get(key);
+        if (!group) groups.set(key, { name, value, count: 1, lastId: id });
+        else if (group.lastId !== id) {
+          group.lastId = id;
+          group.count++;
+        }
+      }
+    },
+    page() {
+      const sorted = [...groups.values()].sort((a, b) => {
+        if (a.count !== b.count) return b.count - a.count;
+        if (a.name !== b.name) return a.name < b.name ? -1 : 1;
+        return a.value === b.value ? 0 : a.value < b.value ? -1 : 1;
+      });
+      const total = sorted.length;
+      const offset =
+        Math.floor(
+          Math.min(requested, Math.max(0, total - 1)) / TAG_PAGE_SIZE,
+        ) * TAG_PAGE_SIZE;
+      const rows = sorted
+        .slice(offset, offset + TAG_PAGE_SIZE)
+        .map(({ name, value, count }) => ({ name, value, count }));
+      return { rows, total, offset };
+    },
+  };
+}
+
 export interface QueryControl {
-  /** Compute bounded spending rankings only while the Activity view is open. */
-  activity?: boolean;
+  /** Enable Activity. Supply page options to also compute the tag directory. */
+  activity?: boolean | { search: string; offset: number };
   cancelled?: () => boolean;
   yieldControl?: () => Promise<void>;
 }
@@ -194,6 +254,10 @@ export function createReportIndex(journal: Journal) {
           calendar: { month: filters.month, days: [] },
         }
       : undefined;
+    const counts =
+      typeof control.activity === 'object'
+        ? tagCounts(control.activity, tag)
+        : undefined;
     const payees = activity && new Map<string, Activity['payees'][number]>();
     const days =
       activity && new Map<string, ActivityDay & { lastId: number }>();
@@ -239,6 +303,10 @@ export function createReportIndex(journal: Journal) {
             previousIncome = add(previousIncome, p.amount.quantity);
         }
         if (!inCurrent) continue;
+        if (counts) {
+          resolveTags ??= createPostingTagResolver(journal);
+          counts.record(resolveTags(p), entry.id);
+        }
         if (activity && days) {
           const date = effectivePostingDate(p, t.date);
           const month = date.slice(0, 7);
@@ -308,12 +376,20 @@ export function createReportIndex(journal: Journal) {
             payees.set(key, { name, count: 1, spending: transactionSpend });
         }
       }
-      if (currentMatches) matches.push(entry.id);
+      if (currentMatches) {
+        matches.push(entry.id);
+        if (t.tags) counts?.record(t.tags, entry.id);
+      }
       if (previousMatches) previousCount++;
     }
     if (control.cancelled?.()) return null;
 
     if (activity && payees && days) {
+      if (counts) {
+        if (control.yieldControl) await control.yieldControl();
+        if (control.cancelled?.()) return null;
+        activity.tags = counts.page();
+      }
       activity.calendar.days = Array.from(
         days.values(),
         ({ date, income, spending, count }) => ({

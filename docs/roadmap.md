@@ -153,7 +153,7 @@ restore the previous view without leaking journal details into URLs.
   remains all dates so imports expose the complete register.
 
 - [Activity](explorer-filters.md#activity) now shows daily activity, top payees and
-  largest purchases within the register scope. A dedicated tag directory remains.
+  largest purchases within the register scope. The [tag directory](explorer-filters.md#tag-directory) links each tag and value to matching transactions.
 
 - [Previous calendar month comparisons](explorer-filters.md#previous-calendar-month-comparison)
   now show exact income/spending/count changes under shared filters and link back

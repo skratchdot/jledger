@@ -446,3 +446,93 @@ it('reconciles the full surplus with monthly figures across refunds, transfers a
     (await ledger.query({ ...defaults, account: 'assets' }))!.report.surplus,
   ).toBe('0');
 });
+
+it('counts each tag pair once per transaction on current matching postings', async () => {
+  const tagged = createReportIndex(
+    parseJournal([
+      {
+        name: 'tags',
+        text: `account expenses  ; team:home
+2024-01-31 Shop  ; trip:River, team:home
+  expenses:food  1 USD  ; team:home, receipt:
+  expenses:tax  1 USD  ; team:other
+  assets:cash  ; unrelated:yes
+2024-01-12 Shop
+  expenses:food  1 USD  ; trip:River
+  assets:cash
+2023-12-31 Old  ; old:value
+  expenses:food  1 USD
+  assets:cash`,
+      },
+    ]),
+  );
+  const tags = async (extra: Partial<ReportQuery> = {}, search = '') =>
+    (
+      await tagged.query(
+        { ...defaults, month: '2024-01', account: 'expenses', ...extra },
+        { activity: { search, offset: 0 } },
+      )
+    )?.report.activity?.tags;
+  const home = { name: 'team', value: 'home', count: 2 };
+  const other = { name: 'team', value: 'other', count: 1 };
+  const trip = { name: 'trip', value: 'River', count: 2 };
+  expect(await tags()).toEqual({
+    rows: [home, trip, { name: 'receipt', value: '', count: 1 }, other],
+    offset: 0,
+    total: 4,
+  });
+  expect((await tags({}, 'IVE'))?.rows).toEqual([trip]);
+  expect((await tags({}, 'TeA'))?.rows).toEqual([home, other]);
+  expect((await tags({ tag: { name: 'team' } }))?.rows).toEqual([home, other]);
+  expect((await tags({ tag: { name: 'team', value: 'other' } }))?.rows).toEqual(
+    [other],
+  );
+  expect(await tags({ tag: { name: 'team' } }, 'trip')).toEqual({
+    rows: [],
+    total: 0,
+    offset: 0,
+  });
+});
+
+it('aligns and clamps tag pages, snapshots options and cancels before ranking', async () => {
+  const pairs = Array.from(
+    { length: 23 },
+    (_, i) => 'tag:' + String(i).padStart(2, '0'),
+  );
+  const ledger = createReportIndex(
+    parseJournal([
+      {
+        name: 'tags',
+        text: `2024-01-01 Stock  ; ${pairs.reverse().join(', ')}
+  expenses  1 USD
+  assets`,
+      },
+    ]),
+  );
+  const activity = { search: 'tag', offset: 15 };
+  const pending = ledger.query(defaults, {
+    activity,
+    yieldControl: async () => {},
+  });
+  activity.search = '';
+  activity.offset = 99;
+  const page = (await pending)?.report.activity?.tags;
+  expect(page).toMatchObject({ offset: 10, total: 23 });
+  expect(page?.rows.map((t) => t.value)).toEqual(
+    Array.from({ length: 10 }, (_, i) => String(i + 10)),
+  );
+  const last = (await ledger.query(defaults, { activity }))?.report.activity
+    ?.tags;
+  expect(last?.offset).toBe(20);
+  expect(last?.rows.map((t) => t.value)).toEqual(['20', '21', '22']);
+  let yields = 0;
+  expect(
+    await ledger.query(defaults, {
+      activity,
+      yieldControl: async () => {
+        yields++;
+      },
+      cancelled: () => yields >= 2,
+    }),
+  ).toBeNull();
+});

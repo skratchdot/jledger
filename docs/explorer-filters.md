@@ -489,6 +489,21 @@ the payee 60 USD in net spending. The individual purchase still ranks at
 90 USD. If the refund falls outside the filter period, the payee total
 for that period is 90 USD.
 
+### Tag directory
+
+In **Activity**, browse ten tag names and values per page, ranked by
+transaction count, then name and value. Each transaction counts once per
+pair, even across split postings. The directory includes transaction tags
+and tags on matching postings, including those inherited from accounts.
+Income and transfers count too. An active tag filter limits the list to
+the selected name or pair.
+
+**Search tags** finds part of a name or value, ignoring case and surrounding
+spaces. It leaves the register unchanged. Select a row to open **Overview**
+with that exact, case-sensitive pair and keep the other filters. Selecting
+_empty_ matches only empty values. Use **Undo** to restore the previous
+filters. Replacing the journal resets the directory search and page.
+
 ### Calendar
 
 The calendar starts on the latest month with a matching posting unless you
