@@ -123,6 +123,10 @@ describe('primary posting dates', () => {
     'date :2026-02-01',
     'date:',
     'date:tomorrow',
+    'date:2/1[=2/30]',
+    'date:2/1[=3/1',
+    'date:2/1[oops]',
+    'date2:3/1[2/30]',
     'project:abc date:2026-02-01',
   ])(
     'keeps unsupported or ambiguous date syntax fail-closed: %s',
@@ -138,6 +142,9 @@ describe('primary posting dates', () => {
   );
 
   it.each([
+    ['date:2/1[=3/1]', '2026-02-01', '2026-03-01'],
+    ['date2:3/1[2/1]', '2026-02-01', '2026-03-01'],
+    ['date:2/1[2/2=3/1]', '2026-02-01', '2026-03-01'],
     ['[28]', undefined, undefined],
     ['[=3/1]', undefined, '2026-03-01'],
     ['date2: 3/1', undefined, '2026-03-01'],

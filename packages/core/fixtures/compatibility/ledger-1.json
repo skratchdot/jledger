@@ -9854,12 +9854,28 @@
       {
         "date": "2025-01-01",
         "description": "Tagged dates",
+        "account": "expenses:books",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Tagged dates",
+        "account": "expenses:rail",
+        "commodity": "USD",
+        "quantity": "6"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Tagged dates",
         "account": "assets:cash",
         "commodity": "USD",
-        "quantity": "-10"
+        "quantity": "-21"
       }
     ],
     "effectiveDates": [
+      "2025-01-05",
+      "2025-01-05",
       "2025-01-05",
       "2025-01-05",
       "2025-01-05",
@@ -9870,7 +9886,12 @@
       {
         "account": "assets:cash",
         "commodity": "USD",
-        "quantity": "-10"
+        "quantity": "-21"
+      },
+      {
+        "account": "expenses:books",
+        "commodity": "USD",
+        "quantity": "5"
       },
       {
         "account": "expenses:bus",
@@ -9881,6 +9902,11 @@
         "account": "expenses:food",
         "commodity": "USD",
         "quantity": "3"
+      },
+      {
+        "account": "expenses:rail",
+        "commodity": "USD",
+        "quantity": "6"
       },
       {
         "account": "expenses:rent",

@@ -60,7 +60,8 @@ export function parsePostingDateComment(
       'Invalid posting date. Use [M/D], [=DATE], [DATE=DATE2] or lowercase date: and date2: tags with valid calendar dates.',
   };
   let inTag = false;
-  const markers = /[,:]|\[(?=\d|\s*=)([^\]]*\]?)|\b(date2?\s*:)\s*([^\s,;]*)/gi;
+  const markers =
+    /[,:]|\[(?=\d|\s*=)([^\]]*\]?)|\b(date2?\s*:)\s*([^\s,;[]*)/gi;
   for (const marker of comment.matchAll(markers)) {
     // A previous tag's value continues until the next comma. In particular,
     // "project:tea date:2/1" must not silently change the reporting date.
@@ -83,6 +84,11 @@ export function parsePostingDateComment(
       if (inTag || (marker.index && !/[\s,]/.test(comment[marker.index - 1]!)))
         return invalid;
       inTag = true;
+      // An adjacent bracket starts a separate date marker. Keep rejecting
+      // arbitrary suffixes instead of truncating a malformed tag value.
+      const end = marker.index + marker[0].length;
+      if (comment[end] === '[' && !/^\[(?:\d|\s*=)/.test(comment.slice(end)))
+        return invalid;
       if (tag === 'date:') first = value;
       else if (tag === 'date2:') second = value;
       else return invalid;
