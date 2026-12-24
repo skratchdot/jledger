@@ -36,11 +36,12 @@ marked high-precision fixtures use exact CSV evidence beyond the JSON limit.
 | Commodity and decimal-mark directives                    | Supported unquoted/quoted declarations, numeric examples and matching format blocks; file/include scope is documented in [amount formats](amount-formats.md)               |
 | Default commodity (`D`)                                  | Explicit formatted defaults for bare quantities/assertions, with file-local scope; see [default commodities](default-commodities.md)                                       |
 | Default-year directives                                  | `Y2024`, `Y 2024`, `year 2024`; file/include scope and [explicit subset](default-years.md)                                                                                 |
-| Costs (`@`, `@@`), market prices, lots                   | Error                                                                                                                                                                      |
+| Costs (`@`, `@@`)                                        | [Explicit unit and total costs](#costs-and-assignments) for balancing. Reports retain original units.                                                                      |
+| Market prices and lots                                   | Error                                                                                                                                                                      |
 | Direct balance assertions (`=`, `==`)                    | Explicit posting amounts; exact direct-account checks; `==` also requires all other commodities to be zero in effective posting-date order; see [semantics](assertions.md) |
 | Total inclusive assertions (`==*`)                       | Strict explicit-amount checks across all descendant commodities; see [hledger acceptance difference](assertions.md#strict-total-inclusive-assertions)                      |
 | Single-commodity inclusive assertions (`=*`)             | Explicit posting amounts; exact running account-plus-descendant checks at colon boundaries; other commodities are unchecked; see [semantics](assertions.md)                |
-| Balance assignments                                      | Error                                                                                                                                                                      |
+| Balance assignments                                      | [Direct `=` assignments](#costs-and-assignments) in header-dated transactions without costs                                                                                |
 | Virtual/balanced virtual postings                        | Error                                                                                                                                                                      |
 | Secondary dates, automatic/periodic transactions         | Error                                                                                                                                                                      |
 | Literal account aliases                                  | Source-ordered segment prefixes with file/include scope; see [account aliases](account-aliases.md)                                                                         |
@@ -108,3 +109,31 @@ Strict total inclusive `==*` assertions validate every inclusive commodity. Pinn
 hledger 1.52 can accept a sampled nonzero extra commodity held only in a child;
 jledger diagnoses that extra and disables all reports. This intentional stricter
 acceptance policy is documented with reference evidence in [assertions](assertions.md#strict-total-inclusive-assertions).
+
+## Costs and assignments
+
+```journal
+2024-01-01 Opening
+  assets:cash  = 100 USD
+  equity:opening
+2024-01-02 Lunch
+  expenses:food  3 EUR @ 1.25 USD
+  assets:cash
+2024-01-03 Refund
+  expenses:food  -1 EUR @@ 1.40 USD
+  assets:cash
+```
+
+Cash ends at 97.65 USD and food spending at 2 EUR. The unit cost multiplies
+3 by 1.25 for the cash leg. The total cost uses the sign of the units, so the
+refund returns 1.40 USD. Cost annotations affect balancing and inference only.
+Reports and assertions use original units. No price lookup or market valuation
+occurs. A single omitted counterpart must resolve to one commodity.
+
+An omitted amount before `=` sets a direct account's balance in the target
+commodity. The posting is the exact difference from its previous balance.
+A zero change produces a unitless zero. Processing follows effective date and
+then expanded source order, while inspection preserves the original file order.
+Assignment transactions require a common header date and cannot contain posting
+date overrides or costs. Use explicit quantities for total or inclusive checks.
+Ambiguous or unbalanced assignments disable reports.

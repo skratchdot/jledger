@@ -195,7 +195,43 @@
     ]
   },
   "cost": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-01-01",
+        "description": "Purchase",
+        "account": "assets:stock",
+        "commodity": "AAPL",
+        "quantity": "2"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Purchase",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-20"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "10"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-20"
+      },
+      {
+        "account": "assets:stock",
+        "commodity": "AAPL",
+        "quantity": "2"
+      }
+    ]
   },
   "posting-date": {
     "accepted": true,
@@ -723,7 +759,35 @@
     ]
   },
   "assertion-assignment": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-01-01",
+        "description": "Assignment",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Assignment",
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ]
   },
   "assertion-includes": {
     "accepted": true,
@@ -4024,7 +4088,43 @@
     ]
   },
   "quoted-cost": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-01",
+        "description": "Synthetic",
+        "account": "expenses:food",
+        "commodity": "US Dollar",
+        "quantity": "1"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Synthetic",
+        "account": "assets:food",
+        "commodity": "USD",
+        "quantity": "-2"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:food",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "US Dollar",
+        "quantity": "1"
+      }
+    ]
   },
   "quoted-malformed": {
     "accepted": false
@@ -8228,7 +8328,43 @@
     "accepted": false
   },
   "default-commodity-cost": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-01",
+        "description": "Cost",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Cost",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-2"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "unit",
+        "commodity": "EUR",
+        "quantity": "2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-2"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
   },
   "default-commodity-format-fallback": {
     "accepted": true,
@@ -8775,6 +8911,218 @@
         "account": "equity:opening",
         "commodity": "Bank Credits",
         "quantity": "-0.1"
+      }
+    ]
+  },
+  "fractional-unit-cost": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-01-02",
+        "description": "Coffee",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "2.5"
+      },
+      {
+        "date": "2026-01-02",
+        "description": "Coffee",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-3.1"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "1.24"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-3.1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "2.5"
+      }
+    ]
+  },
+  "refund-unit-cost": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-01-03",
+        "description": "Refund",
+        "account": "expenses:books",
+        "commodity": "EUR",
+        "quantity": "-2"
+      },
+      {
+        "date": "2026-01-03",
+        "description": "Refund",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "2.5"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "1.25"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "2.5"
+      },
+      {
+        "account": "expenses:books",
+        "commodity": "EUR",
+        "quantity": "-2"
+      }
+    ]
+  },
+  "purchase-total-cost": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-01-04",
+        "description": "Purchase",
+        "account": "assets:stock",
+        "commodity": "AAPL",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-01-04",
+        "description": "Purchase",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-100"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "total",
+        "commodity": "USD",
+        "quantity": "100"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-100"
+      },
+      {
+        "account": "assets:stock",
+        "commodity": "AAPL",
+        "quantity": "3"
+      }
+    ]
+  },
+  "refund-total-cost": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-01-05",
+        "description": "Return",
+        "account": "expenses:books",
+        "commodity": "EUR",
+        "quantity": "-2"
+      },
+      {
+        "date": "2026-01-05",
+        "description": "Return",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "4.5"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "total",
+        "commodity": "USD",
+        "quantity": "-4.5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "4.5"
+      },
+      {
+        "account": "expenses:books",
+        "commodity": "EUR",
+        "quantity": "-2"
+      }
+    ]
+  },
+  "unbalanced-cost": {
+    "accepted": false
+  },
+  "malformed-cost": {
+    "accepted": false
+  },
+  "prior-activity-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-01-01",
+        "description": "Opening",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "21.45"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Opening",
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-21.45"
+      },
+      {
+        "date": "2026-01-02",
+        "description": "Count cash",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-7.25"
+      },
+      {
+        "date": "2026-01-02",
+        "description": "Count cash",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "7.25"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "14.2"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-21.45"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "7.25"
       }
     ]
   }

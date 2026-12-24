@@ -18,21 +18,21 @@ Use pinned executions for behavior. This planning list groups related forms.
 The [contract](compatibility.md) and [captures](conformance.md) define the
 tested subset. Backlog entries need probes even where a line appears to parse.
 
-| Family              | Current evidence                                                  | Remaining work or boundary                                                  |
-| ------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Source and comments | BOM, LF/CRLF, line, inline and block comments                     | More delimiters, metadata attachment, malformed recovery                    |
-| Headers             | Full dates, explicit years, status, code, description             | Secondary dates, payee/note fields, alternate calendars and date defaults   |
-| Postings            | Indentation, account paths, status, primary date overrides        | Virtual and balanced virtual groups, secondary posting dates                |
-| Amounts             | Signed exact decimals, grouping, explicit styles, quoted names, D | Inferred styles, escaping, ambiguous signs, precision and rounding rules    |
-| Balancing           | One omitted amount, per-commodity zero sums                       | Mixed inference, conversion postings, tolerance rules                       |
-| Costs               | Rejection samples                                                 | Unit and total costs, signed costs, implicit prices, cost assertions        |
-| Running balances    | Direct and inclusive partial/total checks                         | Assignments, child-only extra commodity divergence, ordering interactions   |
-| Accounts            | Declarations, types, literal aliases                              | Regex aliases, apply/end scopes, subdirectives, strict checks               |
-| Files               | Literal selected includes, independent roots                      | Repetition, globs, quoted paths, explicit roots, nested state isolation     |
-| Metadata            | Limited type and date tags                                        | Payee/tag declarations, inheritance, values, checks, notes and links        |
-| Rules               | Rejection samples                                                 | Automatic postings, periodic templates, modifiers and query matching        |
-| Markets             | No valuation                                                      | P prices, price databases, commodity conversions, dated valuation           |
-| Inventory           | No lot accounting                                                 | Ledger lot costs, dates, labels, basis, gains and booking                   |
-| Ledger extensions   | Outside current subset                                            | Expressions, definitions, checks, buckets, apply blocks and time directives |
-| External effects    | Read-only selected inputs                                         | Exclude script execution, shell expansion and automatic network access      |
-| Other readers       | Journal input only                                                | CSV rules, timeclock and timedot belong to separate adapters                |
+| Family              | Current evidence                                                  | Remaining work or boundary                                                                    |
+| ------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Source and comments | BOM, LF/CRLF, line, inline and block comments                     | More delimiters, metadata attachment, malformed recovery                                      |
+| Headers             | Full dates, explicit years, status, code, description             | Secondary dates, payee/note fields, alternate calendars and date defaults                     |
+| Postings            | Indentation, account paths, status, primary date overrides        | Virtual and balanced virtual groups, secondary posting dates                                  |
+| Amounts             | Signed exact decimals, grouping, explicit styles, quoted names, D | Inferred styles, escaping, ambiguous signs, precision and rounding rules                      |
+| Balancing           | One omitted amount, per-commodity zero sums                       | Mixed inference, conversion postings, tolerance rules                                         |
+| Costs               | Unit and total costs, signed refunds, inference                   | Implicit conversions and exchange rates                                                       |
+| Running balances    | Direct assignments and direct/inclusive checks                    | Total and inclusive assignments, child-only extra commodity divergence, ordering interactions |
+| Accounts            | Declarations, types, literal aliases                              | Regex aliases, apply/end scopes, subdirectives, strict checks                                 |
+| Files               | Literal selected includes, independent roots                      | Repetition, globs, quoted paths, explicit roots, nested state isolation                       |
+| Metadata            | Limited type and date tags                                        | Payee/tag declarations, inheritance, values, checks, notes and links                          |
+| Rules               | Rejection samples                                                 | Automatic postings, periodic templates, modifiers and query matching                          |
+| Markets             | No valuation                                                      | P prices, price databases, commodity conversions, dated valuation                             |
+| Inventory           | No lot accounting                                                 | Ledger lot costs, dates, labels, basis, gains and booking                                     |
+| Ledger extensions   | Outside current subset                                            | Expressions, definitions, checks, buckets, apply blocks and time directives                   |
+| External effects    | Read-only selected inputs                                         | Exclude script execution, shell expansion and automatic network access                        |
+| Other readers       | Journal input only                                                | CSV rules, timeclock and timedot belong to separate adapters                                  |

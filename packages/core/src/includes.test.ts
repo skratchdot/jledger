@@ -138,7 +138,7 @@ describe('selected-source include graphs', () => {
         { name: 'main', text: 'include child journal\n' },
         {
           name: 'child journal',
-          text: transaction('cost').replace('1.00 USD', '1 USD @ 2 EUR'),
+          text: transaction('cost').replace('1.00 USD', '1 USD @@@ 2 EUR'),
         },
       ],
       'amount',
@@ -287,7 +287,7 @@ describe('selected-source include graphs', () => {
         { name: 'main', text: 'include child\n' },
         {
           name: 'child',
-          text: transaction('cost').replace('1.00 USD', '1 USD @ 2 EUR'),
+          text: transaction('cost').replace('1.00 USD', '1 USD @@@ 2 EUR'),
         },
       ],
       'amount',

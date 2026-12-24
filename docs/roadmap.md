@@ -40,14 +40,12 @@ the [syntax contract](compatibility.md) to explain what users can rely on.
 Target hledger 1.52 first and document Ledger 3.3.2 differences. Preserve
 the [streaming parser](parser.md). Extract fields as needed for each feature.
 
-1. **Next PR — costs.** Start with the three blocked cost examples in the chart.
-   Capture exact units, costs and balancing amounts for unit (`@`) and total
-   (`@@`) prices. Add signed purchases and refunds, explicit and inferred
-   counterparts, quoted commodities and defaults. Verify source units remain
-   visible and unvalued. Reject ambiguous conversions and unsupported lots.
-2. **Then — balance assignments.** Start with direct assignments and test
-   opening balances, prior activity and multiple commodities. Extend to total
-   and inclusive forms with posting-date and cross-file ordering tests.
+1. **Implemented — [explicit costs and direct assignments](compatibility.md#costs-and-assignments).**
+   Keep the foreign-purchase and refund browser regression, which verifies
+   assignment, source units and closing cash across an include.
+2. **Next — total and inclusive assignments.** Capture target balances across
+   descendants, commodity resets and same-day ordering. Validate mixed-commodity
+   counterparts against both tools before enabling them.
 3. **Then — posting dates and account declarations.** Triage each blocked
    example against the manuals and pinned tools. Separate valid syntax from
    ambiguous input and intentional restrictions. Prioritize common forms

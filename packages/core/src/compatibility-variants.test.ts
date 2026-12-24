@@ -43,11 +43,11 @@ describe('financial syntax must not disappear among valid transactions', () => {
     '= Expenses\n  Assets:Cash  -1 USD\n  Equity  1 USD',
     '2024-01-02=2024-01-03 Deferred\n  A  1\n  B',
     ...[
-      '1 EUR @ 2 USD',
-      '1 EUR @@ 2 USD',
+      '1 EUR @@@ 2 USD',
+      '1 EUR @@ USD',
       '1 EUR {2 USD}',
       '(2 + 3) USD',
-      '= 3 USD',
+      '== 3 USD',
       '1 USD ==* 2 USD',
     ].map((amount) => '2024-01-02 Gap\n  A  ' + amount + '\n  B'),
     ...['(Memo)', '[Memo]'].map(

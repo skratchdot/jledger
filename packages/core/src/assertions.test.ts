@@ -106,13 +106,13 @@ describe('plain balance assertions', () => {
     ['10 USD === 10 USD', 'balance-assertion-syntax'],
     ['10 USD =** 10 USD', 'balance-assertion-syntax'],
     ['10 USD ==** 10 USD', 'balance-assertion-syntax'],
-    ['= 10 USD', 'balance-assignment'],
+    ['== 10 USD', 'balance-assignment'],
     ['10 USD =', 'balance-assertion-syntax'],
     ['10 USD = 10 USD = 10 USD', 'balance-assertion-syntax'],
     ['10 USD = 10 USD @ 1 EUR', 'balance-assertion-syntax'],
     ['10 USD = 1,000 USD', 'balance-assertion-syntax'],
     ['10 USD = 5+5 USD', 'balance-assertion-syntax'],
-    ['10 USD @ 1 EUR = 10 EUR', 'amount'],
+    ['10 USD @ 1 EUR = 10 EUR', 'balance-assertion'],
   ])('keeps unsupported financial forms fail-closed: %s', (amount, code) => {
     rejected(
       `2026-01-01 Unsupported\n  assets:cash  ${amount}\n  equity:opening\n`,

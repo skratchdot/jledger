@@ -115,7 +115,7 @@ describe('direct total balance assertions', () => {
       quantity: '1234.56',
     });
   });
-  it.each(['== 1 USD', '= 1 USD'])(
+  it.each(['== 1 USD', '==* 1 USD'])(
     'keeps omitted-amount assignments unsupported: %s',
     (amount) => {
       rejects(tx(amount), 'balance-assignment');

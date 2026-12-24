@@ -12,11 +12,24 @@ export function add(a: string, b: string): string {
   const scale = Math.max(ls, rs);
   const sum =
     left * 10n ** BigInt(scale - ls) + right * 10n ** BigInt(scale - rs);
-  const digits = (sum < 0n ? -sum : sum).toString().padStart(scale + 1, '0');
+  return formatDecimal(sum, scale);
+}
+
+/** Retain the full product scale, including trailing zeroes. */
+export function multiply(a: string, b: string): string {
+  const [left, ls] = parts(a);
+  const [right, rs] = parts(b);
+  return formatDecimal(left * right, ls + rs);
+}
+
+function formatDecimal(coefficient: bigint, scale: number): string {
+  const digits = (coefficient < 0n ? -coefficient : coefficient)
+    .toString()
+    .padStart(scale + 1, '0');
   const result = scale
     ? `${digits.slice(0, -scale)}.${digits.slice(-scale)}`
     : digits;
-  return `${sum < 0n ? '-' : ''}${result}`;
+  return `${coefficient < 0n ? '-' : ''}${result}`;
 }
 
 export function negate(value: string): string {

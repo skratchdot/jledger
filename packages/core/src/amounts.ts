@@ -1,5 +1,5 @@
-import { add } from './decimal.js';
-import type { Amount, Location } from './index.js';
+import { add, multiply, negate } from './decimal.js';
+import type { Amount, Location, Posting } from './index.js';
 
 export type DecimalMark = '.' | ',';
 export interface CommodityFormat {
@@ -108,6 +108,51 @@ export function parseAmount(
           ? { commoditySource: context.defaultCommoditySource }
           : {}),
       };
+}
+
+/** Only unquoted @ or @@ separate amounts. Escaped quotes remain unsupported. */
+export function parsePostingAmount(
+  text: string,
+  context: AmountContext,
+): Pick<Posting, 'amount' | 'cost'> | null {
+  if (text.includes('@')) {
+    let quoted = false;
+    for (let i = 0; i < text.length; i++) {
+      if (text[i] === '"') quoted = !quoted;
+      if (quoted || text[i] !== '@') continue;
+      const total = text[i + 1] === '@';
+      const units = parseAmount(text.slice(0, i).trimEnd(), context);
+      const price = parseAmount(
+        text.slice(i + (total ? 2 : 1)).trimStart(),
+        context,
+      );
+      if (!units || !price) return null;
+      return {
+        amount: units,
+        cost: { kind: total ? 'total' : 'unit', amount: price },
+      };
+    }
+  }
+  const amount = parseAmount(text, context);
+  return amount ? { amount } : null;
+}
+
+/** hledger applies the units' sign to a total, even if the cost itself is signed. */
+export function balancingAmount(
+  amount: Amount,
+  cost?: Posting['cost'],
+): Amount {
+  if (!cost) return amount;
+  const { commodity, quantity } = cost.amount;
+  return {
+    commodity,
+    quantity:
+      cost.kind === 'unit'
+        ? multiply(amount.quantity, quantity)
+        : amount.quantity.startsWith('-')
+          ? negate(quantity)
+          : quantity,
+  };
 }
 
 /** A bare commodity resets its parsing style; a numeric example declares an explicit mark. */

@@ -132,7 +132,7 @@ test('narrow range comparisons preserve exact split posting dates and hide incom
     .getByLabel('Import journal files')
     .setInputFiles(
       file(
-        '2024-03-01 Invalid\n  expenses:food  1 USD @ 2 EUR\n  assets:cash\n',
+        '2024-03-01 Invalid\n  expenses:food  1 USD @@@ 2 EUR\n  assets:cash\n',
       ),
     );
   await expect(page.getByRole('alert')).toContainText('Reports paused');

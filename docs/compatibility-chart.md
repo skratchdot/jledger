@@ -14,8 +14,8 @@ does not establish equal amounts or dates.
 <!-- prettier-ignore -->
 | Feature | Cases | jledger | hledger 1.52 | Ledger 3.3.2 | Blocked | Ledger differences |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Costs | 3 | 0 | 3 | 3 | 3 | 0 |
-| Balance assignments | 4 | 0 | 4 | 1 | 4 | 0 |
+| Costs | 9 | 7 | 7 | 7 | 0 | 1 |
+| Balance assignments | 5 | 2 | 5 | 2 | 3 | 0 |
 | Assertions | 51 | 36 | 37 | 5 | 1 | 0 |
 | Posting dates | 30 | 18 | 25 | 20 | 8 | 6 |
 | Default years | 18 | 12 | 16 | 11 | 4 | 0 |
@@ -29,15 +29,14 @@ does not establish equal amounts or dates.
 | Posting status | 7 | 7 | 7 | 7 | 0 | 0 |
 | Zero balances | 16 | 15 | 15 | 13 | 0 | 0 |
 | Basic transactions | 3 | 2 | 2 | 2 | 0 | 0 |
-| Total | 238 | 164 | 201 | 154 | 44 | 27 |
+| Total | 245 | 173 | 206 | 159 | 40 | 28 |
 
 ## Blocked examples
 
 H means only hledger accepts the example, L means only Ledger accepts it.
 Follow a link to inspect the journal.
 
-- **Costs** — [cost](../packages/core/fixtures/compatibility/cost.journal) (both), [quoted-cost](../packages/core/fixtures/compatibility/quoted-cost.journal) (both), [default-commodity-cost](../packages/core/fixtures/compatibility/default-commodity-cost.journal) (both)
-- **Balance assignments** — [assertion-assignment](../packages/core/fixtures/compatibility/assertion-assignment.journal) (both), [total-assignment](../packages/core/fixtures/compatibility/total-assignment.journal) (H), [inclusive-assignment](../packages/core/fixtures/compatibility/inclusive-assignment.journal) (H), [inclusive-total-assignment](../packages/core/fixtures/compatibility/inclusive-total-assignment.journal) (H)
+- **Balance assignments** — [total-assignment](../packages/core/fixtures/compatibility/total-assignment.journal) (H), [inclusive-assignment](../packages/core/fixtures/compatibility/inclusive-assignment.journal) (H), [inclusive-total-assignment](../packages/core/fixtures/compatibility/inclusive-total-assignment.journal) (H)
 - **Assertions** — [inclusive-total-child-extra](../packages/core/fixtures/compatibility/inclusive-total-child-extra.journal) (H)
 - **Posting dates** — [posting-date-secondary](../packages/core/fixtures/compatibility/posting-date-secondary.journal) (both), [posting-date-duplicate](../packages/core/fixtures/compatibility/posting-date-duplicate.journal) (both), [posting-partial-invalid-leap](../packages/core/fixtures/compatibility/posting-partial-invalid-leap.journal) (L), [posting-partial-day-only](../packages/core/fixtures/compatibility/posting-partial-day-only.journal) (H), [continuation-date-secondary](../packages/core/fixtures/compatibility/continuation-date-secondary.journal) (both), [continuation-date-duplicate](../packages/core/fixtures/compatibility/continuation-date-duplicate.journal) (both), [continuation-date-header](../packages/core/fixtures/compatibility/continuation-date-header.journal) (both), [continuation-date-orphan](../packages/core/fixtures/compatibility/continuation-date-orphan.journal) (H)
 - **Default years** — [default-year-missing](../packages/core/fixtures/compatibility/default-year-missing.journal) (both), [default-year-full-not-anchor](../packages/core/fixtures/compatibility/default-year-full-not-anchor.journal) (both), [default-year-zero](../packages/core/fixtures/compatibility/default-year-zero.journal) (H), [default-year-wide](../packages/core/fixtures/compatibility/default-year-wide.journal) (H)

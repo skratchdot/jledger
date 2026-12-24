@@ -5,6 +5,8 @@ import hledger from '../fixtures/compatibility/hledger-1.json';
 import ledger from '../fixtures/compatibility/ledger-1.json';
 import {
   add,
+  compare,
+  negate,
   isZero,
   accountHierarchy,
   createAccountTypeResolver,
@@ -50,6 +52,29 @@ describe('compatibility corpus v1 (captured hledger 1.52 / Ledger 3.3.2)', () =>
         return;
       }
       expect(journal.diagnostics).toEqual([]);
+      if (fixture.costs) {
+        const expected = hledger[fixture.id as keyof typeof hledger];
+        // hledger signs total costs with the posting quantity. jledger
+        // preserves the written cost and applies the sign during balancing.
+        const costs = journal.transactions
+          .flatMap((t) => t.postings)
+          .flatMap(({ amount, cost }, postingIndex) => {
+            if (!cost) return [];
+            const quantity =
+              cost.kind === 'total' && compare(amount.quantity, '0') < 0
+                ? negate(cost.amount.quantity)
+                : cost.amount.quantity;
+            return [
+              {
+                postingIndex,
+                kind: cost.kind,
+                commodity: cost.amount.commodity,
+                quantity: canonical(quantity),
+              },
+            ];
+          });
+        expect(costs).toEqual('costs' in expected ? expected.costs : undefined);
+      }
       const projection = (transactionDatesOnly = false) =>
         journal.transactions
           .flatMap((t) =>
@@ -85,9 +110,11 @@ describe('compatibility corpus v1 (captured hledger 1.52 / Ledger 3.3.2)', () =>
         if (tool === 'ledger' && fixture.ledgerParity === false) {
           // Captured acceptance is not accounting parity. The declared difference
           // must be real, and live verification still checks both full captures.
-          expect(expected).not.toEqual(
-            hledger[fixture.id as keyof typeof hledger],
-          );
+          const primary = hledger[fixture.id as keyof typeof hledger];
+          // Compare posting values independently from hledger-only metadata.
+          expect(
+            'postings' in expected ? expected.postings : undefined,
+          ).not.toEqual('postings' in primary ? primary.postings : undefined);
           continue;
         }
         if (tool === 'ledger' && fixture.ledgerPostingDatesDiffer) {

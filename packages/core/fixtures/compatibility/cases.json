@@ -17,7 +17,8 @@
   },
   {
     "id": "cost",
-    "supported": false
+    "supported": true,
+    "costs": true
   },
   {
     "id": "posting-date",
@@ -116,7 +117,7 @@
   },
   {
     "id": "assertion-assignment",
-    "supported": false
+    "supported": true
   },
   {
     "id": "assertion-includes",
@@ -688,7 +689,8 @@
   },
   {
     "id": "quoted-cost",
-    "supported": false
+    "supported": true,
+    "costs": true
   },
   {
     "id": "quoted-malformed",
@@ -1383,7 +1385,9 @@
   },
   {
     "id": "default-commodity-cost",
-    "supported": false
+    "supported": true,
+    "ledgerParity": false,
+    "costs": true
   },
   {
     "id": "default-commodity-format-fallback",
@@ -1492,5 +1496,37 @@
       "inclusive-total-includes.journal",
       "parts/inclusive-total-child.journal"
     ]
+  },
+  {
+    "id": "fractional-unit-cost",
+    "supported": true,
+    "costs": true
+  },
+  {
+    "id": "refund-unit-cost",
+    "supported": true,
+    "costs": true
+  },
+  {
+    "id": "purchase-total-cost",
+    "supported": true,
+    "costs": true
+  },
+  {
+    "id": "refund-total-cost",
+    "supported": true,
+    "costs": true
+  },
+  {
+    "id": "unbalanced-cost",
+    "supported": false
+  },
+  {
+    "id": "malformed-cost",
+    "supported": false
+  },
+  {
+    "id": "prior-activity-assignment",
+    "supported": true
   }
 ]

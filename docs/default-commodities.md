@@ -28,7 +28,7 @@ assertion quantities, including zero and negative values. Earlier quantities sta
 unchanged. An explicit commodity keeps its identity. Before a `D`, a bare quantity
 retains the literal empty commodity. An omitted posting amount is still inferred
 from transaction balancing, including an explicit different currency; `D` does not
-supply an amount or enable balance assignments.
+supply an amount. A [direct assignment](compatibility.md#costs-and-assignments) uses the active default for a bare target.
 
 The `D` format is also the fallback punctuation style for **any** commodity without
 its own format, even one named explicitly. For example, under `D 1.000,00 EUR`,

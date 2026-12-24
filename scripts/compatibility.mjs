@@ -221,6 +221,10 @@ for (const tool of tools) {
         `${tool.name}: ${fixture.id}: ${parsed.stderr}`,
       );
     if (entry.accepted && fixture.supported) {
+      // hledger print JSON distinguishes total and unit costs while Ledger
+      // CSV supplies the original units and inferred counterpart only.
+      const costs = [];
+      let postingIndex = 0;
       entry.postings =
         tool.name === 'ledger'
           ? csv(parsed.stdout).map(
@@ -241,14 +245,29 @@ for (const tool of tools) {
               .sort((a, b) => a.tindex - b.tindex)
               .flatMap((t) =>
                 t.tpostings.flatMap((p) =>
-                  p.pamount.map((a) => ({
-                    date: p.pdate ?? t.tdate,
-                    description: t.tdescription,
-                    account: p.paccount,
-                    ...hledgerAmount(a),
-                  })),
+                  p.pamount.map((a) => {
+                    if (fixture.costs && a.acost) {
+                      assert(['UnitCost', 'TotalCost'].includes(a.acost.tag));
+                      costs.push({
+                        postingIndex,
+                        kind: a.acost.tag === 'UnitCost' ? 'unit' : 'total',
+                        ...hledgerAmount(a.acost.contents),
+                      });
+                    }
+                    postingIndex++;
+                    return {
+                      date: p.pdate ?? t.tdate,
+                      description: t.tdescription,
+                      account: p.paccount,
+                      ...hledgerAmount(a),
+                    };
+                  }),
                 ),
               );
+      if (fixture.costs && tool.name === 'hledger') {
+        assert(costs.length, 'Expected explicit costs in ' + fixture.id);
+        entry.costs = costs;
+      }
       let exactStyles;
       if (tool.name === 'hledger' && fixture.exactHledger) {
         assert(

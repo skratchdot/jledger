@@ -51,8 +51,8 @@ privacy boundary described in architecture.md.
   roots, are errors. Both pinned references accept the repeated-child sample;
   jledger intentionally rejects it to avoid unexpected double counting. Repeat
   semantics and explicit root selection need a separate implementation.
-- Transactions do not span include/file boundaries. Unknown directives, costs,
-  balance assignments, unsupported date forms,
+- Transactions do not span include/file boundaries. Unknown directives, malformed costs,
+  unsupported assignments, unsupported date forms,
   and other unsupported financial syntax in children still disable every report.
   Plain `=` assertions validate across the expanded bundle in effective posting-date
   order. Includes do not make incomplete totals usable.

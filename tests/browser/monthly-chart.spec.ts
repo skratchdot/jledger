@@ -124,7 +124,7 @@ test('monthly chart empties for unmatched filters and unmounts for invalid repor
     name: 'invalid.journal',
     mimeType: 'text/plain',
     buffer: Buffer.from(
-      '2024-01-01 Unsupported\n  expenses:food  1 USD @ 2 EUR\n  assets:cash\n',
+      '2024-01-01 Unsupported\n  expenses:food  1 USD @@@ 2 EUR\n  assets:cash\n',
     ),
   });
   await expect(chart).toHaveCount(0);
