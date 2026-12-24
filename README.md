@@ -105,11 +105,11 @@ installation is a later milestone.
 - Browser-only imports and drag-and-drop, with no upload or account requirement.
 - Exact decimal balances, separated by commodity; no floating-point money arithmetic.
   Closed accounts and zero commodity balances remain browsable with their transactions.
-- [Explicit amount formats](docs/amount-formats.md): decimal marks, commodity format
-  examples/blocks, and three-digit grouping, with canonical exact report amounts.
+- [Amount formats](docs/amount-formats.md): decimal marks, commodity format
+  examples/blocks, and variable-width grouping, with canonical exact report amounts.
   [Quoted commodity names](docs/quoted-commodities.md) support literal spaces/digits
   in amounts, declarations, formats and balance assertions.
-- [Literal account aliases](docs/account-aliases.md) normalize posting/declaration
+- [Account aliases](docs/account-aliases.md) normalize posting/declaration
   names with include scope, original-name search and source explanations.
 - [Balance assertions](docs/assertions.md) with expected/calculated diagnostics;
   a failed assertion disables every report. Total `==` checks also require zero

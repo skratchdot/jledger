@@ -28,8 +28,8 @@ Three separate questions are tested:
 | Month/day brackets with differing default/transaction years                                                                                        | hledger dates; exact quantities and direct balances agree | Accepted     | Accepted, different year       |
 | Hledger `date:` posting tag                                                                                                                        | hledger dates; explicit Ledger difference                 | Accepted     | Accepted, tag ignored          |
 | Some inline commodity examples and decimal-mark cases                                                                                              | hledger quantities; explicit Ledger difference            | Accepted     | Accepted, different quantities |
-| Conflicting format example                                                                                                                         | Reports disabled                                          | Accepted     | Accepted                       |
-| Irregular grouping; strict child-only extra-commodity assertion sample                                                                             | Reports disabled                                          | Accepted     | Rejected                       |
+| Global decimal mark with a mixed-separator format example                                                                                          | hledger quantity                                          | Accepted     | Accepted, different quantity   |
+| Strict child-only extra-commodity assertion sample                                                                                                 | Reports disabled                                          | Accepted     | Rejected                       |
 | Unbalanced postings, failed/precision/unitless assertions, missing include                                                                         | Reports disabled                                          | Rejected     | Rejected                       |
 
 Account-type fixtures compare declarations and defaults, including repeated
@@ -431,3 +431,14 @@ Account-type queries cover the first exact `type:` key, single-space names and
 repeated declarations. The precedence example reverses adjacent pairs of all
 eight types and checks classification inherited by children. Invalid type values
 and invalid leap dates remain diagnostics even where Ledger accepts them.
+
+## Quoted names, amount formats and aliases
+
+Ten promotions and twelve additions bring the corpus to 267 cases. Quoted
+names distinguish explicit unitless values from bare quantities under a default.
+A name containing `=` participates in both a priced posting and an assertion.
+Ledger's differing backslash interpretation is checked separately. Additional
+cases cover inferred decimal commas, repeated and mixed separators, grouping
+width, explicit versus default styles, literal alias suffixes and anchored or
+global account rewrites. The chart counts account and commodity identity
+differences alongside quantity and date differences.

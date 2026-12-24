@@ -34,6 +34,7 @@ export type { AccountHierarchy, AccountRollup } from './accounts.js';
 import {
   parseAmount,
   parsePostingAmount,
+  operatorIndex,
   balancingAmount,
   parseCommodityFormat,
   formatCommodityName,
@@ -206,7 +207,9 @@ export function parseJournal(sources: Source[]): Journal {
   function parseSource(source: Source, inherited: ParsingContext) {
     // Years, decimal marks and alias scopes are file-local/inherited; commodity formats flow through includes.
     const context = { ...inherited };
-    let commodityBlock: string | undefined;
+    let commodityBlock:
+      | { commodity: string; previous: CommodityFormat | undefined }
+      | undefined;
     let accountBlock: AccountDeclaration | undefined;
     let tx: PendingTransaction | null = null;
     let txErrors = 0;
@@ -372,7 +375,7 @@ export function parseJournal(sources: Source[]): Journal {
             error(
               location,
               'account-alias',
-              'Use alias OLD = NEW with literal valid account names. Regex aliases, escapes, empty names and inline comments are not supported.',
+              'Use alias OLD = NEW or alias /text/ = NEW with optional ^ and $ anchors. Use nonempty account segments. Escapes and general regular expressions are unsupported.',
             );
           else {
             try {
@@ -421,21 +424,15 @@ export function parseJournal(sources: Source[]): Journal {
         if (/^D(?:\s|$)/.test(content)) {
           const declaration = parseCommodityFormat(
             content.slice(1).trim(),
-            context.decimalMark ?? context.defaultCommodityFormat?.decimalMark,
+            context,
           );
-          const previousFormat =
-            declaration && context.commodityFormats.get(declaration.commodity);
-          if (
-            !declaration?.format ||
-            (previousFormat &&
-              previousFormat.decimalMark !== declaration.format.decimalMark)
-          ) {
+          if (!declaration?.format) {
             error(
               location,
               'default-commodity',
-              'Use D with an unsigned numeric format example and a supported commodity, such as D 1.00 USD. Include a decimal separator and agree with existing commodity/decimal-mark formats. Clearing defaults and conflicting styles are not supported.',
+              'Use D with an unsigned decimal example such as D 1.00 USD. A single separator must be decimal in the current format.',
             );
-          } else {
+          } else if (!declaration.inherited) {
             context.defaultCommodity = declaration.commodity;
             context.defaultCommoditySource = location;
             context.defaultCommodityFormat = declaration.format;
@@ -445,22 +442,30 @@ export function parseJournal(sources: Source[]): Journal {
         if (/^commodity(?:\s|$)/.test(content)) {
           const declaration = parseCommodityFormat(
             content.slice('commodity'.length).trim(),
-            context.decimalMark ?? context.defaultCommodityFormat?.decimalMark,
+            context,
           );
           if (!declaration)
             error(
               location,
               'commodity-format',
-              'Use a supported commodity name or numeric format example. Examples must agree with decimal-mark and use three-digit grouping.',
+              'Use a supported commodity name or numeric format example. Include a decimal separator in numeric examples.',
             );
           else {
-            commodityBlock = declaration.commodity;
             if (declaration.format)
               context.commodityFormats.set(
                 declaration.commodity,
                 declaration.format,
               );
-            else context.commodityFormats.delete(declaration.commodity);
+            else {
+              const commodity = declaration.commodity;
+              // The bare declaration resets the style for future postings.
+              // Its own format lines still read the style before the block.
+              commodityBlock = {
+                commodity,
+                previous: context.commodityFormats.get(commodity),
+              };
+              context.commodityFormats.delete(commodity);
+            }
           }
           continue;
         }
@@ -486,7 +491,13 @@ export function parseJournal(sources: Source[]): Journal {
             try {
               account = context.aliases.resolve(account).account;
             } catch (cause) {
-              error(location, 'account-alias-limit', (cause as Error).message);
+              error(
+                location,
+                cause instanceof RangeError
+                  ? 'account-alias-limit'
+                  : 'account-alias',
+                (cause as Error).message,
+              );
               continue;
             }
           }
@@ -561,18 +572,28 @@ export function parseJournal(sources: Source[]): Journal {
           postings: [],
         };
       } else {
-        if (!tx && commodityBlock && /^format(?:\s|$)/.test(content.trim())) {
+        if (
+          !tx &&
+          commodityBlock !== undefined &&
+          /^format(?:\s|$)/.test(content.trim())
+        ) {
+          const { commodity, previous } = commodityBlock;
           const declaration = parseCommodityFormat(
             content.trim().slice('format'.length).trim(),
-            context.decimalMark ?? context.defaultCommodityFormat?.decimalMark,
+            {
+              ...context,
+              commodityFormats: new Map(
+                previous ? [[commodity, previous]] : [],
+              ),
+            },
           );
-          if (!declaration?.format || declaration.commodity !== commodityBlock)
+          if (!declaration?.format || declaration.commodity !== commodity)
             error(
               location,
               'commodity-format',
               'A format subdirective must contain a supported numeric example of the declared commodity.',
             );
-          else context.commodityFormats.set(commodityBlock, declaration.format);
+          else context.commodityFormats.set(commodity, declaration.format);
           continue;
         }
         if (!tx) {
@@ -611,7 +632,13 @@ export function parseJournal(sources: Source[]): Journal {
             account = resolved.account;
             accountAlias = resolved.accountAlias;
           } catch (cause) {
-            error(location, 'account-alias-limit', (cause as Error).message);
+            error(
+              location,
+              cause instanceof RangeError
+                ? 'account-alias-limit'
+                : 'account-alias',
+              (cause as Error).message,
+            );
             continue;
           }
         }
@@ -622,14 +649,14 @@ export function parseJournal(sources: Source[]): Journal {
         let balanceAssertion: Amount | null = null;
         let balanceAssertionTotal = false;
         let balanceAssertionInclusive = false;
-        if (amountText.includes('=')) {
-          const parts = amountText.match(/^(.*?)(=+)(.*)$/)!;
-          balanceAssertionInclusive =
-            parts[2]!.length <= 2 && parts[3]!.startsWith('*');
+        const assertionIndex = operatorIndex(amountText, '=');
+        if (assertionIndex >= 0) {
+          const operator = amountText.slice(assertionIndex).match(/^=+/)![0];
+          const target = amountText.slice(assertionIndex + operator.length);
+          balanceAssertionInclusive = target.startsWith('*');
           if (
-            parts[2]!.length > 2 ||
-            (parts[3]!.trimStart().startsWith('*') &&
-              !balanceAssertionInclusive)
+            operator.length > 2 ||
+            (target.trimStart().startsWith('*') && !balanceAssertionInclusive)
           ) {
             error(
               location,
@@ -638,17 +665,17 @@ export function parseJournal(sources: Source[]): Journal {
             );
             continue;
           }
-          balanceAssertionTotal = parts[2] === '==';
-          postingAmountText = parts[1]!.trim();
+          balanceAssertionTotal = operator === '==';
+          postingAmountText = amountText.slice(0, assertionIndex).trimEnd();
           balanceAssertion = parseAmount(
-            (balanceAssertionInclusive ? parts[3]!.slice(1) : parts[3]!).trim(),
+            (balanceAssertionInclusive ? target.slice(1) : target).trim(),
             context,
           );
           if (!balanceAssertion) {
             error(
               location,
               'balance-assertion-syntax',
-              'Use a supported explicit quantity and commodity after =, ==, =* or ==*. Costs, expressions and extra assertion operators are not supported. Grouping and comma decimals require explicit supported directives.',
+              'Use a supported explicit quantity and commodity after =, ==, =* or ==*. Costs, expressions and extra assertion operators are not supported.',
             );
             continue;
           }
@@ -660,7 +687,7 @@ export function parseJournal(sources: Source[]): Journal {
           error(
             location,
             'amount',
-            'Unsupported amount or grouping. Use an exact amount and optionally @ unit cost or @@ total cost. Grouping and comma decimals require a compatible explicit directive.',
+            'Unsupported amount or grouping. Use an exact amount and optionally @ unit cost or @@ total cost.',
           );
           continue;
         }

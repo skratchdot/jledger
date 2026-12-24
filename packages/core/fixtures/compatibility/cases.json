@@ -220,11 +220,15 @@
   },
   {
     "id": "format-grouping-rejected",
-    "supported": false
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    }
   },
   {
     "id": "format-conflict-rejected",
-    "supported": false
+    "supported": true,
+    "ledgerParity": false
   },
   {
     "id": "format-includes",
@@ -715,7 +719,7 @@
   },
   {
     "id": "quoted-empty",
-    "supported": false,
+    "supported": true,
     "referenceAcceptance": {
       "hledger": true,
       "ledger": false
@@ -723,7 +727,7 @@
   },
   {
     "id": "quoted-equals",
-    "supported": false,
+    "supported": true,
     "referenceAcceptance": {
       "hledger": true,
       "ledger": true
@@ -731,11 +735,12 @@
   },
   {
     "id": "quoted-whitespace-only",
-    "supported": false
+    "supported": true
   },
   {
     "id": "quoted-backslash",
-    "supported": false
+    "supported": true,
+    "ledgerParity": false
   },
   {
     "id": "quoted-assertion-failure",
@@ -802,11 +807,12 @@
   },
   {
     "id": "alias-comment",
-    "supported": false
+    "supported": true
   },
   {
     "id": "alias-regex",
-    "supported": false
+    "supported": true,
+    "ledgerParity": false
   },
   {
     "id": "alias-empty",
@@ -1371,7 +1377,8 @@
   },
   {
     "id": "default-commodity-style-change",
-    "supported": false
+    "supported": true,
+    "ledgerParity": false
   },
   {
     "id": "default-commodity-integer",
@@ -1383,7 +1390,8 @@
   },
   {
     "id": "default-commodity-unitless",
-    "supported": false
+    "supported": true,
+    "ledgerParity": false
   },
   {
     "id": "default-commodity-conflict",
@@ -1609,5 +1617,67 @@
     "id": "account-type-precedence",
     "supported": true,
     "accountTypes": true
+  },
+  {
+    "id": "quoted-empty-default",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    }
+  },
+  {
+    "id": "quoted-backslash-identities",
+    "supported": true,
+    "ledgerParity": false
+  },
+  {
+    "id": "quoted-equals-assertion-cost",
+    "supported": true,
+    "costs": true
+  },
+  {
+    "id": "alias-regex-global",
+    "supported": true,
+    "ledgerParity": false
+  },
+  {
+    "id": "alias-regex-anchors",
+    "supported": true,
+    "ledgerParity": false
+  },
+  {
+    "id": "format-grouping-indian",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    }
+  },
+  {
+    "id": "format-grouping-comma",
+    "supported": true
+  },
+  {
+    "id": "default-commodity-format-order",
+    "supported": true,
+    "ledgerParity": false
+  },
+  {
+    "id": "format-inferred-comma",
+    "supported": true
+  },
+  {
+    "id": "format-inferred-grouping",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    }
+  },
+  {
+    "id": "format-inferred-mixed",
+    "supported": true
+  },
+  {
+    "id": "default-commodity-empty-quoted",
+    "supported": true
   }
 ]

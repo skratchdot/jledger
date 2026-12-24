@@ -90,8 +90,8 @@ does not establish equal amounts or dates.
 
 - **Blocked** counts cases rejected by jledger that at least one reference accepts.
   Some reflect deliberate restrictions. Cases rejected by all three tools are excluded from this column.
-- **Ledger differences** counts supported examples flagged for different quantities
-  or dates in Ledger. Ledger rejections are separate from these value differences.
+- **Ledger differences** counts supported examples flagged for different accounts,
+  commodity identities, quantities or dates in Ledger. Ledger rejections are separate from these value differences.
 
 <!-- prettier-ignore -->
 | Feature | Cases | jledger | hledger 1.52 | Ledger 3.3.2 | Blocked | Ledger differences |

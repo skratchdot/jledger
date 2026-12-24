@@ -22,8 +22,8 @@ describe('exact decimal accounting', () => {
     expect(parseAmount(text)).toEqual({ quantity, commodity });
   });
   it.each([
-    '1,000 USD',
-    '1,23 EUR',
+    '1,,000 USD',
+    '1,2.3,4 EUR',
     '1 USD @ 2 EUR',
     '1 USD = 3 USD',
     '1+2',

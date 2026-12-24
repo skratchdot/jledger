@@ -50,9 +50,11 @@ the [streaming parser](parser.md). Extract fields as needed for each feature.
    examples in these families now have posting and balance comparisons. Keep
    invalid calendar dates and invalid type values visible as errors even when
    Ledger accepts the file.
-4. **Next — commodities, formats and aliases.** Check quoted delimiters, grouping
-   and declaration precedence against exact reference quantities. Test how
-   identifiers propagate through aliases, includes, filters and assertions.
+4. **Implemented — commodities, formats and aliases.** Preserve literal
+   commodity identities and compare inferred quantities to the reference tools.
+5. **Next — repeated includes and remaining exclusions.** Verify expansion order,
+   repeated source locations, cycle diagnostics and resource limits. Track
+   unsupported or ambiguous forms separately from reference disagreements.
 
 For each batch, first capture valid, invalid and interacting examples with
 [both pinned tools](conformance.md). Compare acceptance separately from exact

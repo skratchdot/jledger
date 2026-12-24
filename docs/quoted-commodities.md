@@ -17,8 +17,10 @@ Quoted names can also appear on either side of a [posting cost](compatibility.md
 
 ## Supported subset
 
-- One ASCII double-quoted, nonempty name containing at least one non-whitespace
-  character. Unicode and punctuation are literal, with the exceptions below.
+- An ASCII double-quoted name preserves spaces and punctuation. An explicit
+  `""` means no commodity even under a default. A space inside `" "` names a
+  distinct commodity. Selectors show whitespace-only names as Unicode code
+  points so they remain distinguishable from unitless amounts.
 - Both prefix and suffix amounts, with or without whitespace between the quoted
   name and quantity: `"Meal Credits"1.20`, `1.20"Meal Credits"`, and
   `1.20 "Meal Credits"`. Prefix signs can precede the quote or quantity;
@@ -33,9 +35,10 @@ Quoted names can also appear on either side of a [posting cost](compatibility.md
   rejoins amount tokens and collapses whitespace inside a name. Original text,
   BOM, line endings, comments and source locations remain unchanged.
 
-Escaped quotes, backslashes, control/format characters, empty or whitespace-only
-names, and names containing `;` or `=` remain errors. Comment/assertion delimiters
-are not reinterpreted inside these unsupported quoted forms. A malformed name,
+Backslashes are literal. An equals sign or at sign inside quotes is part of
+the name. For example, `2 "A=B" @ 1.25 USD = 2 "A=B"` checks the units and
+balances at 2.50 USD. Embedded quotes, control characters and semicolons
+remain unsupported. A malformed name,
 invalid format/assertion, or unsupported syntax outside the quotes
 disables every report. The subset does not add quoted account/include syntax,
 expressions or general string-escape compatibility.
@@ -55,7 +58,7 @@ No names or data are written to browser storage, URLs, caches or external servic
 
 ## Pinned reference evidence
 
-The 184-case corpus includes 18 new quoted-name cases. Supported samples compare
+The [compatibility chart](compatibility-chart.md) tracks quoted-name cases. Supported samples compare
 posting identities, exact quantities and direct balances against hledger 1.52 and
 Ledger 3.3.2, except explicitly declared Ledger quantity differences. Samples cover
 prefix/suffix adjacency, numeric names, Unicode/comma punctuation, significant
@@ -66,7 +69,9 @@ Ledger's CSV output backslash-escapes quoted strings, and `commodity(amount)` ca
 return a rendered, quoted commodity representation. The capture adapter decodes
 that transport escaping and strips representation quotes before comparison. This
 normalizes report presentation; it does not change the name or financial quantity.
-All previous 96 captures remain unchanged.
+Ledger interprets backslashes in quoted names differently. The single and
+double backslash samples compare decoded identities explicitly. An empty
+quoted posting is accepted by hledger and rejected by Ledger.
 
 Ledger's sampled inline format declaration reads `1.234` differently from hledger,
 and its bare declaration in the included file retains a previous style instead

@@ -1,4 +1,4 @@
-# Literal account aliases
+# Account aliases
 
 Use a column-zero directive to normalize account names while reading a journal:
 
@@ -25,6 +25,32 @@ It is case-sensitive: `food` matches `food:coffee`, but neither `foodie` nor `Fo
 Single spaces inside names are allowed; leading/trailing directive whitespace is
 trimmed. Use literal, valid account names with nonempty colon-separated segments.
 
+A semicolon in an alias target is literal, including any spaces before it.
+For example, `alias food = expenses:meal ; note` rewrites `food:coffee` to
+`expenses:meal ; note:coffee`. Put commentary on a separate line.
+
+### Case-insensitive patterns
+
+A slash-delimited literal replaces every non-overlapping match, regardless
+of case. Add `^` at the start or `$` at the end to constrain the match.
+
+| Directive                        | Original account | Result        |
+| -------------------------------- | ---------------- | ------------- |
+| `alias /food/ = meal`            | `FOOD:Foodie`    | `meal:mealie` |
+| `alias /^old:/ = assets:`        | `Old:Bank`       | `assets:Bank` |
+| `alias /card$/ = credit`         | `Old:Card`       | `Old:credit`  |
+| `alias /^food$/ = expenses:food` | `food:coffee`    | `food:coffee` |
+
+Patterns allow letters with reversible single-character case pairs, uncased
+letters, numbers, spaces, underscores, hyphens and colons. For example,
+`/été/` matches `ÉTÉ`. Case mappings that expand a character are unsupported.
+Pattern and replacement fragments can include a leading or trailing colon.
+Every resulting account must have nonempty segments. Replacement text is
+literal and is never scanned again by the same rule. The parser uses string
+search and never compiles journal input as a regular expression.
+
+### Rule order
+
 Aliases affect subsequent postings and account declarations, not earlier ones.
 Each active rule runs **once, newest first**, against the previous rule's result.
 For example:
@@ -43,8 +69,8 @@ are finite because each rule is evaluated only once.
 `end aliases` clears every active alias in the current file, including inherited
 ones. It does not clear commodity formats, default years or account declarations.
 Completed account-type declarations remain global under their resolved names, as
-in the existing account-type contract. Conflicting declarations after aliasing
-still disable reports rather than selecting an ambiguous type.
+in the [account-type contract](account-types.md). Repeated declarations use the
+same type precedence after alias resolution.
 
 ## Includes, limits and unsupported forms
 
@@ -52,14 +78,14 @@ Includes inherit the current alias rules. A child's added/cleared rules are loca
 and the parent's rules resume on return. Independent selected roots begin without
 aliases. Fresh imports also start without previous alias state.
 
-The subset rejects regex/apply aliases, quotes, backslashes, `/`, control characters,
-empty names/segments, double-space separators inside names and extra `=` operators.
-Inline semicolon comments on alias/end directives are unsupported: hledger treats
-semicolons in an alias as literal target text, so silently stripping them would
-rewrite an account incorrectly. Put comments on separate lines.
+General regular expressions, captures, backreferences and apply blocks are
+unsupported. Alias names and replacements reject quotes, backslashes, slashes,
+control characters, empty names or interior segments, repeated spaces outside
+semicolon separators and extra `=` operators. Write `end aliases` on its own line.
 
 At most 128 aliases may be active in a file, counting inherited rules. Alias sides
-and rewritten names are limited to 4,096 UTF-16 code units. Exceeding a limit or
+and rewritten names are limited to 4,096 UTF-16 code units. Pattern matching
+requires the input account to fit this same limit. Exceeding a limit or
 using unsupported alias syntax produces a source-located diagnostic and disables
 every report. Existing hierarchy depth/node limits still apply independently.
 Plain assertions check canonical direct accounts in effective posting-date order;
@@ -75,16 +101,16 @@ search index. Bounded transaction windows/details carry optional alias metadata.
 This adds memory, not an incremental parser or a new performance guarantee.
 No journal, alias, query or provenance data is persisted or uploaded.
 
-The 184-case corpus adds 17 synthetic alias cases. Supported samples compare
+The [conformance corpus](conformance.md) includes synthetic alias cases. Supported samples compare
 canonical posting accounts, exact quantities and direct balances against hledger
 1.52 and Ledger 3.3.2 where their semantics agree. One case separately compares
 hledger account-type classification after aliasing a declaration. Original parse
 order, provenance, limits and fail-closed behavior have independent core tests.
 
 Ledger differs in the sampled chained-alias case and keeps alias state across
-included/independent files where hledger restores/isolates it. Those three cases
-explicitly declare `ledgerParity: false`; jledger follows hledger and the live
+included/independent files where hledger restores/isolates it. The captures also record different results for slash-delimited patterns.
+Cases with different projections declare `ledgerParity: false`; jledger follows hledger and the live
 runner still verifies both complete captures. Ledger rejects the sampled
 `end aliases` and identity-alias fixtures; their acceptance differences are explicit.
-Regex, empty-target, semicolon and invalid-name samples retain acceptance evidence
-without claiming jledger support. The previous 114 captures remain unchanged.
+Empty-target and invalid-name samples retain acceptance evidence and disable
+all reports in jledger.
