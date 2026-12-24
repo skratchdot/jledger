@@ -59,3 +59,43 @@ Cancellation returns `null`. Replacing the journal discards the previous
 index, including pending results. The optional structured filters are
 available in core. The current visual controls expose the original seven
 fields described in [explorer filters](explorer-filters.md).
+
+## Balance sheet, cash movement and net assets
+
+```ts
+import { financialStatements } from '@jledger/core';
+
+const statements = await financialStatements(journal, {
+  from: '2025-02-01',
+  through: '2025-02-04',
+  valuation: { commodity: 'USD', earliestPriceDate: '2025-01-01' },
+});
+```
+
+In the [household example](../packages/core/fixtures/compatibility/statement-household.journal)
+cash opens at 1,000 USD. Paying 10 USD toward a 15 USD card charge leaves
+990 USD cash and 5 USD owed. A 50 USD transfer changes the two participating
+cash accounts but cancels in their combined movement. The three shares
+held since January add 630 USD at the February 4 price. Net assets are
+985 USD plus three shares, or 1,615 USD when valued.
+
+- `units` groups direct account positions by original commodity. Opening
+  balances use all postings before `from`. Movement includes both boundary
+  dates. Closing equals opening plus movement. Effective posting dates take
+  precedence. Set `realOnly` to exclude both virtual posting groups.
+- Cash accounts belong to assets. Liabilities display the amount owed as
+  positive, so net assets equal assets less liabilities. Only cash account
+  postings contribute to cash movement. Equity, revenue and expense accounts
+  stay outside this statement. Unclassified positions are listed separately
+  and excluded from the classified subtotals.
+- Requesting `valuation` values each commodity’s net position with the last
+  direct journal quote through the closing day. Quantities already in the
+  requested unit and zero net positions need no price. Quote dates and source
+  lines remain available for inspection. No freshness cutoff applies unless
+  `earliestPriceDate` is supplied.
+- A missing or stale required quote or a nonzero unclassified balance gives
+  `valuation.total` a null value. Check `valuation.lines` for the affected
+  units and reasons. No partial sum is presented as a complete valuation.
+- Like the report index, statements accept cooperative cancellation via
+  a final control argument. This core API returns position data to its
+  caller. Browser integrations should page it in the worker.

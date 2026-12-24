@@ -110,8 +110,9 @@ as a way to verify imports, diagnostics and original entries.
 
 The [core report index](reporting.md) now handles structured search, account
 subtrees, date and amount ranges, income, spending and period comparisons
-independently of the UI. Next add cash flow, balance sheets, commodity
-holdings and valuation.
+independently of the UI. [Financial statements](reporting.md#balance-sheet-cash-movement-and-net-assets)
+cover cash movement, balance sheets, commodity positions and optional direct
+valuation in core. Next expose bounded views and drill-down in the explorer.
 Check that every aggregate reconciles to the matching postings. Keep indexing
 and reporting in the worker and return bounded pages.
 
@@ -149,7 +150,7 @@ restore the previous view without leaking journal details into URLs.
 - [Monthly income less spending](explorer-filters.md#monthly-income-less-spending)
   now shows exact scoped differences with bounded pages and month/source drill-down.
   This is account-type-based income minus expenses, not cash movement or net worth.
-  Cash-flow statements, recurring-payment exploration, and reconciliation views remain.
+  Cash movement is available in core. Explorer views for cash flow, recurring payments and reconciliation remain.
 - Budgets using explicit supported semantics, with actual-vs-plan comparisons.
 - Dashboard filters shared across charts and register; share/export _configuration_
   without accidentally embedding personal data in URLs or published artifacts.

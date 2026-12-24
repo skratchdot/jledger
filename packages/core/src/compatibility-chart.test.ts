@@ -8,6 +8,7 @@ const families: [string, RegExp][] = [
   ['Virtual postings', /^virtual-/],
   ['Payees and tags', /^metadata-/],
   ['Automatic and periodic rules', /^rule-/],
+  ['Financial statements', /^statement-/],
   ['Market prices', /^price-/],
   ['Costs', /(^|-)cost$/],
   ['Balance assignments', /-assignment$/],

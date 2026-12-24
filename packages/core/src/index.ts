@@ -1018,3 +1018,11 @@ export {
   type Filters,
   type PostingFilters,
 } from './report-filters.js';
+export {
+  financialStatements,
+  type StatementOptions,
+  type Statements,
+  type StatementUnit,
+  type Position,
+  type ValuationLine,
+} from './statements.js';

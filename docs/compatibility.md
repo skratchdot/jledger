@@ -87,8 +87,9 @@ are not a usable financial report. Empty input is valid and has zero transaction
 Reports expose direct balances, [inclusive account rollups](account-hierarchy.md)
 by commodity, and a transaction register. Hierarchy values are full-journal totals;
 parent and child rows overlap. Folding branches changes only which rows are shown;
-parent amounts continue to include hidden descendants. CLI balance remains direct. There is no conversion to a base currency, lot accounting, balance sheet,
-net-worth calculation, or investment return calculation. No hledger query-language
+parent amounts continue to include hidden descendants. CLI balance remains direct. The [core statements API](reporting.md#balance-sheet-cash-movement-and-net-assets)
+supports cash movement, balance sheets and direct journal-price valuation.
+The explorer displays original units. Lot accounting and investment returns remain outside this subset. No hledger query-language
 compatibility is implied by the explorer's substring search.
 
 Income/spending reports use [journal-defined account types](account-types.md),
@@ -279,7 +280,7 @@ day wins. On the same day the last declaration wins, regardless of time.
 Missing pairs return `undefined`. The lookup never inverts rates, chains
 quotes, uses a future price or fetches prices.
 
-Reports still show original units. Prices cannot balance transactions, affect
+Explorer reports still show original units. Prices cannot balance transactions, affect
 assertions or introduce new choices in the spending currency selector.
 
 ## Automatic and periodic rules
