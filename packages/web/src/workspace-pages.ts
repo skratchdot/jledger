@@ -95,22 +95,6 @@ for (const section of sections) {
   }
 }
 
-export const planned = new Set([
-  '/accounts/assets',
-  '/accounts/liabilities',
-  '/investments',
-  '/investments/performance',
-  '/reports/income-statement',
-  '/reports/custom',
-  '/settings/general',
-  '/settings/defaults',
-  '/settings/appearance',
-]);
 export function isStandalone(path: string) {
-  return (
-    !pages[path] ||
-    planned.has(path) ||
-    path === '/reports' ||
-    path.startsWith('/settings')
-  );
+  return !pages[path] || path === '/reports' || path.startsWith('/settings');
 }

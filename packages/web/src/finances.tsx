@@ -1,3 +1,4 @@
+import { InvestmentReport } from './components/investment-report';
 import { Money } from './components/money';
 import { monthBounds } from '@jledger/core';
 import { useLayoutEffect, useState } from 'react';
@@ -40,6 +41,24 @@ function labelMonth(month: string) {
 export function Finances({ engine, onAccount, path }: FinancesProps) {
   const all = path === '/finances';
   const prices = path === '/investments/prices';
+  const investmentView =
+    path === '/investments'
+      ? 'portfolio'
+      : path === '/investments/performance'
+        ? 'performance'
+        : undefined;
+  const positionGroup =
+    path === '/accounts/assets'
+      ? 'assets'
+      : path === '/accounts/liabilities'
+        ? 'liabilities'
+        : undefined;
+  const debt = positionGroup === 'liabilities';
+  const holdingTitle = positionGroup
+    ? debt
+      ? 'Liability accounts'
+      : 'Asset accounts'
+    : 'Holdings';
   const valuation = all || prices || path === '/accounts/net-worth';
   const cash = all || path === '/finances/cash-flow';
   const balance =
@@ -47,10 +66,13 @@ export function Finances({ engine, onAccount, path }: FinancesProps) {
     path === '/reports/balance-sheet' ||
     path === '/accounts/net-worth' ||
     path === '/investments/holdings';
-  const holdings = all || path === '/investments/holdings';
+  const holdings = !!positionGroup || all || path === '/investments/holdings';
   const { summary, requestStatement, statement, statementError } = engine;
-  const { months, statementCommodities: commodities = summary.commodities } =
-    summary;
+  const { statementCommodities: commodities = summary.commodities } = summary;
+  const investments = path.startsWith('/investments');
+  const months = investments
+    ? (summary.investmentMonths ?? summary.months)
+    : summary.months;
   const [commodity, setCommodity] = useState(() => {
     if (summary.everydayCommodity !== undefined)
       return summary.everydayCommodity;
@@ -66,13 +88,23 @@ export function Finances({ engine, onAccount, path }: FinancesProps) {
   const latestJournal = months.at(-1) ?? '';
   const latestUnit = summary.latestPostingDates?.get(commodity)?.slice(0, 7);
   // Keep a common closing date when comparing different reporting units.
-  const [month, setMonth] = useState(latestUnit ?? latestJournal);
+  const [month, setMonth] = useState(
+    investmentView ? latestJournal : (latestUnit ?? latestJournal),
+  );
   const [currentPricesOnly, setCurrentPricesOnly] = useState(false);
   const [budgetOffset, setBudgetOffset] = useState(0);
   const [priceOffset, setPriceOffset] = useState(0);
   const [showPrices, setShowPrices] = useState(prices);
   useLayoutEffect(() => setShowPrices(prices), [prices]);
   const [offset, setOffset] = useState(0);
+  const [previousPath, setPreviousPath] = useState(path);
+  if (previousPath !== path) {
+    setPreviousPath(path);
+    if (!months.includes(month)) setMonth(latestUnit ?? latestJournal);
+    setPriceOffset(0);
+    setOffset(0);
+    setBudgetOffset(0);
+  }
   const { dateFrom: from, dateTo: through } = month
     ? monthBounds(month)
     : { dateFrom: '', dateTo: '' };
@@ -84,7 +116,9 @@ export function Finances({ engine, onAccount, path }: FinancesProps) {
         through,
         commodity,
         offset,
-        currentPricesOnly,
+        currentPricesOnly: investmentView ? false : currentPricesOnly,
+        ...(positionGroup && { positionGroup }),
+        ...(investmentView && { investmentView }),
         priceOffset,
         budgetOffset,
       });
@@ -95,6 +129,8 @@ export function Finances({ engine, onAccount, path }: FinancesProps) {
     commodity,
     offset,
     currentPricesOnly,
+    positionGroup,
+    investmentView,
     priceOffset,
     budgetOffset,
   ]);
@@ -125,6 +161,7 @@ export function Finances({ engine, onAccount, path }: FinancesProps) {
     <Money quantity={quantity} commodity={commodity} />
   );
   const unit = statement?.unit;
+  const group = statement?.positionSummary;
   const pageEnd = statement ? statement.offset + statement.positions.length : 0;
   return (
     <div className="finances">
@@ -154,7 +191,8 @@ export function Finances({ engine, onAccount, path }: FinancesProps) {
             </select>
           </label>
           <p>
-            Full journal through <time dateTime={through}>{through}</time>
+            {investments && 'Includes price dates · '}Full journal through{' '}
+            <time dateTime={through}>{through}</time>
           </p>
         </div>
 
@@ -178,9 +216,10 @@ export function Finances({ engine, onAccount, path }: FinancesProps) {
                 variant="outline"
                 size="sm"
                 aria-label={
-                  previous
-                    ? `Previous posting month, ${labelMonth(previous)}`
-                    : 'Previous posting month'
+                  (investments
+                    ? 'Previous statement month'
+                    : 'Previous posting month') +
+                  (previous ? ', ' + labelMonth(previous) : '')
                 }
                 disabled={!previous}
                 onClick={() => previous && selectMonth(previous)}
@@ -191,9 +230,10 @@ export function Finances({ engine, onAccount, path }: FinancesProps) {
                 variant="outline"
                 size="sm"
                 aria-label={
-                  next
-                    ? `Next posting month, ${labelMonth(next)}`
-                    : 'Next posting month'
+                  (investments
+                    ? 'Next statement month'
+                    : 'Next posting month') +
+                  (next ? ', ' + labelMonth(next) : '')
                 }
                 disabled={!next}
                 onClick={() => next && selectMonth(next)}
@@ -242,6 +282,16 @@ export function Finances({ engine, onAccount, path }: FinancesProps) {
         <p role="status">Preparing statement…</p>
       ) : (
         <>
+          {investmentView && (
+            <InvestmentReport
+              path={path}
+              month={month}
+              commodity={commodity}
+              statement={statement}
+              onCommodity={selectCommodity}
+              onPage={setPriceOffset}
+            />
+          )}
           {valuation && (
             <section
               className="finances-valuation"
@@ -326,6 +376,28 @@ export function Finances({ engine, onAccount, path }: FinancesProps) {
           {(cash || balance || holdings) &&
             (unit ? (
               <>
+                {positionGroup && group && (
+                  <div className="finances-summary">
+                    <StatementChart
+                      title={
+                        debt ? 'Liabilities owed' : 'Assets including cash'
+                      }
+                      caption={labelMonth(month)}
+                      commodity={commodity}
+                      rows={[
+                        [
+                          debt ? 'Opening debt' : 'Opening assets',
+                          group.opening,
+                        ],
+                        ['Net movement', group.movement],
+                        [
+                          debt ? 'Closing debt' : 'Closing assets',
+                          group.closing,
+                        ],
+                      ]}
+                    />
+                  </div>
+                )}
                 {(balance || cash) && (
                   <div className="finances-summary">
                     {cash && (
@@ -360,19 +432,46 @@ export function Finances({ engine, onAccount, path }: FinancesProps) {
                   </a>
                 )}
                 {holdings && (
-                  <section aria-label="Holdings" className="finances-holdings">
+                  <section
+                    aria-label={holdingTitle}
+                    className="finances-holdings"
+                  >
                     <div className="statement-heading">
-                      <h2>Holdings</h2>
+                      <h2>{holdingTitle}</h2>
                       <span>
                         {statement.count.toLocaleString()}{' '}
                         {statement.count === 1 ? 'account' : 'accounts'}
                       </span>
                     </div>
-                    <p>
-                      Direct balances in {commodityLabel(commodity)}. Open an
-                      account to see its transactions and subaccounts through{' '}
-                      {through}.
-                    </p>
+                    {group && group.unclassified > 0 && (
+                      <p className="statement-exclusions">
+                        {group.unclassified.toLocaleString()} unclassified{' '}
+                        {group.unclassified === 1
+                          ? 'account is'
+                          : 'accounts are'}{' '}
+                        excluded.{' '}
+                        <a
+                          className="statement-link"
+                          href="#/investments/holdings"
+                        >
+                          Review all holdings →
+                        </a>
+                      </p>
+                    )}
+                    {statement.count ? (
+                      <p>
+                        {debt &&
+                          'Debt is positive when you owe money. Payments reduce the balance. '}
+                        Direct balances in {commodityLabel(commodity)}. Open an
+                        account to see its transactions and subaccounts through{' '}
+                        {through}.
+                      </p>
+                    ) : (
+                      <p role="status">
+                        No {positionGroup} in {commodityLabel(commodity)}{' '}
+                        through {through}. Choose another commodity or month.
+                      </p>
+                    )}
                     <ul>
                       {statement.positions.map((position) => (
                         <li key={position.account}>
@@ -410,10 +509,10 @@ export function Finances({ engine, onAccount, path }: FinancesProps) {
                       ))}
                     </ul>
                     {statement.count > STATEMENT_PAGE_SIZE && (
-                      <nav aria-label="Holdings pages">
+                      <nav aria-label={holdingTitle + ' pages'}>
                         <Button
                           variant="outline"
-                          aria-label="Previous holdings"
+                          aria-label={'Previous ' + holdingTitle.toLowerCase()}
                           disabled={!statement.offset}
                           onClick={() =>
                             setOffset(
@@ -431,7 +530,7 @@ export function Finances({ engine, onAccount, path }: FinancesProps) {
                         </span>
                         <Button
                           variant="outline"
-                          aria-label="Next holdings"
+                          aria-label={'Next ' + holdingTitle.toLowerCase()}
                           disabled={pageEnd >= statement.count}
                           onClick={() => setOffset(pageEnd)}
                         >
@@ -444,8 +543,9 @@ export function Finances({ engine, onAccount, path }: FinancesProps) {
               </>
             ) : (
               <p role="status">
-                No holdings in {commodityLabel(commodity)} through {through}.
-                Choose another commodity or month to see account balances.
+                No {positionGroup ?? 'holdings'} in {commodityLabel(commodity)}{' '}
+                through {through}. Choose another commodity or month to see
+                account balances.
               </p>
             ))}
         </>

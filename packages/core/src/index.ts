@@ -1,3 +1,4 @@
+export { investmentSnapshot } from './investments.js';
 export { annualSpending } from './annual.js';
 import { parseMarketPrice, type MarketPrice } from './prices.js';
 export { createPriceLookup, type MarketPrice } from './prices.js';

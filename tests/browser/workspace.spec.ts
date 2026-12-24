@@ -27,9 +27,7 @@ test('sidebar pages survive navigation and reload at the deployment base', async
   await expect(heading(page)).toHaveText('Transactions');
   await nav(page).getByRole('link', { name: 'Reports', exact: true }).click();
   await nav(page).getByRole('link', { name: 'Custom reports' }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Under construction' }),
-  ).toBeVisible();
+  await expect(heading(page)).toHaveText('Custom reports');
   await page.goBack();
   await expect(heading(page)).toHaveText('Reports');
   await page.goBack();

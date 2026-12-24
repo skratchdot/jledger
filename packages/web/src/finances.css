@@ -375,3 +375,10 @@ main .finances .finances-holdings small[data-kind='unclassified'],
 .price-coverage li div {
   min-width: 0;
 }
+main .finances .statement-exclusions {
+  background: #fff2d6;
+  color: #7f4a00;
+  border-radius: var(--control-radius);
+  padding: 10px 14px;
+  margin: 12px 0;
+}

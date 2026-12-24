@@ -1,3 +1,9 @@
+import {
+  SettingsPages,
+  defaultPreferences,
+  type Preferences,
+} from './components/settings-pages';
+import { Reports } from './components/reports';
 import { JournalFiles, JournalChecks } from './components/journal-index';
 import { PeriodTrend } from './components/period-trend';
 import './page-design.css';
@@ -86,10 +92,10 @@ export function Explorer() {
       previous.offset ? { ...previous, offset: 0 } : previous,
     );
   }, [filters]);
-  const [spendingDisplay, setSpendingDisplay] = useState<'charts' | 'tables'>(
-    'charts',
-  );
-  const [includeSubaccounts, setIncludeSubaccounts] = useState(true);
+  const [preferences, setPreferences] =
+    useState<Preferences>(defaultPreferences);
+  const { includeSubaccounts, spendingDisplay } = preferences;
+  const manualImport = useRef(false);
   const [offline, setOffline] = useState(false),
     [local, setLocal] = useState(false);
   const [accountRange, updateAccountRange] = useState({ start: 0, end: 40 });
@@ -244,6 +250,7 @@ export function Explorer() {
   function replaceSources(next: Source[]) {
     nextLocal.current = false;
     importFilters.current = filters;
+    manualImport.current = false;
     load({ sources: next });
   }
   function importFiles(files: File[]) {
@@ -254,9 +261,11 @@ export function Explorer() {
     }
     nextLocal.current = false;
     importFilters.current = filters;
+    manualImport.current = path === '/' && !search;
     load({ files });
   }
   function loadLocal() {
+    manualImport.current = false;
     nextLocal.current = true;
     importFilters.current = filters;
     load({ localUrl: `${BASE}api/journals` });
@@ -299,6 +308,16 @@ export function Explorer() {
         if (link.filters) Object.assign(nextFilters, link.filters);
         if (link.error) setLinkError(link.error);
       } else if (search) navigate(path);
+      if (
+        manualImport.current &&
+        path === '/' &&
+        !search &&
+        valid &&
+        sources.length &&
+        preferences.startPage !== '/'
+      )
+        navigate(preferences.startPage);
+      manualImport.current = false;
       history.reset(nextFilters);
       setTagPage({ search: '', offset: 0 });
       importFilters.current = nextFilters;
@@ -419,12 +438,15 @@ export function Explorer() {
   return (
     <div
       className="app"
+      data-contrast={preferences.highContrast}
+      data-large={preferences.largeText}
       onDragOver={(e) => {
         e.preventDefault();
       }}
       onDrop={(e) => {
         e.preventDefault();
-        void importFiles(Array.from(e.dataTransfer.files));
+        if (preferences.allowDrop)
+          void importFiles(Array.from(e.dataTransfer.files));
       }}
     >
       <aside className="sidebar">
@@ -438,18 +460,20 @@ export function Explorer() {
         <p className="nav-label">
           OPEN JOURNALS <span>{sources.length}</span>
         </p>
-        <div className="source-list">
-          {sources.length ? (
-            sources.map((s, i) => (
-              <div key={`${s.name}-${i}`} className="source">
-                <span>▤</span>
-                <span title={s.name}>{s.name}</span>
-              </div>
-            ))
-          ) : (
-            <p className="muted">No journals open yet</p>
-          )}
-        </div>
+        {preferences.showFileNames && (
+          <div className="source-list">
+            {sources.length ? (
+              sources.map((s, i) => (
+                <div key={`${s.name}-${i}`} className="source">
+                  <span>▤</span>
+                  <span title={s.name}>{s.name}</span>
+                </div>
+              ))
+            ) : (
+              <p className="muted">No journals open yet</p>
+            )}
+          </div>
+        )}
         <Button
           ref={importTrigger}
           className="sidebar-import"
@@ -583,7 +607,20 @@ export function Explorer() {
               {linkError}
             </p>
           )}
-          {standalone ? (
+          {[
+            '/settings/general',
+            '/settings/defaults',
+            '/settings/appearance',
+          ].includes(path) ? (
+            <SettingsPages
+              preferences={preferences}
+              onChange={setPreferences}
+              summary={summary}
+              path={path}
+              local={local}
+              offline={offline}
+            />
+          ) : standalone ? (
             <WorkspacePage path={path} />
           ) : !sources.length ? (
             <section className="welcome panel">
@@ -993,7 +1030,12 @@ export function Explorer() {
                                   variant="outline"
                                   aria-pressed={spendingDisplay === 'charts'}
                                   aria-controls="spending-panels"
-                                  onClick={() => setSpendingDisplay('charts')}
+                                  onClick={() =>
+                                    setPreferences({
+                                      ...preferences,
+                                      spendingDisplay: 'charts',
+                                    })
+                                  }
                                 >
                                   Charts
                                 </Button>
@@ -1001,7 +1043,12 @@ export function Explorer() {
                                   variant="outline"
                                   aria-pressed={spendingDisplay === 'tables'}
                                   aria-controls="spending-panels"
-                                  onClick={() => setSpendingDisplay('tables')}
+                                  onClick={() =>
+                                    setPreferences({
+                                      ...preferences,
+                                      spendingDisplay: 'tables',
+                                    })
+                                  }
                                 >
                                   Tables
                                 </Button>
@@ -1265,6 +1312,14 @@ export function Explorer() {
                             </section>
                           )}
                         </>
+                      ) : view === 'reports' ? (
+                        <Reports
+                          custom={path === '/reports/custom'}
+                          report={report}
+                          filters={filters}
+                          busy={busy}
+                          onApply={applyFilters}
+                        />
                       ) : view === 'activity' ? (
                         <>
                           {(path === '/activity' ||
@@ -1360,7 +1415,10 @@ export function Explorer() {
                                 type="checkbox"
                                 checked={includeSubaccounts}
                                 onChange={(e) =>
-                                  setIncludeSubaccounts(e.target.checked)
+                                  setPreferences({
+                                    ...preferences,
+                                    includeSubaccounts: e.target.checked,
+                                  })
                                 }
                               />{' '}
                               Include subaccounts
