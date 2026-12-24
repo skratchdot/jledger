@@ -1,3 +1,4 @@
+import { realpathSync } from 'node:fs';
 import {
   mkdtemp,
   mkdir,
@@ -19,6 +20,8 @@ import {
   resolveFiles,
   selectFiles,
 } from './files.js';
+// macOS tmpdir() can start with /var, a symlink to /private/var.
+const tempRoot = realpathSync(tmpdir());
 let root = '';
 afterEach(async () => {
   if (root) await rm(root, { recursive: true, force: true });
@@ -40,7 +43,7 @@ describe('journal file selection', () => {
     ]);
   });
   it('expands LEDGER_FILE glob to the first alphabetical file, but not explicit paths', async () => {
-    root = await mkdtemp(join(tmpdir(), 'jledger-files-'));
+    root = await mkdtemp(join(tempRoot, 'jledger-files-'));
     await writeFile(join(root, 'b.journal'), 'second');
     await writeFile(join(root, 'a.journal'), 'first');
     expect(await resolveFiles([], `${root}/*.journal`)).toEqual([
@@ -54,7 +57,7 @@ describe('journal file selection', () => {
     );
   });
   it('rejects duplicates, distinguishes basename collisions and rejects invalid UTF-8', async () => {
-    root = await mkdtemp(join(tmpdir(), 'jledger-files-'));
+    root = await mkdtemp(join(tempRoot, 'jledger-files-'));
     await mkdir(join(root, 'nested'));
     const a = join(root, 'a.journal');
     const b = join(root, 'nested/a.journal');
@@ -69,7 +72,7 @@ describe('journal file selection', () => {
     await expect(readSources([a])).rejects.toThrow();
   });
   it('maps selected nested paths without discovering unselected include targets', async () => {
-    root = await mkdtemp(join(tmpdir(), 'jledger-includes-'));
+    root = await mkdtemp(join(tempRoot, 'jledger-includes-'));
     await mkdir(join(root, 'monthly exports'));
     const main = join(root, 'main.journal');
     const child = join(root, 'monthly exports/child journal.journal');
@@ -96,7 +99,7 @@ describe('journal file selection', () => {
   });
 
   it('rejects selected-path symlink substitution on reread and symlink aliases on selection', async () => {
-    root = await mkdtemp(join(tmpdir(), 'jledger-includes-'));
+    root = await mkdtemp(join(tempRoot, 'jledger-includes-'));
     const main = join(root, 'main.journal');
     const secret = join(root, 'unselected.journal');
     await writeFile(main, 'selected');
@@ -111,7 +114,7 @@ describe('journal file selection', () => {
   });
 
   it('rejects directories and oversized files before decoding', async () => {
-    root = await mkdtemp(join(tmpdir(), 'jledger-includes-'));
+    root = await mkdtemp(join(tempRoot, 'jledger-includes-'));
     await expect(readSources([root])).rejects.toThrow();
     const oversized = join(root, 'oversized.journal');
     await writeFile(oversized, '');
@@ -121,7 +124,7 @@ describe('journal file selection', () => {
   it.skipIf(process.platform === 'win32')(
     'rejects a named pipe without waiting for a writer',
     async () => {
-      root = await mkdtemp(join(tmpdir(), 'jledger-includes-'));
+      root = await mkdtemp(join(tempRoot, 'jledger-includes-'));
       const pipe = join(root, 'pipe.journal');
       execFileSync('mkfifo', [pipe]);
       await expect(readSources([pipe])).rejects.toThrow('regular file');
@@ -130,7 +133,7 @@ describe('journal file selection', () => {
 });
 
 it('uses the local calendar year at parse time unless the journal declares a year', async () => {
-  root = await mkdtemp(join(tmpdir(), 'jledger-year-'));
+  root = await mkdtemp(join(tempRoot, 'jledger-year-'));
   const file = join(root, 'dates.journal');
   await writeFile(
     file,
@@ -161,7 +164,7 @@ it('uses the local calendar year at parse time unless the journal declares a yea
 });
 
 it('checks exact canonical accounts on request across selected files', async () => {
-  root = await mkdtemp(join(tmpdir(), 'jledger-strict-'));
+  root = await mkdtemp(join(tempRoot, 'jledger-strict-'));
   const main = join(root, 'main.journal');
   const child = join(root, 'child.journal');
   await writeFile(
