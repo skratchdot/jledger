@@ -52,7 +52,10 @@ dates. Only matching postings contribute to the amounts in each period.
 The report includes spending, income, category and income account totals,
 monthly series, surplus and a previous period when available. The worker
 uses the same calculation for both periods. A refund reduces spending.
-Income displays with the revenue account sign reversed.
+Income displays with the revenue account sign reversed. The exact decimal
+string `report.surplus` equals income minus spending. When a comparison is
+available, `comparison.surplus` is the prior result and
+`comparison.surplusChange` is the current result minus the prior result.
 
 The optional second argument accepts `yieldControl` and `cancelled` callbacks.
 Cancellation returns `null`. Replacing the journal discards the previous

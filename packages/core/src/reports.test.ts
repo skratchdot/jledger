@@ -54,7 +54,10 @@ it('reconciles exact category, period and month results with a single matching t
     count: 4,
     spending: '5.40',
     income: '100',
+    surplus: '94.60',
     comparison: {
+      surplus: '-1.00',
+      surplusChange: '95.60',
       spending: '1.00',
       income: '0',
       count: 2,
@@ -406,4 +409,40 @@ it('resets to the latest matching effective month and counts each transaction on
     days: [],
   });
   expect(await calendar({ query: 'unknown' })).toEqual({ month: '', days: [] });
+});
+
+it('reconciles the full surplus with monthly figures across refunds, transfers and sub-cent amounts', async () => {
+  const ledger = createReportIndex(
+    parseJournal([
+      {
+        name: 'totals',
+        text: `2025-01-01 Salary
+  income:salary  -9007199254740993.0101 USD
+  assets:cash
+2025-01-02 Purchase
+  expenses:home  9007199254740993.0102 USD
+  assets:cash
+2025-02-03 Refund
+  expenses:home  -0.0003 USD
+  assets:cash
+2025-02-04 Transfer
+  assets:cash  -10 USD
+  assets:bank`,
+      },
+    ]),
+  );
+  const all = (await ledger.query(defaults))!.report;
+  expect(all.surplus).toBe('0.0002');
+  expect(
+    all.monthlySurplus.reduce((sum, row) => add(sum, row.value), '0'),
+  ).toBe(all.surplus);
+  const feb = (await ledger.query({ ...defaults, month: '2025-02' }))!.report;
+  expect(feb.surplus).toBe('0.0003');
+  expect(feb.comparison).toMatchObject({
+    surplus: '-0.0001',
+    surplusChange: '0.0004',
+  });
+  expect(
+    (await ledger.query({ ...defaults, account: 'assets' }))!.report.surplus,
+  ).toBe('0');
 });

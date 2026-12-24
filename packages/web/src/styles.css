@@ -455,30 +455,36 @@ h3 {
 }
 .metrics {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 17px;
   margin-bottom: 23px;
 }
 .metric {
-  padding: 21px 23px;
+  padding: 20px 16px;
+  min-width: 0;
+}
+.metric.surplus-total {
+  background: #e7eee1;
+  border-color: #cbd9c1;
+  color: #26472e;
 }
 .metric > span {
   font-size: 9px;
   letter-spacing: 1.2px;
-  color: #89917f;
+  color: #586650;
 }
 .metric strong {
   display: block;
   font-family: var(--serif);
   font-weight: 400;
-  font-size: 29px;
+  font-size: clamp(21px, 1.85vw, 29px);
   letter-spacing: -0.6px;
   margin: 13px 0 10px;
   overflow-wrap: anywhere;
 }
 .metric small {
-  font-size: 10px;
-  color: #98a08f;
+  font-size: 11px;
+  color: #586650;
 }
 .chart-grid {
   display: grid;
@@ -1128,21 +1134,12 @@ footer {
     gap: 8px;
     grid-template-columns: 1fr 1fr;
   }
-  .metric:last-child {
-    grid-column: 1/-1;
-  }
+
   .metric {
     padding: 17px 12px;
   }
   .metric strong {
     font-size: 24px;
-  }
-  .metric:last-child strong {
-    display: inline-block;
-    margin: 0 15px;
-  }
-  .metric:last-child > span {
-    margin-right: 10px;
   }
   .metric > span {
     font-size: 8px;
@@ -1410,7 +1407,7 @@ select[aria-label='Commodity'] option {
 }
 .comparison-summary {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   margin: 16px 0;
 }
@@ -1428,6 +1425,12 @@ select[aria-label='Commodity'] option {
   display: block;
   margin-top: 6px;
   font-size: 12px;
+}
+@media (max-width: 1150px) {
+  .metrics,
+  .comparison-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 @media (max-width: 600px) {
   .comparison-summary {

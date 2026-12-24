@@ -772,6 +772,17 @@ export function Explorer() {
                               </strong>
                               <small>Net expense postings</small>
                             </div>
+                            <div
+                              className="metric panel surplus-total"
+                              role="group"
+                              aria-label="Net surplus"
+                            >
+                              <span>NET SURPLUS</span>
+                              <strong>
+                                {metric(report.surplus, reportCurrency)}
+                              </strong>
+                              <small>Income less spending</small>
+                            </div>
                             <div className="metric panel">
                               <span>TRANSACTIONS</span>
                               <strong>{report.count.toLocaleString()}</strong>
@@ -852,6 +863,16 @@ export function Explorer() {
                                     <span>
                                       Change:{' '}
                                       {signedAmount(comparison.spendingChange)}
+                                    </span>
+                                  </dd>
+                                </div>
+                                <div>
+                                  <dt>Previous net surplus</dt>
+                                  <dd>
+                                    {metric(comparison.surplus, reportCurrency)}
+                                    <span>
+                                      Change:{' '}
+                                      {signedAmount(comparison.surplusChange)}
                                     </span>
                                   </dd>
                                 </div>

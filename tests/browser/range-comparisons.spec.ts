@@ -106,6 +106,12 @@ test('narrow range comparisons preserve exact split posting dates and hide incom
     'Compared with 2024-02-29 through 2024-02-29',
   );
   await expect(comparison).toContainText('9,007,199,254,740,993.01');
+  await expect(page.getByRole('group', { name: 'Net surplus' })).toContainText(
+    '-9,007,199,254,740,992.98',
+  );
+  await expect(comparison).toContainText(
+    'Previous net surplus-9,007,199,254,740,993.01Change: +0.03',
+  );
   await expect(comparison).toContainText('Change: -0.03');
   await expect(comparison).toContainText('Previous transactions1Change: +0');
   expect(

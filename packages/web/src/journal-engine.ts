@@ -272,6 +272,7 @@ export class JournalEngine {
         count: 0,
         income: '0',
         spending: '0',
+        surplus: '0',
         categories: [],
         incomeAccounts: [],
         monthly: [],

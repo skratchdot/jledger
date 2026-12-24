@@ -20,6 +20,11 @@ test('month comparisons share exact filters and link back to prior-month transac
   await page.getByLabel('Month', { exact: true }).selectOption('2024-03');
   await expect(comparison).toContainText('Compared with 2024-02');
   await expect(comparison).toContainText('900.00 USD');
+  const surplus = page.getByRole('group', { name: 'Net surplus' });
+  await expect(surplus).toContainText('999.73 USD');
+  await expect(comparison).toContainText(
+    'Previous net surplus899.70 USDChange: +100.03 USD',
+  );
   await expect(comparison).toContainText('Change: +100.00 USD');
   await expect(comparison).toContainText('0.30 USD');
   await expect(comparison).toContainText('Change: -0.03 USD');
@@ -30,6 +35,10 @@ test('month comparisons share exact filters and link back to prior-month transac
   await page.getByLabel('Search transactions').fill('match');
   await page.getByLabel('Status', { exact: true }).selectOption('!');
   await expect(comparison).toContainText('Previous transactions1Change: +1');
+  await expect(surplus).toContainText('-0.27 USD');
+  await expect(comparison).toContainText(
+    'Previous net surplus-0.30 USDChange: +0.03 USD',
+  );
   await expect(comparison).toContainText('Change: -0.03 USD');
   await expect(comparison).toContainText('Change: +0.00 USD');
   await page
