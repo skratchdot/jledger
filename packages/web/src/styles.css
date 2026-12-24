@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './annual-spending.css';
 
 :root {
   font-family:
@@ -7,11 +8,24 @@
   background: #f8f9f6;
   font-synthesis: none;
   font-size: 14px;
+  --money-positive: #05604e;
+  --money-negative: #ac2a3d;
+  --money-zero: #505b66;
   --green: #3c5941;
   --muted: #7b8278;
   --line: #e5e8e0;
   --paper: #fff;
   --serif: Georgia, 'Times New Roman', serif;
+}
+.money {
+  font-variant-numeric: tabular-nums;
+  color: var(--money-zero);
+}
+.money[data-sign='positive'] {
+  color: var(--money-positive);
+}
+.money[data-sign='negative'] {
+  color: var(--money-negative);
 }
 * {
   box-sizing: border-box;
@@ -1543,4 +1557,15 @@ select[aria-label='Commodity'] option {
     grid-column: 1/-1;
     margin: 4px 0 0;
   }
+}
+
+.virtual-register .running-total {
+  border-top: 1px solid currentColor;
+  font:
+    500 0.875rem/1.4 system-ui,
+    sans-serif;
+  padding-top: 0.25rem;
+  color: #384457;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }

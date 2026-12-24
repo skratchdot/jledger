@@ -34,6 +34,7 @@ const emptyReport: Report = {
   categories: [],
   incomeAccounts: [],
   monthly: [],
+  annual: [],
   monthlyIncome: [],
   monthlySurplus: [],
 };

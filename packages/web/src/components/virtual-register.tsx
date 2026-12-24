@@ -1,6 +1,6 @@
+import { Money } from './money';
 import { useEffect, useId, useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { formatAmount } from '@jledger/core';
 import type { Row } from '../journal-engine';
 import { Button } from './ui/button';
 
@@ -183,10 +183,23 @@ export function VirtualRegister({
                   <td role="cell" className="posting-amounts">
                     {postings.map((p, i) => (
                       <div key={i}>
-                        {formatAmount(p.amount)}
+                        <Money {...p.amount} />
                         {p.date && <small> posted {p.date}</small>}
                       </div>
                     ))}
+                    {tx.runningTotal !== undefined && (
+                      <div
+                        className="running-total"
+                        title="Sum of matching postings from zero, by transaction date then file order"
+                      >
+                        Running total
+                        <br />
+                        <Money
+                          quantity={tx.runningTotal}
+                          commodity={postings[0]!.amount.commodity}
+                        />
+                      </div>
+                    )}
                   </td>
                 </tr>
               );

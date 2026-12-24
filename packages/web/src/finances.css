@@ -58,6 +58,9 @@
 }
 
 .finances .finances-valuation {
+  --money-positive: #a6ffda;
+  --money-negative: #ffbec6;
+  --money-zero: #edf2f6;
   display: grid;
   grid-template-columns: 1.3fr 1fr;
   gap: 22px;

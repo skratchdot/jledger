@@ -1,4 +1,5 @@
-import { compare, formatAmount } from '@jledger/core';
+import { Money } from './components/money';
+import { compare } from '@jledger/core';
 import { Button } from './components/ui/button';
 import { BUDGET_PAGE_SIZE, type BudgetPage } from './journal-engine';
 import './monthly-budget.css';
@@ -24,7 +25,9 @@ export function MonthlyBudgetPanel({
 }: MonthlyBudgetProps) {
   const { rows, count, offset, error } = budget;
   const end = offset + rows.length;
-  const amount = (quantity: string) => formatAmount({ quantity, commodity });
+  const amount = (quantity: string) => (
+    <Money quantity={quantity} commodity={commodity} />
+  );
   const balanceClass = (remaining: string) =>
     compare(remaining, '0') < 0 ? 'budget-over' : 'budget-remaining';
   return (

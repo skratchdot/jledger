@@ -121,6 +121,28 @@ and reporting in the worker and return bounded pages.
 
 ## Milestone 2 — a great everyday finance workspace
 
+### Design and navigation
+
+Use a spacious dashboard with a traditional expandable sidebar. Give each
+destination a bookmarkable route, including unfinished pages with a clear
+under-construction message. Keep the journal worker alive between routes.
+Use a shared layout and theme variables for spacing, typography, colors and
+chart series so a redesign can leave report calculations intact.
+
+Keep exact amounts in the worker. Present them with the shared `Money`
+component and sign colors, including a neutral zero. Use account types for
+financial summaries and preserve actual account names in navigation. Plan a
+Settings page for assigning roles to unrecognized roots without editing files.
+Avoid guessing a role from amounts or hiding unclassified accounts.
+
+For deep links, keep route and filter state in the URL fragment. Offer a way
+to exclude names and searches or all filters. Explain browser history and
+bookmark exposure before including private filters. Keep journal contents
+and filesystem paths out of URLs. Restore the destination after file selection
+when a link is opened without a loaded journal.
+
+### Dashboard and reports
+
 Start on Overview with income, spending, savings and prior-month changes.
 Show top categories, large recent purchases and net worth when valuation
 is available. Pick a useful period from the loaded journal and explain the

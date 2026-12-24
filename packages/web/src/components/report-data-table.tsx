@@ -1,6 +1,6 @@
+import { Money } from './money';
 import { commodityLabel } from '../commodity-label';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { formatAmount } from '@jledger/core';
 import { Button } from './ui/button';
 
 const PAGE_SIZE = 25;
@@ -88,7 +88,9 @@ export function ReportDataTable<T>({
                     {name}
                   </Button>
                 </th>
-                <td>{formatAmount({ quantity: value(row), commodity })}</td>
+                <td>
+                  <Money quantity={value(row)} commodity={commodity} />
+                </td>
               </tr>
             );
           })}

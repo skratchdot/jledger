@@ -1,4 +1,4 @@
-import { formatAmount } from '@jledger/core';
+import { Money } from './money';
 import { useId } from 'react';
 import { chartPercentages } from '../chart-scale';
 import type { Report } from '../journal-engine';
@@ -56,7 +56,7 @@ export function Activity({ report, busy, onPayee, onInspect }: ActivityProps) {
                           {count === 1 ? 'transaction' : 'transactions'}
                         </span>
                         <strong>
-                          {formatAmount({ quantity: spending, commodity })}
+                          <Money quantity={spending} commodity={commodity} />
                         </strong>
                       </span>
                       <span className="activity-track" aria-hidden="true">
@@ -100,7 +100,7 @@ export function Activity({ report, busy, onPayee, onInspect }: ActivityProps) {
                       <span className="activity-details" id={detail}>
                         <time dateTime={date}>{date}</time>
                         <strong>
-                          {formatAmount({ quantity: spending, commodity })}
+                          <Money quantity={spending} commodity={commodity} />
                         </strong>
                       </span>
                     </Button>
