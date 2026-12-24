@@ -176,10 +176,21 @@ export function resolveAssignments(
       totals: Map<string, string>;
     }[] = [];
     for (const posting of tx.postings) {
-      if (posting.date)
+      // The assignment group is solved on its header date. Moving an
+      // independent counterpart changes reports but no assignment input.
+      if (posting.date && !posting.amount && posting.balanceAssertion)
         return fail(
           posting.source,
-          'Use explicit posting amounts when combining assignments with posting dates.',
+          'Remove the posting date on the assignment target or write its amount explicitly.',
+        );
+      if (
+        posting.date &&
+        posting.date !== tx.date &&
+        targetsFor(posting.account).length
+      )
+        return fail(
+          posting.source,
+          'A dated counterpart overlaps a balance assignment. Write explicit amounts or use the transaction date.',
         );
       const totals = posting.virtual === 'balanced' ? bracketed : real;
       if (

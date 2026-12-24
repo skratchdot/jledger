@@ -117,7 +117,7 @@ alias wallet = assets:cash
     'A  = 2 USD\n  B  1 USD',
     'A  = 2 USD\n  B\n  C',
     'A  = 2 USD  ; [2024-01-05]\n  B',
-    'A  = 2 USD\n  B\n    ; [2024-01-05]',
+    'A  = 2 USD\n  B  = 1 USD\n    ; [2024-01-05]\n  C',
     'A  = 2 USD\n  B  -1 EUR @ 2 USD',
     'A\n  A  = 2 USD',
   ])('disables reports for invalid or unsafe assignments: %s', (body) => {
@@ -478,6 +478,50 @@ describe('priced counterparts in assignment transactions', () => {
     expect(journal.diagnostics).toEqual([]);
     expect(journal.transactions[0]!.postings[2]!.amount.quantity).toBe(
       '0.00099280074525900650',
+    );
+  });
+});
+
+describe('dated assignment counterparts', () => {
+  it('retains a continuation date on each inferred commodity', () => {
+    const journal = parse(
+      '2025-01-31 Count\n  cash  = -5 USD\n  card  = -2 EUR\n  food\n    ; [2025-02-02]\n',
+    );
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.transactions[0]?.postings.slice(2)).toMatchObject([
+      {
+        account: 'food',
+        date: '2025-02-02',
+        amount: { commodity: 'EUR', quantity: '2' },
+      },
+      {
+        account: 'food',
+        date: '2025-02-02',
+        amount: { commodity: 'USD', quantity: '5' },
+      },
+    ]);
+  });
+  it.each(['food  = 10 USD', 'food  =* 10 USD'])(
+    'rejects a shifted counterpart inside %s',
+    (target) => {
+      const journal = parse(
+        '2025-01-31 Count\n  cash  = -5 USD\n  food  ; [2025-02-02]\n2025-02-01 Other\n  ' +
+          target +
+          '\n  equity\n',
+      );
+      expect(journal.diagnostics[0]).toMatchObject({
+        line: 3,
+        code: 'balance-assignment',
+      });
+      expect(() => balances(journal)).toThrow('reports are disabled');
+    },
+  );
+  it('checks inclusive ancestors while allowing same-date counterparts', () => {
+    const text =
+      '2025-01-31 Count\n  cash  = -5 USD\n  food:cafe  ; [2025-02-02]\n2025-02-01 Other\n  food  =* 10 USD\n  equity\n';
+    expect(parse(text).diagnostics[0]?.line).toBe(3);
+    expect(parse(text.replace('2025-02-02', '2025-01-31')).diagnostics).toEqual(
+      [],
     );
   });
 });

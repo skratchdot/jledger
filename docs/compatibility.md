@@ -42,7 +42,7 @@ marked high-precision fixtures use exact CSV evidence beyond the JSON limit.
 | Direct balance assertions (`=`, `==`)                    | Explicit posting amounts; exact direct-account checks; `==` also requires all other commodities to be zero in effective posting-date order; see [semantics](assertions.md) |
 | Total inclusive assertions (`==*`)                       | Strict explicit-amount checks across all descendant commodities; see [hledger acceptance difference](assertions.md#strict-total-inclusive-assertions)                      |
 | Single-commodity inclusive assertions (`=*`)             | Explicit posting amounts; exact running account-plus-descendant checks at colon boundaries; other commodities are unchecked; see [semantics](assertions.md)                |
-| Balance assignments                                      | [Direct and inclusive assignments](#costs-and-assignments) in header-dated transactions, including priced counterparts                                                     |
+| Balance assignments                                      | [Direct and inclusive assignments](#costs-and-assignments) with priced or independently dated counterparts                                                                 |
 | [Virtual postings](#virtual-postings)                    | Parentheses exempt an amount from balancing. Brackets create a separate balancing group.                                                                                   |
 | Secondary dates                                          | [Transaction and posting metadata](posting-dates.md) visible in the inspector. Reports use primary dates.                                                                  |
 | Automatic/periodic transactions                          | [Rule diagnostics](#automatic-and-periodic-rules) pause reports at the header                                                                                              |
@@ -173,8 +173,8 @@ postings per journal. Exceeding either limit disables reports.
 The posting is the exact difference from its previous balance.
 A zero change produces a unitless zero. Processing follows effective date and
 then expanded source order, while inspection preserves the original file order.
-Assignment transactions require a common header date and cannot contain posting
-date overrides. Other postings may carry explicit costs. For example, with cash
+The assigned posting uses its header date. A separate counterpart may use
+a [posting date](posting-dates.md#dated-assignment-counterparts) or explicit cost. For example, with cash
 at 100 USD, assigning cash to 96 USD and buying 3 EUR at 1.25 USD leaves
 0.25 USD for an omitted fee. The purchase still adds 3 EUR to its account.
 Costs on the assignment target itself are unsupported.

@@ -21,7 +21,7 @@ does not establish equal amounts or dates.
 | Financial statements | 1 | 1 | 1 | 1 | 0 | 0 |
 | Market prices | 8 | 6 | 6 | 5 | 0 | 0 |
 | Costs | 22 | 15 | 18 | 18 | 3 | 1 |
-| Balance assignments | 21 | 20 | 20 | 7 | 0 | 0 |
+| Balance assignments | 25 | 22 | 23 | 11 | 2 | 0 |
 | Assertions | 53 | 37 | 38 | 6 | 1 | 0 |
 | Posting dates | 35 | 29 | 29 | 24 | 1 | 11 |
 | Default years | 19 | 16 | 17 | 12 | 1 | 0 |
@@ -35,7 +35,7 @@ does not establish equal amounts or dates.
 | Posting status | 7 | 7 | 7 | 7 | 0 | 0 |
 | Zero balances | 16 | 15 | 15 | 13 | 0 | 0 |
 | Basic transactions | 4 | 3 | 3 | 3 | 0 | 0 |
-| Total | 359 | 292 | 304 | 237 | 21 | 44 |
+| Total | 363 | 294 | 307 | 241 | 23 | 44 |
 
 ## Optional declaration checks
 
@@ -67,6 +67,8 @@ also tracks features outside this corpus.
 | Costs | [implicit-repeating-cost](../packages/core/fixtures/compatibility/implicit-repeating-cost.journal) | Both | Rounding required. Specify an exact total cost for each priced posting. |
 | Costs | [implicit-rounded-cost](../packages/core/fixtures/compatibility/implicit-rounded-cost.journal) | Both | The inferred price needs eleven decimal places. Write the exact unit cost explicitly. |
 | Costs | [rounded-unit-cost](../packages/core/fixtures/compatibility/rounded-unit-cost.journal) | Both | Three units at 0.3333 leave a 0.0001 USD residual. Use the agreed total cost. |
+| Balance assignments | [dated-dependent-assignment](../packages/core/fixtures/compatibility/dated-dependent-assignment.journal) | Both | The February 1 assignment would count a February 2 expense. Use explicit amounts. |
+| Balance assignments | [dated-target-assignment](../packages/core/fixtures/compatibility/dated-target-assignment.journal) | Ledger | An assignment target must use its transaction date. Remove the posting date. |
 | Assertions | [inclusive-total-child-extra](../packages/core/fixtures/compatibility/inclusive-total-child-extra.journal) | hledger | Strict check. A child holds an extra currency that hledger overlooks. |
 | Posting dates | [posting-partial-invalid-leap](../packages/core/fixtures/compatibility/posting-partial-invalid-leap.journal) | Ledger | Invalid date. The transaction year has no February 29. |
 | Default years | [default-year-wide](../packages/core/fixtures/compatibility/default-year-wide.journal) | hledger | Missing support. Sorting, filters and display assume four-digit years. |

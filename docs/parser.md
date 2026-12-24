@@ -26,7 +26,7 @@ tested subset. Backlog entries need probes even where a line appears to parse.
 | Amounts             | Signed exact decimals, grouping, inferred and explicit punctuation, quoted names, D    | Sign and escape boundaries, precision and rounding rules                    |
 | Balancing           | One omitted posting, including mixed amounts                                           | Conversions, [exact balancing](compatibility.md#exact-costs-and-rounding)   |
 | Costs               | Unit and total costs, signed refunds, exact two-commodity exchanges                    | Wider groups and dated rates                                                |
-| Running balances    | Standalone zero checks, direct and inclusive assignments and checks                    | Child-only extra commodity divergence, ordering interactions                |
+| Running balances    | Standalone zero checks, direct and inclusive assignments and checks                    | Child-only extra commodities and overlapping dated assignments              |
 | Accounts            | Declarations, notes, strict checks, types, scopes, literal and anchored aliases        | General regex aliases and account rules                                     |
 | Files               | Repeated includes, journal prefix, component wildcards and independent roots           | Recursive patterns, quoted paths and explicit roots                         |
 | Metadata            | Payees, tag declarations, attached values, inherited tags and exact tag filters        | Checks, notes and links                                                     |
