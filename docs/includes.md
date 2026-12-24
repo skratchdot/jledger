@@ -57,6 +57,19 @@ privacy boundary described in architecture.md.
   Plain `=` assertions validate across the expanded bundle in effective posting-date
   order. Includes do not make incomplete totals usable.
 
+### Explicit journal reader
+
+The optional lowercase `journal:` prefix selects the native journal reader.
+Write the relative path immediately after the colon. For example, use
+`include journal:space parts/child journal.journal` for a literal path or
+`include journal:months/*.journal` for a wildcard. Both forms follow the same
+selection, directory, ordering and expansion limits as ordinary includes.
+Selecting an entire folder still makes every unreferenced file an entry point.
+
+hledger 1.52 accepts both examples in the corpus. Ledger 3.3.2 rejects them.
+Omit the prefix for portability. Other reader names, repeated prefixes and
+whitespace after the colon produce a diagnostic.
+
 ### Wildcards
 
 ```journal
