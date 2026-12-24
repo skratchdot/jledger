@@ -85,6 +85,7 @@ describe('compatibility corpus v1 (captured hledger 1.52 / Ledger 3.3.2)', () =>
                 : effectivePostingDate(p, t.date),
               description: t.description,
               account: p.account,
+              ...(p.virtual ? { virtual: p.virtual } : {}),
               commodity: p.amount.commodity,
               quantity: canonical(p.amount.quantity),
             })),

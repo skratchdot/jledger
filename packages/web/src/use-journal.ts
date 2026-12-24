@@ -9,6 +9,7 @@ const emptySummary: Summary = {
   diagnostics: [],
   diagnosticCount: 0,
   transactionCount: 0,
+  hasVirtualPostings: false,
   accountCount: 0,
   accountRollupCount: 0,
   commodities: [],

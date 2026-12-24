@@ -18,6 +18,42 @@ const filters: Filters = {
 const text =
   '2024-01-01 * Salary\n  assets:cash  100 USD\n  income:salary\n\n2024-02-01 ! Coffee\n  expenses:coffee  0.10 USD\n  assets:cash\n\n2024-02-02 Tea\n  expenses:tea  0.20 USD\n  assets:cash';
 describe('worker report engine', () => {
+  it('includes virtual accounts in reports and clears their disclosure on replacement', async () => {
+    const engine = new JournalEngine();
+    const virtual = `2024-01-01 Plan
+  expenses:food  1.10 USD
+  assets:cash
+  (expenses:memo)  2.20 USD
+  [expenses:budget]  3.30 USD
+  [equity:budget]  -3.30 USD
+`;
+    expect(engine.load([{ name: 'plan', text: virtual }])).toMatchObject({
+      diagnosticCount: 0,
+      hasVirtualPostings: true,
+    });
+    expect(await engine.query(filters)).toMatchObject({
+      count: 1,
+      spending: '6.60',
+    });
+    expect(
+      await engine.query({ ...filters, account: 'expenses:budget' }),
+    ).toMatchObject({ count: 1, spending: '3.30' });
+    expect(engine.detail(0)?.postings.map((p) => p.virtual)).toEqual([
+      undefined,
+      undefined,
+      'unbalanced',
+      'balanced',
+      'balanced',
+    ]);
+    expect(engine.load([{ name: 'regular', text }]).hasVirtualPostings).toBe(
+      false,
+    );
+    expect(await engine.query(filters)).toMatchObject({
+      count: 3,
+      spending: '0.30',
+    });
+  });
+
   it('resolves partial overrides before exact date filtering and source detail lookup', async () => {
     const engine = new JournalEngine();
     engine.load([

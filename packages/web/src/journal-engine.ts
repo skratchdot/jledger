@@ -34,6 +34,7 @@ export interface Summary {
   diagnostics: Diagnostic[];
   diagnosticCount: number;
   transactionCount: number;
+  hasVirtualPostings: boolean;
   accountCount: number;
   accountRollupCount: number;
   commodities: string[];
@@ -92,6 +93,7 @@ export class JournalEngine {
     diagnostics: [],
     diagnosticCount: 0,
     transactionCount: 0,
+    hasVirtualPostings: false,
     accountCount: 0,
     accountRollupCount: 0,
     commodities: [],
@@ -123,8 +125,10 @@ export class JournalEngine {
       : [];
     const commodities = new Set<string>(),
       months = new Set<string>();
+    let hasVirtualPostings = false;
     for (const transaction of journal.transactions)
       for (const posting of transaction.postings) {
+        if (posting.virtual) hasVirtualPostings = true;
         commodities.add(posting.amount.commodity);
         months.add(effectivePostingDate(posting, transaction.date).slice(0, 7));
       }
@@ -136,6 +140,7 @@ export class JournalEngine {
       diagnostics: journal.diagnostics.slice(0, 200),
       diagnosticCount: journal.diagnostics.length,
       transactionCount: journal.transactions.length,
+      hasVirtualPostings,
       accountCount: hierarchy.direct.length,
       accountRollupCount: hierarchy.inclusive.length,
       commodities: [...commodities].sort(),

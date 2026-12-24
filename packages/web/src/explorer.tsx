@@ -446,6 +446,13 @@ export function Explorer() {
                   Close journals
                 </Button>
               </div>
+              {valid && summary.hasVirtualPostings && (
+                <p className="muted">
+                  Reports include virtual postings. Parentheses mark postings
+                  that need no counterpart. Brackets mark postings that balance
+                  separately.
+                </p>
+              )}
               {valid && summary.fallbackYear && (
                 <p className="muted">
                   Dates without a year use {summary.fallbackYear}, the local
@@ -1176,6 +1183,13 @@ export function Explorer() {
                   <dt>{p.account}</dt>
                   <dd>
                     {formatAmount(p.amount)}
+                    {p.virtual && (
+                      <small>
+                        {p.virtual === 'balanced'
+                          ? ' · Balanced virtual posting'
+                          : ' · Unbalanced virtual posting'}
+                      </small>
+                    )}
                     {p.cost && (
                       <small>
                         {' '}

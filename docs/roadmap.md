@@ -56,6 +56,9 @@ the [streaming parser](parser.md). Extract fields as needed for each feature.
    locations stable across visits. The explorer displays the local fallback year.
 6. **Implemented — mixed balance assignments.** Compare each unit and counterpart
    against hledger, including nested targets and exact residuals.
+7. **Implemented — [virtual postings](compatibility.md#virtual-postings).**
+   Keep groups independent and identify their contributions to reports.
+   Keep assignments in source order across groups. Follow up with real-only filtering.
 
 For each batch, first capture valid, invalid and interacting examples with
 [both pinned tools](conformance.md). Compare acceptance separately from exact
