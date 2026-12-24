@@ -1,3 +1,4 @@
+import { commodityLabel } from '../commodity-label';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { formatAmount } from '@jledger/core';
 import { Button } from './ui/button';
@@ -53,7 +54,7 @@ export function ReportDataTable<T>({
     <div className="report-data" aria-busy={busy}>
       <table>
         <caption ref={captionRef} tabIndex={-1}>
-          {caption} · {commodity || 'No commodity'}
+          {caption} · {commodityLabel(commodity)}
         </caption>
         <thead>
           <tr>

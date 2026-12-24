@@ -8,7 +8,7 @@ import {
 const tx = (account = 'food', amount = '0.10 USD') =>
   `2024-01-01 Synthetic\n  ${account}  ${amount}\n  assets:cash\n\n`;
 const parse = (text: string) => parseJournal([{ name: 'test.journal', text }]);
-describe('literal account aliases', () => {
+describe('account aliases', () => {
   it('matches exact segments case-sensitively and preserves original source provenance', () => {
     const journal = parse(
       'alias food = expenses:food\n' +
@@ -140,11 +140,97 @@ describe('literal account aliases', () => {
       journal.transactions[1]!.postings[0]!.accountAlias,
     );
   });
+  it.each([';note', ' ; note', '  ; note'])(
+    'retains a literal semicolon suffix %s',
+    (suffix) => {
+      const journal = parse(
+        'alias food = expenses:meal' + suffix + '\n' + tx('food:coffee'),
+      );
+      expect(journal.diagnostics).toEqual([]);
+      expect(journal.transactions[0]!.postings[0]!.account).toBe(
+        'expenses:meal' + suffix + ':coffee',
+      );
+    },
+  );
+  it.each([
+    ['/food/', 'foodie:Food:FOOD', 'mealie:meal:meal'],
+    ['/:/', 'old:Name:Child', 'oldmealNamemealChild'],
+    ['/^food/', 'Food:Food', 'meal:Food'],
+    ['/food$/', 'Food:Food', 'Food:meal'],
+    ['/^food$/', 'FOOD', 'meal'],
+    ['/^food$/', 'FOOD:food', 'FOOD:food'],
+    ['/oo/', 'ooo', 'mealo'],
+    ['/oo$/', 'ooo', 'omeal'],
+    ['/été/', '💳:ÉTÉ:été', '💳:meal:meal'],
+    ['/i/', 'İ:i:I', 'İ:meal:meal'],
+  ])('matches restricted pattern %s on %s', (pattern, name, expected) => {
+    const journal = parse('alias ' + pattern + ' = meal\n' + tx(name));
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.transactions[0]!.postings[0]!.account).toBe(expected);
+  });
+  it('allows separator fragments in rules while validating the rewritten path', () => {
+    const journal = parse(
+      'alias /^old:/ = expenses:\nalias /:old$/ = :new\n' +
+        tx('OLD:old') +
+        tx('older:OLD'),
+    );
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.transactions.map((t) => t.postings[0]!.account)).toEqual([
+      'expenses:new',
+      'older:new',
+    ]);
+    const invalid = parse('alias /food/ = expenses:\n' + tx('food:child'));
+    expect(invalid.diagnostics[0]).toMatchObject({
+      code: 'account-alias',
+      line: 3,
+    });
+    expect(() => balances(invalid)).toThrow('reports are disabled');
+  });
+  it('combines pattern and literal rules once per rule for provenance and declarations', () => {
+    const journal = parse(
+      'alias meal = expenses:food\nalias /food/ = meal\naccount FOOD  ; type:X\n' +
+        tx('Food:food'),
+    );
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.transactions[0]!.postings[0]).toMatchObject({
+      account: 'expenses:food:meal',
+      accountAlias: {
+        originalAccount: 'Food:food',
+        sources: [{ line: 2 }, { line: 1 }],
+      },
+    });
+    expect(
+      createAccountTypeResolver(journal)('expenses:food:meal'),
+    ).toMatchObject({ origin: 'declared', type: 'X' });
+  });
+  it('does not rescan replacements or interpret replacement metacharacters', () => {
+    const journal = parse('alias /food/ = $&food\n' + tx('foodfood'));
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.transactions[0]!.postings[0]!.account).toBe('$&food$&food');
+  });
+  it('blocks a pattern expansion before constructing a large result', () => {
+    const journal = parse(
+      'alias /a/ = ' + 'b'.repeat(4096) + '\n' + tx('a'.repeat(4096)),
+    );
+    expect(journal.diagnostics[0]).toMatchObject({
+      code: 'account-alias-limit',
+      line: 3,
+    });
+    expect(() => balances(journal)).toThrow('reports are disabled');
+  });
   it.each([
     'alias food =',
     'alias = expenses:food',
-    'alias /food/ = expenses:food',
-    'alias food = expenses:food ; note',
+    'alias /food.*/ = expenses:food',
+    'alias /food|dining/ = expenses:food',
+    'alias /(a+)+$/ = expenses:food',
+    'alias /[A-Z]/ = expenses:food',
+    'alias /food/ = expenses:\\1',
+    'alias /food/ = expenses:',
+    'alias // = expenses:food',
+    'alias /^$/ = expenses:food',
+    'alias /İ/ = expenses:food',
+    'alias food = ; note',
     'alias food = expenses::food',
     'alias "food" = expenses:food',
     'alias food = expenses/food',

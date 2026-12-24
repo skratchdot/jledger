@@ -551,7 +551,7 @@ test('explicit commodity formats normalize exact totals and preserve original so
   await page.getByRole('button', { name: 'Close', exact: true }).click();
   await page
     .getByLabel('Import journal files')
-    .setInputFiles(file(text.replace('12,34 EUR', '12.34,56 EUR')));
+    .setInputFiles(file(text.replace('12,34 EUR', '12..34,56 EUR')));
   await expect(page.getByRole('alert')).toContainText(
     'Unsupported amount or grouping',
   );

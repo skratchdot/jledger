@@ -64,7 +64,7 @@ test('literal aliases drive classification, exact reports, original-name search 
   );
 });
 
-test('unsupported alias forms and failed assertions hide all reports, and fresh imports clear alias context', async ({
+test('pattern aliases and literal suffixes survive import and invalid replacements hide reports', async ({
   page,
 }) => {
   await page.goto('./');
@@ -77,11 +77,14 @@ test('unsupported alias forms and failed assertions hide all reports, and fresh 
     });
   await upload('alias food = expenses:food\n' + text);
   await expect(page.getByLabel('Filtered totals')).toContainText('0.10 USD');
-  await upload('alias /food/ = expenses:food\n' + text);
+  await upload('alias /^FOOD$/ = expenses:meal\n' + text);
+  await expect(page.getByRole('table')).toContainText('expenses:meal');
+  await expect(page.getByLabel('Filtered totals')).toContainText('0.10 USD');
+  await upload('alias food = expenses:food ; note\n' + text);
+  await expect(page.getByRole('table')).toContainText('expenses:food ; note');
+  await upload('alias /food.*/ = expenses:food\n' + text);
   await expect(page.getByRole('alert')).toContainText('account-alias');
   await expect(page.getByRole('table')).toHaveCount(0);
-  await upload('alias food = expenses:food ; note\n' + text);
-  await expect(page.getByRole('alert')).toContainText('account-alias');
   await expect(page.getByLabel('Filtered totals')).toHaveCount(0);
   await upload(
     'alias food = expenses:food\n' +

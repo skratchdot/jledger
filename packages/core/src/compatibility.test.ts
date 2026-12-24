@@ -395,3 +395,37 @@ describe('exact CSV reference evidence', () => {
     });
   });
 });
+
+describe('quoted commodity reference identities', () => {
+  it('keeps literal backslashes distinct from Ledger escapes', () => {
+    const literal = hledger['quoted-backslash-identities'];
+    const escaped = ledger['quoted-backslash-identities'];
+    expect(literal.postings.map((p) => p.commodity)).toEqual([
+      'A\\B',
+      'A\\B',
+      'A\\\\B',
+      'A\\\\B',
+    ]);
+    // Ledger consumes the first backslash in each of these two names.
+    // Verify this is the only difference in both projections.
+    for (const key of ['postings', 'balances'] as const) {
+      expect(escaped[key]).toEqual(
+        literal[key].map((row) => ({
+          ...row,
+          commodity: row.commodity.replace('\\', ''),
+        })),
+      );
+    }
+  });
+
+  it('distinguishes a quoted empty name from a space and a bare default', () => {
+    expect(hledger['quoted-empty-default'].postings[0]!.commodity).toBe('');
+    expect(hledger['quoted-whitespace-only'].postings[0]!.commodity).toBe(' ');
+    expect(hledger['default-commodity-unitless'].postings[0]!.commodity).toBe(
+      'USD',
+    );
+    expect(
+      hledger['default-commodity-empty-quoted'].postings[0]!.commodity,
+    ).toBe('');
+  });
+});

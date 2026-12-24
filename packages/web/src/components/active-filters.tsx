@@ -1,3 +1,4 @@
+import { commodityLabel } from '../commodity-label';
 import type { Filters } from '../report-filters';
 import { Button } from './ui/button';
 
@@ -48,10 +49,10 @@ export function ActiveFilters({
       <li>
         <span
           className="commodity-chip"
-          title={`Commodity: ${filters.commodity || 'No commodity'}`}
+          title={`Commodity: ${commodityLabel(filters.commodity)}`}
         >
           <span className="chip-label">
-            Commodity: {filters.commodity || 'No commodity'}
+            Commodity: {commodityLabel(filters.commodity)}
           </span>
         </span>
       </li>

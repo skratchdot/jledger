@@ -13,6 +13,11 @@ const tx = (amount: string) =>
 
 describe('literal quoted commodity names', () => {
   it.each([
+    ['1 ""', '1', ''],
+    ['""2', '2', ''],
+    ['1 " "', '1', ' '],
+    ['1 "A\\B"', '1', 'A\\B'],
+    ['1 "A=B"', '1', 'A=B'],
     ['1.20 "US Dollar"', '1.20', 'US Dollar'],
     ['"US Dollar"1.20', '1.20', 'US Dollar'],
     ['1.20"US Dollar"', '1.20', 'US Dollar'],
@@ -38,13 +43,9 @@ describe('literal quoted commodity names', () => {
     },
   );
   it.each([
-    '1 ""',
-    '1 " "',
     '1 "unterminated',
     '1 "A"B"',
-    '1 "A\\B"',
     '1 "A;B"',
-    '1 "A=B"',
     '1 "A\tB"',
     '1 "A\nB"',
     '1 "A\u0000B"',
@@ -120,5 +121,37 @@ describe('literal quoted commodity names', () => {
     ['USD', '1,234.50 USD'],
   ])('formats the decoded name %s unambiguously', (commodity, expected) => {
     expect(formatAmount({ commodity, quantity: '1234.50' })).toBe(expected);
+  });
+});
+
+describe('quoted operators and unitless amounts', () => {
+  it('preserves explicit empty commodities under a default', () => {
+    const journal = parse('D 1.00 USD\n' + tx('2 "" = 2 ""') + tx('3'));
+    expect(journal.diagnostics).toEqual([]);
+    expect(
+      journal.transactions.map((t) => t.postings[0]!.amount.commodity),
+    ).toEqual(['', 'USD']);
+    expect(journal.transactions[0]!.postings[0]!.amount).not.toHaveProperty(
+      'commoditySource',
+    );
+  });
+
+  it('ignores quoted price and assertion operators on both sides', () => {
+    const journal = parse(
+      tx('2 "A=@B" @@ 4 "C==D" ==* 2 "A=@B"') + tx('= 3 "A=@B"'),
+    );
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.transactions[0]!.postings[1]!.amount).toEqual({
+      quantity: '-4',
+      commodity: 'C==D',
+    });
+    expect(journal.transactions[1]!.postings[0]!.amount).toEqual({
+      quantity: '1',
+      commodity: 'A=@B',
+    });
+  });
+
+  it('keeps a single literal backslash when displaying a name', () => {
+    expect(formatAmount({ quantity: '1', commodity: 'A\\B' })).toBe('1 "A\\B"');
   });
 });

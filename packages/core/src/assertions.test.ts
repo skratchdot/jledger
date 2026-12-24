@@ -110,7 +110,8 @@ describe('plain balance assertions', () => {
     ['10 USD =', 'balance-assertion-syntax'],
     ['10 USD = 10 USD = 10 USD', 'balance-assertion-syntax'],
     ['10 USD = 10 USD @ 1 EUR', 'balance-assertion-syntax'],
-    ['10 USD = 1,000 USD', 'balance-assertion-syntax'],
+    ['10 USD = 1,000 USD', 'balance-assertion'],
+    ['10 USD = 1,,000 USD', 'balance-assertion-syntax'],
     ['10 USD = 5+5 USD', 'balance-assertion-syntax'],
     ['10 USD @ 1 EUR = 10 EUR', 'balance-assertion'],
   ])('keeps unsupported financial forms fail-closed: %s', (amount, code) => {

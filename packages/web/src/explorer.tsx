@@ -1,3 +1,4 @@
+import { commodityLabel } from './commodity-label';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ACCOUNT_TYPE_LABELS,
@@ -557,7 +558,7 @@ export function Explorer() {
                       >
                         {commodities.map((c) => (
                           <option key={c} value={c}>
-                            {c || 'No commodity'}
+                            {commodityLabel(c)}
                           </option>
                         ))}
                       </select>

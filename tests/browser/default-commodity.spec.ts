@@ -69,7 +69,7 @@ test('unsupported default directives and financial syntax in children disable ev
   await page.goto('./');
   for (const [directive, body, code] of [
     ['D 1 USD', '1', 'default-commodity'],
-    ['D 1.00', '1', 'default-commodity'],
+    ['D 1..00', '1', 'default-commodity'],
     ['decimal-mark ,\nD 1.00 USD', '1', 'default-commodity'],
     ['D 1.00 USD', '1 @@@ 2 EUR', 'amount'],
   ]) {
@@ -87,4 +87,28 @@ test('unsupported default directives and financial syntax in children disable ev
     await expect(page.getByRole('table')).toHaveCount(0);
     await expect(page.getByLabel('Filtered totals')).toHaveCount(0);
   }
+});
+
+test('grouping and omitted D commodities preserve amounts through import', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await page
+    .getByLabel('Import journal files')
+    .setInputFiles(
+      file(
+        'grouping.journal',
+        'D 1.00 USD\nD 1.00\ncommodity 1.000,00 USD\n2025-01-01 Grouped\n  expenses:food  1,23,456.78\n  assets:cash\n',
+      ),
+    );
+  await expect(page.getByLabel('Filtered totals')).toContainText(
+    '123,456.78 USD',
+  );
+  await page.getByRole('button', { name: '· Grouped', exact: true }).click();
+  await expect(page.getByRole('dialog')).toContainText(
+    'commodity from D at grouping.journal:1',
+  );
+  await expect(page.getByRole('dialog').locator('pre')).toContainText(
+    '1,23,456.78',
+  );
 });
