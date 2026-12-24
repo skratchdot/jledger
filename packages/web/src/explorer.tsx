@@ -9,6 +9,12 @@ import {
 } from '@jledger/core';
 import demo from '@jledger/examples/demo.journal?raw';
 import { chartPercentages } from './chart-scale';
+import { Activity } from './components/activity';
+import {
+  destinations,
+  WorkspaceNav,
+  type Destination,
+} from './components/workspace-nav';
 import { Finances } from './finances';
 import { useJournal } from './use-journal';
 import { AdvancedFilters } from './components/advanced-filters';
@@ -48,9 +54,7 @@ export function Explorer() {
   const setAccount = (value: string) => history.change({ account: value });
   const setCommodity = (value: string) => history.change({ commodity: value });
   const setStatus = (value: string) => history.change({ status: value });
-  const [view, setView] = useState<'overview' | 'accounts' | 'finances'>(
-    'overview',
-  );
+  const [view, setView] = useState<Destination>('overview');
   const [spendingDisplay, setSpendingDisplay] = useState<'charts' | 'tables'>(
     'charts',
   );
@@ -80,7 +84,13 @@ export function Explorer() {
   const invalidDateRange = dateRangeError(dateFrom, dateTo);
   const amountError = amountRangeError(filters.minimum, filters.maximum);
   const invalidRange = invalidDateRange || amountError;
-  const engine = useJournal(filters, range, accountRange, includeSubaccounts);
+  const engine = useJournal(
+    filters,
+    range,
+    accountRange,
+    includeSubaccounts,
+    view === 'activity',
+  );
   const {
     summary,
     journalRevision,
@@ -263,25 +273,11 @@ export function Explorer() {
           <span className="alpha">alpha</span>
         </a>
         <p className="nav-label">YOUR WORKSPACE</p>
-        <nav className="workspace-nav" aria-label="Workspace">
-          {(
-            [
-              ['overview', '◫', 'Overview'],
-              ['finances', '◩', 'Finances'],
-              ['accounts', '≡', 'Accounts'],
-            ] as const
-          ).map(([id, icon, label]) => (
-            <Button
-              key={id}
-              className={`nav-item ${view === id ? 'active' : ''}`}
-              aria-current={view === id ? 'page' : undefined}
-              onClick={() => setView(id)}
-            >
-              <span aria-hidden="true">{icon}</span> {label}
-              {id === 'accounts' && <small>{accountCount}</small>}
-            </Button>
-          ))}
-        </nav>
+        <WorkspaceNav
+          view={view}
+          onSelect={setView}
+          accountCount={accountCount}
+        />
         <div className="sidebar-divider" />
         <p className="nav-label">
           OPEN JOURNALS <span>{sources.length}</span>
@@ -336,11 +332,7 @@ export function Explorer() {
         <header className="topbar">
           <span>
             Workspace <span className="crumb">/</span>{' '}
-            {view === 'overview'
-              ? 'Overview'
-              : view === 'finances'
-                ? 'Finances'
-                : 'Accounts'}
+            {destinations[view].label}
           </span>
           <span className="private-badge">
             <span className="privacy-dot" />{' '}
@@ -351,18 +343,8 @@ export function Explorer() {
           <div className="page-heading">
             <div>
               <div className="eyebrow">A LITTLE CLARITY FOR YOUR FINANCES</div>
-              <h1>
-                {view === 'overview'
-                  ? 'Your money, in focus.'
-                  : view === 'finances'
-                    ? 'Finances'
-                    : 'Every account, accounted for.'}
-              </h1>
-              <p className="muted">
-                {view === 'finances'
-                  ? 'Review monthly cash flow and closing balances across all open journals.'
-                  : 'Explore the story in your journals. It stays yours.'}
-              </p>
+              <h1>{destinations[view].heading}</h1>
+              <p className="muted">{destinations[view].description}</p>
             </div>
             <Button
               className="primary"
@@ -1041,6 +1023,13 @@ export function Explorer() {
                             </div>
                           </section>
                         </>
+                      ) : view === 'activity' ? (
+                        <Activity
+                          report={report}
+                          busy={busy}
+                          onPayee={(payee) => history.change({ payee })}
+                          onInspect={engine.inspect}
+                        />
                       ) : (
                         <section className="panel accounts-panel">
                           <div className="section-title">
@@ -1056,7 +1045,7 @@ export function Explorer() {
                           <p className="muted">
                             Balances use the entire journal, independent of
                             register filters. Account clicks filter the account
-                            and all descendants in either view.
+                            and all descendants.
                             {includeSubaccounts &&
                               ' Parent totals include their descendants and overlap child rows; do not add the rows together.'}
                           </p>

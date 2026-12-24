@@ -577,3 +577,17 @@ describe('structured report windows', () => {
     );
   });
 });
+
+it('cancels superseded activity and only returns rankings on request', async () => {
+  const engine = new JournalEngine();
+  engine.load([{ name: 'test', text }]);
+  const stale = engine.query(filters, undefined, true);
+  const fresh = engine.query(filters);
+  expect(await stale).toBeNull();
+  expect(await fresh).not.toHaveProperty('activity');
+  const report = await engine.query(filters, undefined, true);
+  expect(report?.activity?.purchases.map((p) => p.description)).toEqual([
+    'Tea',
+    'Coffee',
+  ]);
+});

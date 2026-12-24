@@ -50,6 +50,7 @@ export function useJournal(
   range: { start: number; end: number },
   accountRange: { start: number; end: number },
   includeSubaccounts: boolean,
+  activity = false,
 ) {
   const worker = useRef<JournalWorkers | null>(null),
     sequence = useRef(0),
@@ -269,6 +270,7 @@ export function useJournal(
         post({
           type: 'query',
           id,
+          activity,
           filters: {
             ...filters,
             commodity: summary.commodities.includes(filters.commodity)
@@ -279,7 +281,7 @@ export function useJournal(
       100,
     );
     return () => clearTimeout(timer);
-  }, [revision, loading, filters, post, summary.commodities]);
+  }, [revision, loading, filters, activity, post, summary.commodities]);
   useEffect(() => {
     if (reportId && reportId === latestQuery.current)
       post({ type: 'rows', id: reportId, start: range.start, end: range.end });

@@ -123,9 +123,8 @@ a {
   border-radius: 6px;
   margin-bottom: 4px;
 }
-.nav-item span {
-  font-size: 20px;
-  line-height: 18px;
+.nav-item svg {
+  flex-shrink: 0;
 }
 .nav-item.active {
   background: #dfe6d9;
@@ -1104,9 +1103,7 @@ footer {
     margin: 0;
     gap: 5px;
   }
-  .nav-item span {
-    font-size: 16px;
-  }
+
   .topbar {
     height: 46px;
     padding: 0 18px;
@@ -1481,13 +1478,16 @@ select[aria-label='Commodity'] option {
 }
 @media (max-width: 700px) {
   .workspace-nav {
-    display: flex;
-    flex-wrap: wrap;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     width: 100%;
-    justify-content: space-between;
   }
   .workspace-nav .nav-item {
-    width: auto;
+    padding: 8px 0;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .workspace-nav small {
+    display: none;
   }
 }
 

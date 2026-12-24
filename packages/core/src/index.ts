@@ -1006,6 +1006,7 @@ export function formatAmount({ quantity, commodity }: Amount): string {
 
 export {
   createReportIndex,
+  type Activity,
   type QueryControl,
   type ReportQuery,
   type Report,

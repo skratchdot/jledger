@@ -38,7 +38,36 @@ export interface PeriodComparison {
   spendingChange: string;
   countChange: number;
 }
+export interface Activity {
+  payees: { name: string; spending: string; count: number }[];
+  purchases: {
+    id: number;
+    description: string;
+    date: string;
+    spending: string;
+  }[];
+}
+
+// Stable ties follow register order (newest header date, then source order).
+// Keep at most ten candidates instead of sorting every transaction.
+function rankSpending<T extends { spending: string }>(
+  ranked: T[],
+  candidate: T,
+) {
+  if (compare(candidate.spending, '0') <= 0) return;
+  if (
+    ranked.length === 10 &&
+    compare(candidate.spending, ranked[9]!.spending) <= 0
+  )
+    return;
+  let i = ranked.length;
+  while (i > 0 && compare(candidate.spending, ranked[i - 1]!.spending) > 0) i--;
+  ranked.splice(i, 0, candidate);
+  if (ranked.length > 10) ranked.pop();
+}
+
 export interface Report {
+  activity?: Activity;
   commodity: string;
   comparison?: PeriodComparison;
   count: number;
@@ -63,6 +92,8 @@ function hasTag(tags: readonly Tag[] | undefined, tag: TagFilter) {
 }
 
 export interface QueryControl {
+  /** Compute bounded spending rankings only while the Activity view is open. */
+  activity?: boolean;
   cancelled?: () => boolean;
   yieldControl?: () => Promise<void>;
 }
@@ -142,6 +173,10 @@ export function createReportIndex(journal: Journal) {
       incomeAccounts = new Map<string, string>(),
       monthly = new Map<string, string>(),
       monthlyIncome = new Map<string, string>();
+    const activity: Activity | undefined = control.activity
+      ? { payees: [], purchases: [] }
+      : undefined;
+    const payees = activity && new Map<string, Activity['payees'][number]>();
     let income = '0',
       spending = '0';
     const previous = previousPeriodFilters(filters);
@@ -166,6 +201,7 @@ export function createReportIndex(journal: Journal) {
       )
         continue;
       const requiredTag = tag && !hasTag(t.tags, tag) ? tag : undefined;
+      let transactionSpend: string | undefined;
       let currentMatches = false;
       let previousMatches = false;
       for (const p of t.postings) {
@@ -184,6 +220,8 @@ export function createReportIndex(journal: Journal) {
         }
         if (!inCurrent) continue;
         if (type === 'X') {
+          if (activity)
+            transactionSpend = add(transactionSpend ?? '0', p.amount.quantity);
           spending = add(spending, p.amount.quantity);
           categories.set(
             p.account,
@@ -205,11 +243,41 @@ export function createReportIndex(journal: Journal) {
           );
         }
       }
+      if (activity && payees && transactionSpend !== undefined) {
+        rankSpending(activity.purchases, {
+          id: entry.id,
+          description: t.description,
+          date: t.date,
+          spending: transactionSpend,
+        });
+        // Group after summing the matching split so refunds reduce the net
+        // and a single transaction contributes at most one visit.
+        const name = splitDescription(t.description).payee;
+        if (name) {
+          const key = name.toLowerCase();
+          const group = payees.get(key);
+          if (group) {
+            group.spending = add(group.spending, transactionSpend);
+            group.count++;
+          } else
+            payees.set(key, { name, count: 1, spending: transactionSpend });
+        }
+      }
       if (currentMatches) matches.push(entry.id);
       if (previousMatches) previousCount++;
     }
     if (control.cancelled?.()) return null;
 
+    if (activity && payees) {
+      let scanned = 0;
+      for (const group of payees.values()) {
+        if (++scanned % 8192 === 0) {
+          if (control.yieldControl) await control.yieldControl();
+          if (control.cancelled?.()) return null;
+        }
+        rankSpending(activity.payees, group);
+      }
+    }
     const shownIncome = negate(income);
     const shownPreviousIncome = negate(previousIncome);
     const scopedMonths = availableMonths.filter(
@@ -219,6 +287,7 @@ export function createReportIndex(journal: Journal) {
         (!filters.dateTo || month <= filters.dateTo.slice(0, 7)),
     );
     const report: Report = {
+      ...(activity ? { activity } : {}),
       commodity: filters.commodity,
       ...(previous
         ? {

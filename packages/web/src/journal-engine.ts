@@ -252,6 +252,7 @@ export class JournalEngine {
   async query(
     filters: Filters,
     cancelled = () => false,
+    activity = false,
   ): Promise<Report | null> {
     const revision = ++this.queryRevision;
     const invalidRange = dateRangeError(filters.dateFrom, filters.dateTo);
@@ -279,6 +280,7 @@ export class JournalEngine {
     const stale = () =>
       cancelled() || revision !== this.queryRevision || index !== this.index;
     const result = await index.query(snapshot, {
+      activity,
       cancelled: stale,
       yieldControl: pause,
     });
