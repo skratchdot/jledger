@@ -16,7 +16,7 @@ export { MAX_ACCOUNT_ALIASES } from './aliases.js';
 export type { AccountAliasInfo } from './aliases.js';
 import {
   hasAccountTypeTag,
-  parseAccountTypeComment,
+  parseAccountType,
   type AccountDeclaration,
 } from './account-types.js';
 export {
@@ -226,17 +226,24 @@ export function parseJournal(
     comment: string,
     location: Location,
   ) => {
+    const start = declaration.tags?.length ?? 0;
     attachTags(declaration, comment, location);
     if (declaration.type) return;
-    const parsed = parseAccountTypeComment(comment);
-    if (parsed.error) {
-      error(location, 'account-type', parsed.error);
+    // The first exact type key wins. Inspect only this line's new tags.
+    const tag = declaration.tags?.slice(start).find((t) => t.name === 'type');
+    if (!tag) return;
+    const type = parseAccountType(tag.value);
+    if (!type) {
+      error(
+        location,
+        'account-type',
+        'Unknown account type. Use A, L, E, R, X, C, V, G or asset, liability, equity, revenue, expense, cash, conversion, gains.',
+      );
       return;
     }
-    if (!parsed.type) return;
     const previous = typedDeclarations.get(declaration.account);
     const conflict =
-      previous?.first.type === parsed.type ? previous.other : previous?.first;
+      previous?.first.type === type ? previous.other : previous?.first;
     if (conflict && previous?.root !== root) {
       error(
         location,
@@ -245,12 +252,11 @@ export function parseJournal(
       );
       return;
     }
-    declaration.type = parsed.type;
+    declaration.type = type;
     declaration.typeSource = location;
     if (!previous)
       typedDeclarations.set(declaration.account, { root, first: declaration });
-    else if (previous.first.type !== parsed.type)
-      previous.other ??= declaration;
+    else if (previous.first.type !== type) previous.other ??= declaration;
   };
   interface AccountScope {
     prefix: string;
