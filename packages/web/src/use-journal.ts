@@ -6,6 +6,7 @@ import type {
   Report,
   Row,
   Summary,
+  SourcePage,
   StatementRequest,
   StatementPage,
 } from './journal-engine';
@@ -57,10 +58,13 @@ export function useJournal(
     sequence = useRef(0),
     latestLoad = useRef(0),
     latestQuery = useRef(0),
+    latestSource = useRef(0),
     latestStatement = useRef(0),
     committedLoad = useRef(0),
     latestAccountView = useRef(0),
     latestAccountRows = useRef(0);
+  const [sourcePage, setSourcePage] = useState<SourcePage>();
+  const [sourceError, setSourceError] = useState<string>();
   const [statement, setStatement] = useState<StatementPage>();
   const [statementError, setStatementError] = useState<string>();
   const [accountSearch, setAccountSearch] = useState('');
@@ -100,6 +104,9 @@ export function useJournal(
           setImportProgress(data.progress);
         } else if (data.type === 'loaded' && data.id === latestLoad.current) {
           committedLoad.current = data.id;
+          latestSource.current = 0;
+          setSourcePage(undefined);
+          setSourceError(undefined);
           latestStatement.current = 0;
           setStatement(undefined);
           setStatementError(undefined);
@@ -114,6 +121,13 @@ export function useJournal(
           setDetail(null);
           setMessage('');
           setRevision((r) => r + 1);
+        } else if (
+          (data.type === 'source' || data.type === 'source-error') &&
+          data.id === latestSource.current &&
+          data.loadId === committedLoad.current
+        ) {
+          setSourcePage(data.sourcePage);
+          setSourceError(data.message);
         } else if (
           (data.type === 'statement' || data.type === 'statement-error') &&
           data.id === latestStatement.current &&
@@ -167,6 +181,9 @@ export function useJournal(
         }
       },
       () => {
+        latestSource.current = 0;
+        setSourcePage(undefined);
+        setSourceError('The journal worker failed. Reload the application.');
         latestStatement.current = 0;
         setStatement(undefined);
         setStatementError('The journal worker failed. Reload the application.');
@@ -185,6 +202,33 @@ export function useJournal(
       worker.current = null;
     };
   }, []);
+  const cancelSource = useCallback(() => {
+    const id = latestSource.current;
+    if (id) post({ type: 'cancel-source', id, loadId: committedLoad.current });
+    latestSource.current = 0;
+    setSourcePage(undefined);
+    setSourceError(undefined);
+  }, [post]);
+  const requestSource = useCallback(
+    (fileIndex: number, line: number) => {
+      if (!revision || loading || !committedLoad.current) return;
+      const id = ++sequence.current;
+      latestSource.current = id;
+      setSourcePage(undefined);
+      setSourceError(undefined);
+      post({
+        type: 'source',
+        id,
+        loadId: committedLoad.current,
+        fileIndex,
+        line,
+      });
+      return () => {
+        if (id === latestSource.current) cancelSource();
+      };
+    },
+    [post, revision, loading, cancelSource],
+  );
   const cancelStatement = useCallback(() => {
     const id = latestStatement.current;
     if (id)
@@ -289,6 +333,7 @@ export function useJournal(
   }, [reportId, range.start, range.end, post]);
   const load = useCallback(
     (input: Omit<Extract<Request, { type: 'load' }>, 'type' | 'id'>) => {
+      cancelSource();
       cancelStatement();
       const id = ++sequence.current;
       latestLoad.current = id;
@@ -307,7 +352,7 @@ export function useJournal(
       );
       worker.current?.load({ type: 'load', id, ...input });
     },
-    [cancelStatement],
+    [cancelSource, cancelStatement],
   );
   const cancelImport = useCallback(() => {
     if (!worker.current?.cancel()) return;
@@ -324,6 +369,9 @@ export function useJournal(
   }, []);
   return {
     summary,
+    sourcePage,
+    sourceError,
+    requestSource,
     statement,
     statementError,
     requestStatement,

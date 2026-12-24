@@ -143,6 +143,10 @@ restore the previous view without leaking journal details into URLs.
 
 ### Existing features and remaining work
 
+- The [Journal viewer](explorer-filters.md#journal-source-browser) pages through
+  original files, links diagnostics and transaction details to source lines,
+  and filters the register by source file.
+
 - [Journal periods](explorer-filters.md#journal-periods) offer fixed date
   ranges based on the latest posting per commodity. The initial scope
   remains all dates so imports expose the complete register.

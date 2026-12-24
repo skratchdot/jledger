@@ -23,6 +23,14 @@ export type Request =
       files?: File[];
       localUrl?: string;
     }
+  | {
+      type: 'source';
+      id: number;
+      loadId: number;
+      fileIndex: number;
+      line: number;
+    }
+  | { type: 'cancel-source'; id: number; loadId: number }
   | { type: 'statement'; id: number; loadId: number; options: StatementRequest }
   | { type: 'cancel-statement'; id: number; loadId: number }
   | { type: 'query'; id: number; filters: Filters; activity?: boolean }
@@ -46,6 +54,7 @@ export type Request =
 const engine = new JournalEngine();
 let generation = 0,
   activeQuery = 0,
+  activeSource = 0,
   activeStatement = 0,
   activeLoad = 0,
   activeAccountView = 0;
@@ -54,6 +63,7 @@ self.onmessage = async (event: MessageEvent<Request>) => {
   const request = event.data;
   try {
     if (request.type === 'load') {
+      activeSource = 0;
       activeStatement = 0;
       const current = ++generation;
       const progress = (value: ImportProgress) =>
@@ -116,6 +126,17 @@ self.onmessage = async (event: MessageEvent<Request>) => {
       activeLoad = request.id;
       activeAccountView = 0;
       self.postMessage({ type: 'loaded', id: request.id, summary });
+    } else if (request.type === 'cancel-source') {
+      if (request.loadId === activeLoad && request.id === activeSource)
+        activeSource = 0;
+    } else if (request.type === 'source') {
+      const { id, loadId, fileIndex, line } = request;
+      if (loadId !== activeLoad) return;
+      activeSource = id;
+      const stale = () => id !== activeSource || loadId !== activeLoad;
+      const sourcePage = await engine.sourcePage(fileIndex, line, stale);
+      if (sourcePage && !stale())
+        self.postMessage({ type: 'source', id, loadId, sourcePage });
     } else if (request.type === 'cancel-statement') {
       if (request.loadId === activeLoad && request.id === activeStatement)
         activeStatement = 0;
@@ -170,6 +191,20 @@ self.onmessage = async (event: MessageEvent<Request>) => {
     } else if (request.type === 'detail')
       self.postMessage({ type: 'detail', detail: engine.detail(request.id) });
   } catch (error) {
+    if (request.type === 'source') {
+      const { id, loadId } = request;
+      if (id === activeSource && loadId === activeLoad)
+        self.postMessage({
+          type: 'source-error',
+          id,
+          loadId,
+          message:
+            error instanceof Error
+              ? error.message
+              : 'Could not read this source.',
+        });
+      return;
+    }
     if (request.type === 'statement') {
       const { id, loadId } = request;
       if (id === activeStatement && loadId === activeLoad)

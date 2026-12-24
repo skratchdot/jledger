@@ -6,10 +6,12 @@ import {
   effectivePostingStatus,
   formatAmount,
   type Source,
+  type Location,
 } from '@jledger/core';
 import demo from '@jledger/examples/demo.journal?raw';
 import { chartPercentages } from './chart-scale';
 import { JournalPeriods } from './components/journal-periods';
+import { JournalBrowser } from './components/journal-browser';
 import { ActivityCalendar } from './components/activity-calendar';
 import { Activity } from './components/activity';
 import {
@@ -56,6 +58,10 @@ export function Explorer() {
   const setAccount = (value: string) => history.change({ account: value });
   const setCommodity = (value: string) => history.change({ commodity: value });
   const setStatus = (value: string) => history.change({ status: value });
+  const [sourceTarget, setSourceTarget] = useState<{
+    revision: number;
+    location: Location;
+  }>();
   const [view, setView] = useState<Destination>('overview');
   const [spendingDisplay, setSpendingDisplay] = useState<'charts' | 'tables'>(
     'charts',
@@ -235,6 +241,7 @@ export function Explorer() {
       history.reset(nextFilters);
       importFilters.current = nextFilters;
       setSelected(null);
+      setSourceTarget(undefined);
       setLocal(nextLocal.current);
     }
   }, [journalRevision]);
@@ -278,7 +285,10 @@ export function Explorer() {
         <p className="nav-label">YOUR WORKSPACE</p>
         <WorkspaceNav
           view={view}
-          onSelect={setView}
+          onSelect={(id) => {
+            if (id !== view) setSourceTarget(undefined);
+            setView(id);
+          }}
           accountCount={accountCount}
         />
         <div className="sidebar-divider" />
@@ -496,7 +506,22 @@ export function Explorer() {
                   year at import. Set a Y directive to pin the year.
                 </p>
               )}
-              {!valid ? (
+              {view === 'journal' ? (
+                <JournalBrowser
+                  key={journalRevision}
+                  engine={engine}
+                  initialLocation={
+                    sourceTarget?.revision === journalRevision
+                      ? sourceTarget.location
+                      : undefined
+                  }
+                  onFilter={(source) => {
+                    history.change({ source });
+                    setSourceTarget(undefined);
+                    setView('overview');
+                  }}
+                />
+              ) : !valid ? (
                 <section className="panel diagnostics" role="alert">
                   <div className="eyebrow">LET’S CHECK A FEW THINGS</div>
                   <h2>Reports paused to keep your totals honest.</h2>
@@ -1463,6 +1488,20 @@ export function Explorer() {
           )}
           <h3>Original source</h3>
           <pre>{selected.excerpt}</pre>
+          <Button
+            variant="outline"
+            onClick={() => {
+              setSourceTarget({
+                revision: journalRevision,
+                location: selected.source,
+              });
+              setSelected(null);
+              setView('journal');
+              window.scrollTo(0, 0);
+            }}
+          >
+            Open in Journal
+          </Button>
         </dialog>
       )}
     </div>

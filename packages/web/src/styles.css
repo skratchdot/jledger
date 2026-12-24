@@ -1481,7 +1481,7 @@ select[aria-label='Commodity'] option {
 }
 @media (max-width: 700px) {
   .workspace-nav {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     width: 100%;
   }
   .workspace-nav .nav-item {

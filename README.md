@@ -158,6 +158,8 @@ installation is a later milestone.
 - [Spending data tables](docs/explorer-filters.md#charts-and-data-tables) with exact
   signed amounts, all matching categories, bounded pages and keyboard account/month
   drill-down alongside the charts.
+- The read-only [Journal viewer](docs/explorer-filters.md#journal-source-browser)
+  opens included files at a transaction or diagnostic line.
 - A transaction register with posting amounts and source references, transaction
   details, inferred amounts, and original source snippets.
 - An [account hierarchy](docs/account-hierarchy.md) with exact inclusive parent

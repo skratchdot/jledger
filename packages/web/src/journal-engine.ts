@@ -1,4 +1,5 @@
 import { SourceExcerptIndex } from './source-excerpt';
+export type { SourcePage } from './source-excerpt';
 import {
   AccountExplorer,
   type AccountAction,
@@ -132,7 +133,7 @@ export class JournalEngine {
         unpriced: number;
       }
     | undefined;
-  private excerpts = new Map<string, SourceExcerptIndex>();
+  private excerpts = new Map<number, SourceExcerptIndex>();
   summary: Summary = {
     names: [],
     diagnostics: [],
@@ -190,6 +191,27 @@ export class JournalEngine {
     this.matchFilters = undefined;
     this.summary = summary;
     return summary;
+  }
+
+  private sourceIndex(fileIndex: number) {
+    const source = this.journal.sources[fileIndex];
+    if (!Number.isSafeInteger(fileIndex) || !source)
+      throw new Error('Choose a source file.');
+    let index = this.excerpts.get(fileIndex);
+    if (!index) {
+      index = new SourceExcerptIndex(source.text);
+      this.excerpts.set(fileIndex, index);
+    }
+    return index;
+  }
+
+  async sourcePage(fileIndex: number, line: number, cancelled = () => false) {
+    if (!Number.isSafeInteger(line) || line < 1)
+      throw new Error('Enter a positive line number.');
+    const journal = this.journal;
+    const stale = () => journal !== this.journal || cancelled();
+    const page = await this.sourceIndex(fileIndex).page(fileIndex, line, stale);
+    return stale() ? null : page;
   }
 
   async statement(
@@ -316,14 +338,11 @@ export class JournalEngine {
   detail(id: number): Detail | null {
     const t = this.journal.transactions[id];
     if (!t || !this.classify) return null;
-    let excerptIndex = this.excerpts.get(t.source.file);
-    if (!excerptIndex) {
-      const source = this.journal.sources.find((s) => s.name === t.source.file);
-      if (source) {
-        excerptIndex = new SourceExcerptIndex(source.text);
-        this.excerpts.set(t.source.file, excerptIndex);
-      }
-    }
+    const fileIndex = this.journal.sources.findIndex(
+      (s) => s.name === t.source.file,
+    );
+    const excerptIndex =
+      fileIndex < 0 ? undefined : this.sourceIndex(fileIndex);
     // A single declaration may contribute many tags to many postings. Keep a
     // single budget across transaction, explicit posting and account tags.
     const detailTags: DetailTag[] = t.tags?.slice(0, MAX_DETAIL_TAGS) ?? [];
