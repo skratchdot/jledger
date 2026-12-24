@@ -100,10 +100,23 @@ with totals calculated only from matching postings in those months. They do not
 generate missing calendar months or imply that an entire boundary month is selected.
 A custom range may therefore show a partial month's total.
 
+## Net surplus
+
+Overview subtracts net spending from income for the selected commodity and
+matching postings. A negative result means spending exceeded income in that
+selection. Filtering to an expense account alone excludes salary, so clear
+the account filter before interpreting the result as a household total.
+
+Refunds reduce spending. Transfers between asset accounts leave the surplus
+unchanged. For the change in cash balances, see [Finances](reporting.md#finances-in-the-explorer).
+
+Both period comparisons show how much the surplus changed. For example,
+moving from a 30 USD shortfall to a 10 USD surplus gives a change of +40 USD.
+
 ## Previous calendar month comparison
 
 Select a full month with the dropdown, a chart/table month button, or a saved month
-scope to compare income, net spending and matching transaction counts against the
+scope to compare income, net spending, surplus and matching transaction counts against the
 immediately preceding calendar month. The comparison uses the same search, account
 (and descendants), commodity, effective posting status and real-only setting. Its date scope alone changes
 to the full prior month; it never compares a partial month with a full one.

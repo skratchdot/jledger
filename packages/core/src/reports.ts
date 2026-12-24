@@ -33,6 +33,8 @@ export interface PeriodComparison {
   previousDateTo: string;
   income: string;
   spending: string;
+  surplus: string;
+  surplusChange: string;
   count: number;
   incomeChange: string;
   spendingChange: string;
@@ -81,6 +83,7 @@ export interface Report {
   count: number;
   income: string;
   spending: string;
+  surplus: string;
   categories: [string, string][];
   incomeAccounts: [string, string][];
   monthly: { month: string; value: string }[];
@@ -331,6 +334,8 @@ export function createReportIndex(journal: Journal) {
     }
     const shownIncome = negate(income);
     const shownPreviousIncome = negate(previousIncome);
+    const surplus = add(shownIncome, negate(spending));
+    const previousSurplus = add(shownPreviousIncome, negate(previousSpending));
     const scopedMonths = availableMonths.filter(
       (month) =>
         (!filters.month || month === filters.month) &&
@@ -351,6 +356,8 @@ export function createReportIndex(journal: Journal) {
               previousDateTo: previous.dateTo,
               income: shownPreviousIncome,
               spending: previousSpending,
+              surplus: previousSurplus,
+              surplusChange: add(surplus, negate(previousSurplus)),
               count: previousCount,
               incomeChange: add(shownIncome, negate(shownPreviousIncome)),
               spendingChange: add(spending, negate(previousSpending)),
@@ -361,6 +368,7 @@ export function createReportIndex(journal: Journal) {
       count: matches.length,
       income: shownIncome,
       spending,
+      surplus,
       categories: [...categories].sort((a, b) => compare(b[1], a[1])),
       incomeAccounts: [...incomeAccounts]
         .map(([account, quantity]): [string, string] => [

@@ -134,7 +134,7 @@ installation is a later milestone.
   Transaction details explain the classification source.
 - [Previous-month comparisons](docs/explorer-filters.md#previous-calendar-month-comparison)
   and [equal-length custom-range comparisons](docs/explorer-filters.md#previous-equal-length-range-comparison)
-  show exact income/spending changes under the same filters, with prior-period drill-down.
+  show exact changes in income, spending and [net surplus](docs/explorer-filters.md#net-surplus) under the same filters, with prior-period drill-down.
 - [Filter undo/redo](docs/explorer-filters.md#undo-and-redo-filter-changes) restores
   recent scopes, including complete month shortcuts and preset applications.
 - [Active filter chips and named presets](docs/explorer-filters.md) make report
