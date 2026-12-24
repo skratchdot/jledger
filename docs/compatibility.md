@@ -186,18 +186,32 @@ Ambiguous or unbalanced assignments disable reports.
   assets:cash   -4 USD
 ```
 
-With exactly two commodities, opposite nonzero net amounts and no omitted
-amounts or written prices in a balancing group, the first commodity carries
-the inferred cost. Here the total cost is exactly 4 USD. The explorer labels
+If exactly two commodities have nonzero net amounts of opposite signs,
+the first of those two in source order carries the inferred cost. This
+requires no omitted amounts or written prices in the balancing group.
+[Transfers that cancel](../packages/core/fixtures/compatibility/implicit-neutral-cost.journal)
+in other commodities retain their original postings and assertions. Here the total cost is exactly 4 USD. The explorer labels
 the inference and preserves the original journal. Balances and assertions
 still use 3 EUR and −4 USD.
 
 When the first commodity occurs more than once, all of its postings use
 the same unit price. The quotient must be exact within ten decimal places.
 For repeating or finer rates, supply explicit costs that balance exactly.
-Use explicit prices for assignment transactions and groups containing more
-than two commodities. If a counterpart is omitted, the parser infers its
+Use explicit prices for assignment transactions and groups with more
+than two nonzero commodity balances. If a counterpart is omitted, the parser infers its
 amounts in each commodity before considering any implicit exchange.
+
+### Exact costs and rounding
+
+An explicit rate may use more than ten places. For instance, 2,048 units at
+0.00048828125 USD cost exactly 1 USD. Write that rate explicitly when
+splitting the units across postings. An inferred rate rounded to ten places
+would leave a residual.
+
+Both pinned readers accept three units at 0.3333 USD against a payment of
+1.00 USD. jledger blocks the 0.0001 USD difference. If the agreed total is
+1.00 USD, write `3 ABC @@ 1.00 USD`. If the unit price is authoritative,
+record the actual adjustment separately. No tolerance applies to balancing.
 
 ## Virtual postings
 

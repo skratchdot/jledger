@@ -345,6 +345,30 @@ for (const tool of tools) {
       }
       if (fixture.costs && tool.name === 'hledger') {
         assert(costs.length, 'Expected costs in ' + fixture.id);
+        // JSON limits quantities to ten decimal places. A single explicit
+        // unit price can be cross-checked against the full prices output.
+        if (fixture.exactUnitCost) {
+          assert.equal(costs.length, 1);
+          const [cost] = costs;
+          assert.equal(cost.kind, 'unit');
+          const posting = entry.postings[cost.postingIndex];
+          const prices = run(tool, [
+            ...prefix,
+            'prices',
+            '--infer-market-prices',
+          ]);
+          assert.equal(prices.status, 0, prices.stderr);
+          const fields = prices.stdout.trim().split(/\s+/);
+          assert.equal(fields.length, 5);
+          const [marker, date, units, rate, currency] = fields;
+          assert.deepEqual(
+            [marker, date, units, currency],
+            ['P', posting.date, posting.commodity, cost.commodity],
+          );
+          assert.match(rate, /^\d+\.\d{11,}$/);
+          entry.jsonUnitCost = cost.quantity;
+          cost.quantity = rate;
+        }
         entry.costs = costs;
       }
       let exactStyles;

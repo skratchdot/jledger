@@ -38,6 +38,10 @@ const decisions: Record<string, string> = {
     'Scheduled rent requires an explicit projection period and separate reporting.',
   'rule-invalid-automatic':
     'Default hledger output omits a rule whose generated postings would be unbalanced.',
+  'implicit-rounded-cost':
+    'The inferred price needs eleven decimal places. Write the exact unit cost explicitly.',
+  'rounded-unit-cost':
+    'Three units at 0.3333 leave a 0.0001 USD residual. Use the agreed total cost.',
   'implicit-repeating-cost':
     'Rounding required. Specify an exact total cost for each priced posting.',
   'virtual-cross-group':
