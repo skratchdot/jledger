@@ -186,7 +186,9 @@ large datasets, bundle size, and maintenance before adding a large dependency.
 ## Milestone 3 — investments and net worth
 
 - Cost/price annotations, market-price directives, lots, and multi-commodity balancing.
-- Explicit valuation dates, commodity selection, and missing/stale-price warnings.
+- [Finances](reporting.md#finances-in-the-explorer) shows quote sources, missing
+  prices and older prices, with an optional statement-month cutoff. Arbitrary
+  valuation dates beyond month-end selection remain.
 - Account-type-aware balance sheets and net-worth history.
 - Holdings, allocation, capital gains, and returns, with documented methodology.
 - External price fetching only as an opt-in adapter with visible destinations and

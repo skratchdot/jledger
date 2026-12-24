@@ -120,8 +120,19 @@ for comparison. Changing the month returns holdings to the first page.
 It uses the full journal independently of Overview filters. Pick a reporting
 commodity to see that unit’s cash flow and closing balances. Net assets
 combine all units using the latest available direct journal prices through
-month end. Check how recently you updated your prices before relying on the
-result. The explorer applies no age limit and fetches no quotes.
+month end. The explorer never fetches external quotes.
+
+**Show price details** lists conversions and unresolved commodities, ten per
+page. Each direct quote shows its date, source file and line along with the
+rate, net balance and converted value when available. A missing direct quote
+or a nonzero unclassified balance prevents a combined total.
+
+By default, Finances warns when a required quote predates the statement
+month and uses the last recorded rate. Select **Require prices from this month**
+to withhold the combined total whenever a required price is older. A quote
+on the first day qualifies. The rule follows month changes and resets when
+you leave Finances or replace the journal. Cash movement and original-unit
+balances remain available under either rule.
 
 Each row shows one account’s direct balance. Select it to open Overview with
 the reporting commodity and all transactions for the account **and its

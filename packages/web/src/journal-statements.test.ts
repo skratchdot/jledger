@@ -78,6 +78,10 @@ it('offers quote-only currencies without adding them to the register and counts 
     positions: [],
     count: 0,
     offset: 0,
+    priceCount: 1,
+    priceOffset: 0,
+    olderPrices: 0,
+    prices: [expect.objectContaining({ commodity: 'ABC', value: '25.00' })],
     total: '25.00',
     unpriced: 0,
   });
@@ -155,4 +159,51 @@ it('rejects stale statement messages and supersedes only the requested computati
   } finally {
     vi.unstubAllGlobals();
   }
+});
+
+it('paginates quote evidence and keys the cached valuation by freshness policy', async () => {
+  const engine = new JournalEngine();
+  const symbols = Array.from('ABCDEFGHIJK');
+  engine.load([
+    {
+      ...source,
+      text: symbols
+        .map(
+          (
+            symbol,
+            i,
+          ) => `P ${i === 0 ? '2025-02-01' : '2025-01-31'} ${symbol} 1.01 USD
+2025-01-01 Purchase
+  assets:fund  2 ${symbol}
+  equity
+`,
+        )
+        .join(''),
+    },
+  ]);
+  const first = await engine.statement(options);
+  expect(first).toMatchObject({
+    priceCount: 11,
+    priceOffset: 0,
+    olderPrices: 10,
+    total: '22.22',
+    unpriced: 0,
+  });
+  expect(first?.prices).toHaveLength(10);
+  const last = await engine.statement({
+    ...options,
+    priceOffset: 10,
+    currentPricesOnly: true,
+  });
+  expect(last).toMatchObject({
+    total: null,
+    olderPrices: 10,
+    unpriced: 10,
+    priceOffset: 10,
+    prices: [{ issue: 'stale', price: { date: '2025-01-31' } }],
+  });
+  expect(await engine.statement(options)).toEqual(first);
+  await expect(
+    engine.statement({ ...options, priceOffset: -1 }),
+  ).rejects.toThrow('price offset');
 });

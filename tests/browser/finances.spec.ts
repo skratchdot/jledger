@@ -157,3 +157,57 @@ test('statement periods follow posting dates on open and keep a common close acr
   await expect(unit).toHaveValue('EUR');
   await expect(periods.getByRole('button')).toHaveCount(0);
 });
+
+test('price details warn about old quotes, explain exclusions and reset pages', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('./');
+  const units = Array.from('ABCDEFGHIJK');
+  const text =
+    units
+      .map(
+        (symbol) => `P 2025-01-31 ${symbol} 1.01 USD
+2025-01-31 Open
+  assets:fund  2 ${symbol}
+  equity
+`,
+      )
+      .join('') +
+    `P 2025-03-01 A 99 USD
+2025-02-01 Pay
+  assets:bank  10 USD
+  income`;
+  await page.getByLabel('Import journal files').setInputFiles({
+    name: 'prices.journal',
+    mimeType: 'text/plain',
+    buffer: Buffer.from(text),
+  });
+  await expect(page.getByRole('table')).toContainText('Pay');
+  await page.getByRole('button', { name: 'Finances' }).click();
+  const net = page.getByRole('region', { name: 'Priced net assets' });
+  await expect(net).toContainText('32.22 USD');
+  await expect(net).toContainText('11 prices predate 2025-02-01');
+  const details = page.getByRole('region', { name: 'Price details' });
+  await details.getByRole('button', { name: /Show price details/ }).click();
+  await expect(details.getByRole('listitem')).toHaveCount(10);
+  await expect(details).toContainText('prices.journal · line 1');
+  await expect(details).toContainText('1.01 USD');
+  await expect(details).not.toContainText('99.00 USD');
+  await details.getByRole('button', { name: 'Next prices' }).click();
+  await expect(details.getByRole('listitem')).toHaveCount(1);
+  await expect(details).toContainText('11–11 of 11');
+  const strict = page.getByLabel('Require prices from this month');
+  await strict.check();
+  await expect(net).toContainText('Valuation unavailable');
+  await expect(net).not.toContainText('32.22 USD');
+  await expect(details).toContainText('Older price excluded');
+  await expect(details).toContainText('1–10 of 11');
+  await expect(page.locator('body')).toHaveJSProperty('scrollWidth', 375);
+  await page.getByLabel('Statement month').selectOption('2025-01');
+  await expect(net).toContainText('22.22 USD');
+  await expect(net).not.toContainText('predate');
+  await page.getByLabel('Reporting commodity').selectOption('A');
+  await expect(details).toContainText('Missing direct price');
+  await expect(net).toContainText('Valuation unavailable');
+});

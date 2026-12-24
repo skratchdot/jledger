@@ -236,3 +236,30 @@
     min-height: 40px;
   }
 }
+.price-policy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #344f39;
+  font-size: 13px;
+}
+.price-policy input {
+  accent-color: #344f39;
+  width: 16px;
+  height: 16px;
+}
+.price-coverage li,
+.price-coverage nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+.price-coverage li div {
+  min-width: 0;
+}
