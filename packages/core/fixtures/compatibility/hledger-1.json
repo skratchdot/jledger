@@ -15848,5 +15848,104 @@
   },
   "dated-target-assignment": {
     "accepted": false
+  },
+  "metadata-check-names": {
+    "accepted": true,
+    "payees": true,
+    "tags": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Market | Lunch",
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Market | Lunch",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
+  },
+  "metadata-check-missing": {
+    "accepted": true,
+    "payees": false,
+    "tags": false,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "market | Lunch",
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "market | Lunch",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
+  },
+  "metadata-check-late": {
+    "accepted": true,
+    "payees": true,
+    "tags": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Market",
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Market",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
   }
 }

@@ -16,7 +16,7 @@ does not establish equal amounts or dates.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Comments | 1 | 1 | 1 | 1 | 0 | 0 |
 | Virtual postings | 15 | 11 | 11 | 10 | 2 | 0 |
-| Payees and tags | 15 | 13 | 13 | 13 | 0 | 0 |
+| Payees and tags | 18 | 16 | 16 | 16 | 0 | 0 |
 | Automatic and periodic rules | 4 | 0 | 3 | 2 | 3 | 0 |
 | Financial statements | 1 | 1 | 1 | 1 | 0 | 0 |
 | Market prices | 8 | 6 | 6 | 5 | 0 | 0 |
@@ -35,7 +35,7 @@ does not establish equal amounts or dates.
 | Posting status | 7 | 7 | 7 | 7 | 0 | 0 |
 | Zero balances | 16 | 15 | 15 | 13 | 0 | 0 |
 | Basic transactions | 4 | 3 | 3 | 3 | 0 | 0 |
-| Total | 363 | 294 | 307 | 241 | 23 | 44 |
+| Total | 366 | 297 | 310 | 244 | 23 | 44 |
 
 ## Optional declaration checks
 

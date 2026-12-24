@@ -26,7 +26,7 @@ marked high-precision fixtures use exact CSV evidence beyond the JSON limit.
 | Commodities                                              | Unquoted identifiers/symbols, no commodity, and a strict [quoted-name subset](quoted-commodities.md)                                                                       |
 | One omitted amount                                       | One exact residual per nonzero commodity after costs                                                                                                                       |
 | Explicit multi-commodity postings                        | Balance by commodity after explicit costs or a supported [implicit exchange](#implicit-exchanges)                                                                          |
-| Payee and tag declarations                               | Names and file locations retained in source order. No strict declaration checking.                                                                                         |
+| Payee and tag declarations                               | Names and file locations retained in source order. [Optional declaration checks](#optional-metadata-checks).                                                               |
 | Line comments, inline semicolon comments, block comments | Accepted; original source retained; exact tag filters supported                                                                                                            |
 | Simple `account NAME` declarations                       | Account type tags with inheritance and child overrides; see [supported subset](account-types.md); no declaration enforcement                                               |
 | Multiple independently selected files                    | Supported; no inference across file boundaries                                                                                                                             |
@@ -263,12 +263,32 @@ both fields. The inspector shows that text once. Register search keeps
 the complete description in either case.
 
 A payee declaration runs to the first semicolon. A tag name is one token,
-so put whitespace before a trailing comment. Declarations are informational.
+so put whitespace before a trailing comment. Declarations are optional by default.
 The parser retains duplicates and locations through includes, accepts
-undeclared names and rejects unsupported indented rules. Strict name checking
-remains outside this subset. [More filters](explorer-filters.md#more-filters)
+undeclared names by default and rejects unsupported indented rules. [More filters](explorer-filters.md#more-filters)
 matches exact tag names and optional values on transactions, postings and
 inherited account declarations.
+
+### Optional metadata checks
+
+Run `pnpm jledger -f example.journal check --strict-payees --strict-tags`.
+Use either flag alone or combine them with `--strict-accounts`. Core accepts
+the corresponding `strictPayees`, `strictTags` and `strictAccounts` booleans.
+Ordinary imports remain permissive. A failed check disables reports.
+
+- Payees match the exact text before the first pipe, including case. An empty
+  payee fails the check. Add a name to the transaction and declare it.
+- Tag checks cover transaction, posting and account tags, including unused
+  accounts. Declare each custom name once, regardless of its values. Built-in
+  `type`, `date`, `date2` and `assert` names are exempt. Exemption does not
+  execute expressions.
+- Declarations apply across all selected files, even after first use. Each
+  missing name produces one diagnostic. Account tags are checked before
+  transaction and posting tags.
+
+The metadata check fixtures compare both options with hledger 1.52
+`check payees` and `check tags`. Ledger 3.3.2 verifies ordinary postings
+and balances for the same files.
 
 ### Attached tags
 

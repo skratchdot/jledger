@@ -57,6 +57,17 @@ describe('compatibility corpus v1 (captured hledger 1.52 / Ledger 3.3.2)', () =>
         return;
       }
       expect(journal.diagnostics).toEqual([]);
+      if (fixture.checkMetadata) {
+        const reference = hledger[fixture.id as keyof typeof hledger];
+        expect(reference).toMatchObject({
+          payees:
+            parseJournal(journal.sources, { strictPayees: true }).diagnostics
+              .length === 0,
+          tags:
+            parseJournal(journal.sources, { strictTags: true }).diagnostics
+              .length === 0,
+        });
+      }
       if (fixture.strictAccounts) {
         const strict = parseJournal(journal.sources, { strictAccounts: true });
         const reference = hledger[fixture.id as keyof typeof hledger];

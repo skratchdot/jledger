@@ -244,6 +244,14 @@ for (const tool of tools) {
         : ['print', '-O', 'json']),
     ]);
     const entry = { accepted: parsed.status === 0 };
+    if (fixture.checkMetadata && tool.name === 'hledger') {
+      for (const kind of ['payees', 'tags']) {
+        const result = run(tool, [...prefix, 'check', kind]);
+        if (result.status !== 0)
+          assert.match(result.stderr, /has not been declared/);
+        entry[kind] = result.status === 0;
+      }
+    }
     if (fixture.strictAccounts) {
       const strict = run(tool, [
         ...prefix,

@@ -175,11 +175,18 @@ export interface ParseJournalOptions {
   defaultYear?: string;
   /** Require an exact account declaration for every canonical posting name. */
   strictAccounts?: boolean;
+  strictPayees?: boolean;
+  strictTags?: boolean;
 }
 
 export function parseJournal(
   sources: Source[],
-  { defaultYear, strictAccounts }: ParseJournalOptions = {},
+  {
+    defaultYear,
+    strictAccounts,
+    strictPayees,
+    strictTags,
+  }: ParseJournalOptions = {},
 ): Journal {
   const journal: Journal = {
     transactions: [],
@@ -980,20 +987,57 @@ export function parseJournal(
     );
   if (hasAssertions && !journal.diagnostics.length)
     journal.diagnostics.push(...checkBalanceAssertions(journal.transactions));
-  if (strictAccounts && !journal.diagnostics.length) {
-    // Check after include expansion and alias resolution. Report each
-    // missing name once, even for split or repeated postings.
-    const seen = new Set(journal.accountDeclarations.map((d) => d.account));
+  if (
+    (strictAccounts || strictPayees || strictTags) &&
+    !journal.diagnostics.length
+  ) {
+    // Declarations may follow the first use. Report each missing name once
+    // even when a posting expands into several commodities.
+    const accounts = strictAccounts
+      ? new Set(journal.accountDeclarations.map((d) => d.account))
+      : undefined;
+    const payees = strictPayees ? new Set<string>() : undefined;
+    const tags = strictTags
+      ? new Set(['date', 'date2', 'type', 'assert'])
+      : undefined;
+    for (const declaration of journal.metadataDeclarations)
+      (declaration.kind === 'payee' ? payees : tags)?.add(declaration.name);
+    function check(
+      seen: Set<string>,
+      kind: string,
+      name: string,
+      source: Location,
+    ) {
+      if (seen.has(name)) return;
+      seen.add(name);
+      error(
+        source,
+        'undeclared-' + kind,
+        `Missing ${kind} declaration for ${name || 'an empty name'}.`,
+      );
+    }
+    function checkTags(owner: { tags?: Tag[] }) {
+      if (tags && owner.tags)
+        for (const tag of owner.tags) check(tags, 'tag', tag.name, tag.source);
+    }
+    if (tags)
+      for (const declaration of journal.accountDeclarations)
+        checkTags(declaration);
     for (const transaction of journal.transactions) {
-      for (const posting of transaction.postings) {
-        if (seen.has(posting.account)) continue;
-        seen.add(posting.account);
-        error(
-          posting.source,
-          'undeclared-account',
-          `Missing account declaration for ${posting.account}.`,
+      if (payees)
+        check(
+          payees,
+          'payee',
+          splitDescription(transaction.description).payee,
+          transaction.source,
         );
-      }
+      if (tags) checkTags(transaction);
+      if (accounts || tags)
+        for (const posting of transaction.postings) {
+          if (accounts)
+            check(accounts, 'account', posting.account, posting.source);
+          if (tags) checkTags(posting);
+        }
     }
   }
   return journal;
