@@ -1,0 +1,8 @@
+2/29 Caller supplied leap year
+  expenses:fees  1 USD
+  assets:cash
+
+Y2025
+1/2 Explicit override
+  expenses:fees  2 USD
+  assets:cash

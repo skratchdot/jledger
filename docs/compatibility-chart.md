@@ -18,18 +18,18 @@ does not establish equal amounts or dates.
 | Balance assignments | 10 | 9 | 10 | 3 | 1 | 0 |
 | Assertions | 51 | 36 | 37 | 5 | 1 | 0 |
 | Posting dates | 34 | 28 | 28 | 23 | 1 | 10 |
-| Default years | 18 | 12 | 16 | 11 | 4 | 0 |
+| Default years | 19 | 16 | 17 | 12 | 1 | 0 |
 | Default commodities | 21 | 17 | 17 | 18 | 2 | 14 |
 | Quoted commodities | 19 | 15 | 15 | 15 | 2 | 4 |
 | Amount formats | 20 | 20 | 20 | 17 | 0 | 6 |
 | Precision | 6 | 6 | 6 | 6 | 0 | 0 |
-| Includes | 10 | 6 | 7 | 6 | 1 | 0 |
+| Includes | 12 | 9 | 9 | 8 | 0 | 1 |
 | Accounts and types | 23 | 21 | 21 | 23 | 2 | 0 |
 | Aliases | 19 | 16 | 18 | 16 | 2 | 6 |
 | Posting status | 7 | 7 | 7 | 7 | 0 | 0 |
 | Zero balances | 16 | 15 | 15 | 13 | 0 | 0 |
 | Basic transactions | 3 | 2 | 2 | 2 | 0 | 0 |
-| Total | 267 | 218 | 227 | 173 | 16 | 41 |
+| Total | 270 | 225 | 230 | 176 | 12 | 42 |
 
 ## Blocked examples
 
@@ -39,10 +39,9 @@ Follow a link to inspect the journal.
 - **Balance assignments** — [mixed-reset-assignment](../packages/core/fixtures/compatibility/mixed-reset-assignment.journal) (H)
 - **Assertions** — [inclusive-total-child-extra](../packages/core/fixtures/compatibility/inclusive-total-child-extra.journal) (H)
 - **Posting dates** — [posting-partial-invalid-leap](../packages/core/fixtures/compatibility/posting-partial-invalid-leap.journal) (L)
-- **Default years** — [default-year-missing](../packages/core/fixtures/compatibility/default-year-missing.journal) (both), [default-year-full-not-anchor](../packages/core/fixtures/compatibility/default-year-full-not-anchor.journal) (both), [default-year-zero](../packages/core/fixtures/compatibility/default-year-zero.journal) (H), [default-year-wide](../packages/core/fixtures/compatibility/default-year-wide.journal) (H)
+- **Default years** — [default-year-wide](../packages/core/fixtures/compatibility/default-year-wide.journal) (H)
 - **Default commodities** — [default-commodity-integer](../packages/core/fixtures/compatibility/default-commodity-integer.journal) (L), [default-commodity-mark-conflict](../packages/core/fixtures/compatibility/default-commodity-mark-conflict.journal) (L)
 - **Quoted commodities** — [quoted-escape](../packages/core/fixtures/compatibility/quoted-escape.journal) (L), [quoted-semicolon](../packages/core/fixtures/compatibility/quoted-semicolon.journal) (L)
-- **Includes** — [include-repeat](../packages/core/fixtures/compatibility/include-repeat.journal) (both)
 - **Accounts and types** — [account-type-invalid](../packages/core/fixtures/compatibility/account-type-invalid.journal) (L), [account-type-invalid-word](../packages/core/fixtures/compatibility/account-type-invalid-word.journal) (L)
 - **Aliases** — [alias-empty](../packages/core/fixtures/compatibility/alias-empty.journal) (both), [alias-invalid](../packages/core/fixtures/compatibility/alias-invalid.journal) (both)
 

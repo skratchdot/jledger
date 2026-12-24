@@ -42,6 +42,7 @@ describe('compatibility corpus v1 (captured hledger 1.52 / Ledger 3.3.2)', () =>
             'utf8',
           ),
         })),
+        fixture.defaultYear ? { defaultYear: fixture.defaultYear } : undefined,
       );
       if (!fixture.supported) {
         expect(journal.diagnostics.length).toBeGreaterThan(0);
@@ -428,4 +429,24 @@ describe('quoted commodity reference identities', () => {
       hledger['default-commodity-empty-quoted'].postings[0]!.commodity,
     ).toBe('');
   });
+});
+
+it('captures repeated include years in both tools and the Ledger default commodity difference', () => {
+  const primary = hledger['include-repeat-context'];
+  const alternate = ledger['include-repeat-context'];
+  expect(
+    primary.postings.map(({ date, commodity }) => [date, commodity]),
+  ).toEqual([
+    ['2024-01-02', 'USD'],
+    ['2024-01-02', 'USD'],
+    ['2025-01-02', 'EUR'],
+    ['2025-01-02', 'EUR'],
+  ]);
+  expect(alternate.postings).toEqual(
+    primary.postings.map((row) => ({ ...row, commodity: '' })),
+  );
+  expect(alternate.balances).toEqual([
+    { account: 'assets:cash', commodity: '', quantity: '-5' },
+    { account: 'expenses:fees', commodity: '', quantity: '5' },
+  ]);
 });

@@ -434,7 +434,49 @@
     ]
   },
   "include-repeat": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-01-01",
+        "description": "Included",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Included",
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Included",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Included",
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-20"
+      }
+    ]
   },
   "include-missing": {
     "accepted": false
@@ -2991,10 +3033,80 @@
     ]
   },
   "default-year-missing": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-02",
+        "description": "No default",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "No default",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
   },
   "default-year-full-not-anchor": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-12-31",
+        "description": "Explicit",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2024-12-31",
+        "description": "Explicit",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "No default",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "No default",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "2"
+      }
+    ]
   },
   "default-year-bad-leap": {
     "accepted": false
@@ -7610,6 +7722,202 @@
         "account": "expenses:food",
         "commodity": "",
         "quantity": "1"
+      }
+    ]
+  },
+  "include-repeat-context": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-02",
+        "description": "Annual fee",
+        "account": "expenses:fees",
+        "commodity": "",
+        "quantity": "2.5"
+      },
+      {
+        "date": "2024-01-02",
+        "description": "Annual fee",
+        "account": "assets:cash",
+        "commodity": "",
+        "quantity": "-2.5"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "Annual fee",
+        "account": "expenses:fees",
+        "commodity": "",
+        "quantity": "2.5"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "Annual fee",
+        "account": "assets:cash",
+        "commodity": "",
+        "quantity": "-2.5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "",
+        "quantity": "-5"
+      },
+      {
+        "account": "expenses:fees",
+        "commodity": "",
+        "quantity": "5"
+      }
+    ]
+  },
+  "include-repeat-nested": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Parent",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Parent",
+        "account": "income:other",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Child",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1.25"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Child",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1.25"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Child",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1.25"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Child",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1.25"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Parent",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Parent",
+        "account": "income:other",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Child",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1.25"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Child",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1.25"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Child",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1.25"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Child",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1.25"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "account": "income:other",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ]
+  },
+  "default-year-reference-override": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-02-29",
+        "description": "Caller supplied leap year",
+        "account": "expenses:fees",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2024-02-29",
+        "description": "Caller supplied leap year",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "Explicit override",
+        "account": "expenses:fees",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "Explicit override",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-3"
+      },
+      {
+        "account": "expenses:fees",
+        "commodity": "USD",
+        "quantity": "3"
       }
     ]
   }

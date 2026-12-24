@@ -118,16 +118,6 @@ describe('selected-source include graphs', () => {
     }
     invalid(
       [
-        {
-          name: 'main',
-          text: 'include child journal\ninclude ./child journal\n',
-        },
-        { name: 'child journal', text: transaction('selected') },
-      ],
-      'include-repeat',
-    );
-    invalid(
-      [
         { name: 'main journal', text: 'include child journal\n' },
         { name: 'child journal', text: 'include main journal\n' },
       ],
@@ -241,7 +231,7 @@ describe('selected-source include graphs', () => {
     }
   });
 
-  it('rejects repeated includes, aliases and shared children across roots', () => {
+  it('expands one copy per directive even for normalized paths and shared children', () => {
     for (const sources of [
       [
         { name: 'main', text: 'include child\ninclude ./child\n' },
@@ -252,8 +242,54 @@ describe('selected-source include graphs', () => {
         { name: 'b', text: 'include child\n' },
         { name: 'child', text: transaction('child') },
       ],
-    ])
-      invalid(sources, 'include-repeat');
+    ]) {
+      const journal = parseJournal(sources);
+      expect(journal.diagnostics).toEqual([]);
+      expect(journal.transactions.map((t) => t.source)).toEqual([
+        { file: 'child', line: 1 },
+        { file: 'child', line: 1 },
+      ]);
+      expect(balances(journal)).toContainEqual({
+        account: 'expenses:food',
+        amounts: [{ quantity: '2.00', commodity: 'USD' }],
+      });
+    }
+  });
+
+  it('resolves the same source in its current context every time', () => {
+    const journal = parseJournal([
+      {
+        name: 'main',
+        text: 'Y2024\ninclude child journal\nY2025\ninclude ./child journal\n',
+      },
+      {
+        name: 'child journal',
+        text: '1/1 Annual\n  expenses:fee  1 USD\n  assets:bank\n',
+      },
+    ]);
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.transactions.map((t) => t.date)).toEqual([
+      '2024-01-01',
+      '2025-01-01',
+    ]);
+  });
+
+  it('bounds expansion count and repeated text before interpreting transactions', () => {
+    const chain = Array.from({ length: 16 }, (_, i) => ({
+      name: String(i),
+      text: i === 15 ? transaction('leaf') : `include ${i + 1}\n`.repeat(2),
+    }));
+    for (const sources of [
+      chain,
+      [
+        { name: 'main', text: 'include child\n'.repeat(18) },
+        { name: 'child', text: ';'.repeat(1024 * 1024) },
+      ],
+    ]) {
+      const journal = invalid(sources, 'include-limit');
+      expect(journal.transactions).toEqual([]);
+      expect(journal.diagnostics).toHaveLength(1);
+    }
   });
 
   it('bounds depth and source count without stack overflow or incomplete reports', () => {

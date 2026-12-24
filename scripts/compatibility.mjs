@@ -210,6 +210,14 @@ for (const tool of tools) {
     ).flatMap((name) => ['-f', fileURLToPath(new URL(name, root))]);
     const prefix = [
       tool.name === 'ledger' ? '--args-only' : '--no-conf',
+      // Pin the clock for every projection of unanchored dates, including
+      // balance reports. Never derive expected years from the runner's date.
+      ...(fixture.defaultYear
+        ? [
+            tool.name === 'ledger' ? '--now' : '--today',
+            fixture.defaultYear + '-11-11',
+          ]
+        : []),
       ...inputFiles,
     ];
     const parsed = run(tool, [

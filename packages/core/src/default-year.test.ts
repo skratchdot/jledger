@@ -122,7 +122,7 @@ describe('explicit default years', () => {
     );
     expect(() => accountHierarchy(child)).toThrow('reports are disabled');
   });
-  it.each(['Y24', 'Y0000', 'Y10000', 'year 24', 'Y2024 extra'])(
+  it.each(['Y24', 'Y10000', 'year 24', 'Y2024 extra'])(
     'rejects invalid directive %s and disables all balances',
     (directive) => {
       const journal = parse(directive + '\n' + tx('2024-01-01'));
@@ -150,6 +150,7 @@ describe('explicit default years', () => {
     expect(() => balances(journal)).toThrow('reports are disabled');
   });
   it.each([
+    ['Y0000', '2/29', '0000-02-29'],
     ['Y0001', '1/2', '0001-01-02'],
     ['Y9999', '12/31', '9999-12-31'],
     ['Y2000', '2/29', '2000-02-29'],
@@ -203,5 +204,70 @@ describe('explicit default years', () => {
       code: 'x',
       inferredYear: { source: { line: 1 } },
     });
+  });
+});
+
+describe('caller-supplied default year', () => {
+  it('uses the fallback independently per root and restores it after a child directive', () => {
+    const journal = parseJournal(
+      [
+        {
+          name: 'parent',
+          text:
+            tx('2010-01-02') +
+            'include child\n' +
+            tx('2/29=3/1') +
+            'Y2023\n' +
+            tx('1/2'),
+        },
+        { name: 'child', text: tx('2/29') + 'Y2022\n' + tx('1/2') },
+        { name: 'independent', text: tx('1/2') },
+      ],
+      { defaultYear: '2024' },
+    );
+    expect(journal.diagnostics).toEqual([]);
+    expect(
+      journal.transactions.map((t) => [
+        t.date,
+        t.fallbackYear,
+        t.inferredYear?.year,
+      ]),
+    ).toEqual([
+      ['2010-01-02', undefined, undefined],
+      ['2024-02-29', '2024', undefined],
+      ['2022-01-02', undefined, '2022'],
+      ['2024-02-29', '2024', undefined],
+      ['2023-01-02', undefined, '2023'],
+      ['2024-01-02', '2024', undefined],
+    ]);
+    expect(journal.transactions[3]!.date2).toBe('2024-03-01');
+    expect(journal.transactions[2]!.inferredYear?.source.file).toBe('child');
+  });
+  it.each(['', '24', 'Y2024', '10000', '2023'])(
+    'validates a leap day using %s',
+    (defaultYear) => {
+      const journal = parseJournal([{ name: 'a', text: tx('2/29') }], {
+        defaultYear,
+      });
+      expect(journal.diagnostics[0]).toMatchObject({
+        file: 'a',
+        line: 1,
+        code: defaultYear === '2023' ? 'date' : 'default-year-required',
+      });
+      expect(() => balances(journal)).toThrow('reports are disabled');
+    },
+  );
+  it('sorts year zero before year one when checking balances', () => {
+    const journal = parseJournal(
+      [
+        {
+          name: 'a',
+          text: '0001-01-01 Later\n  a  1 USD = 2 USD\n  b\nY0000\n2/29 Earlier\n  a  1 USD = 1 USD\n  b\n',
+        },
+      ],
+      { defaultYear: '2025' },
+    );
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.transactions[1]!.date).toBe('0000-02-29');
   });
 });

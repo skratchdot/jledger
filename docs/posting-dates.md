@@ -36,7 +36,7 @@ Full `YYYY-M-D`, `YYYY/M/D`, and `YYYY.M.D` dates are calendar-validated and sto
 as ISO dates. Bracket contents must contain only the date, without inner whitespace.
 Month/day overrides (`[2/1]`, `[02-01]`, `[2.1]` or `date:2/1`) use the
 containing transaction's year. No year directive is needed for a full-date header;
-a yearless header must first resolve using an explicit [default year](default-years.md).
+a yearless header first resolves using the [default year](default-years.md).
 The transaction year wins even when the active year directive differs. January
 following December does not advance a posting to the next year: use a full date
 for a cross-year override. Leap days are validated against the transaction year.

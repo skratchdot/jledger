@@ -56,7 +56,7 @@ test('declared years flow through selected includes, exact reports and source ex
   ).toBe(true);
 });
 
-test('unanchored headers and invalid secondary posting dates disable every report until corrected', async ({
+test('yearless headers use the local import year and invalid secondary dates still block reports', async ({
   page,
 }) => {
   await page.goto('./');
@@ -73,10 +73,20 @@ test('unanchored headers and invalid secondary posting dates disable every repor
     mimeType: 'text/plain',
     buffer: Buffer.from(text),
   });
-  await expect(page.getByRole('alert')).toContainText('default-year-required');
-  await expect(page.getByRole('alert')).toContainText('year.journal:5');
-  await expect(page.getByRole('table')).toHaveCount(0);
-  await expect(page.getByLabel('Filtered totals')).toHaveCount(0);
+  const year = await page.evaluate(() => new Date().getFullYear());
+  await expect(page.getByText(/Dates without a year use/)).toContainText(
+    String(year),
+  );
+  await page
+    .getByRole('button', { name: '· Missing year', exact: true })
+    .click();
+  await expect(page.getByRole('dialog')).toContainText(
+    'Transaction date ' + year + '-01-02',
+  );
+  await expect(page.getByRole('dialog')).toContainText(
+    'local calendar at import',
+  );
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
   await page.getByLabel('Import journal files').setInputFiles({
     name: 'year.journal',
     mimeType: 'text/plain',
@@ -94,4 +104,42 @@ test('unanchored headers and invalid secondary posting dates disable every repor
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(page.getByRole('table')).toContainText('2024-01-02');
   await expect(page.getByRole('table')).toContainText('2024-12-31');
+});
+
+test('each include applies its own date context and opens the right transaction', async ({
+  page,
+}) => {
+  await page.goto('./');
+  const file = (name: string, text: string) => ({
+    name,
+    mimeType: 'text/plain',
+    buffer: Buffer.from(text),
+  });
+  await page
+    .getByLabel('Import journal files')
+    .setInputFiles([
+      file(
+        'root.journal',
+        'Y2024\ninclude fees.journal\nY2025\ninclude ./fees.journal\n',
+      ),
+      file(
+        'fees.journal',
+        '1/2 Fee\n  expenses:fees  2.50 USD\n  assets:cash\n',
+      ),
+    ]);
+  await expect(page.getByLabel('Filtered totals')).toContainText('5.00 USD');
+  await expect(page.getByText(/Dates without a year use/)).toHaveCount(0);
+  for (const [year, line] of [
+    ['2024', 1],
+    ['2025', 3],
+  ] as const) {
+    await page.getByLabel('Month', { exact: true }).selectOption(year + '-01');
+    await expect(page.getByLabel('Filtered totals')).toContainText('2.50 USD');
+    await page.getByRole('button', { name: '· Fee', exact: true }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('Transaction date ' + year + '-01-02');
+    await expect(dialog).toContainText('root.journal:' + line);
+    await expect(dialog.locator('pre')).toContainText('1/2 Fee');
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
+  }
 });

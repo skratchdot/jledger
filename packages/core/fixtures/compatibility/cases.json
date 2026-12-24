@@ -56,7 +56,7 @@
   },
   {
     "id": "include-repeat",
-    "supported": false,
+    "supported": true,
     "sources": ["include-repeat.journal", "include-child.journal"]
   },
   {
@@ -552,19 +552,21 @@
   },
   {
     "id": "default-year-missing",
-    "supported": false,
+    "supported": true,
     "referenceAcceptance": {
       "hledger": true,
       "ledger": true
-    }
+    },
+    "defaultYear": "2025"
   },
   {
     "id": "default-year-full-not-anchor",
-    "supported": false,
+    "supported": true,
     "referenceAcceptance": {
       "hledger": true,
       "ledger": true
-    }
+    },
+    "defaultYear": "2025"
   },
   {
     "id": "default-year-bad-leap",
@@ -576,7 +578,7 @@
   },
   {
     "id": "default-year-zero",
-    "supported": false,
+    "supported": true,
     "referenceAcceptance": {
       "hledger": true,
       "ledger": false
@@ -1679,5 +1681,28 @@
   {
     "id": "default-commodity-empty-quoted",
     "supported": true
+  },
+  {
+    "id": "include-repeat-context",
+    "supported": true,
+    "ledgerParity": false,
+    "sources": [
+      "include-repeat-context.journal",
+      "parts/repeat-context.journal"
+    ]
+  },
+  {
+    "id": "include-repeat-nested",
+    "supported": true,
+    "sources": [
+      "include-repeat-nested.journal",
+      "parts/repeat-parent.journal",
+      "parts/repeat-child.journal"
+    ]
+  },
+  {
+    "id": "default-year-reference-override",
+    "supported": true,
+    "defaultYear": "2024"
   }
 ]

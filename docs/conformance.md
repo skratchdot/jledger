@@ -24,7 +24,7 @@ Three separate questions are tested:
 | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ------------ | ------------------------------ |
 | Salary, refunds, exact quantities, currencies, simple/nested includes, common plain assertions; bracket posting dates; compatible explicit formats | Posting and direct-balance parity                         | Accepted     | Accepted                       |
 | Direct total / partial inclusive assertions; out-of-source-date or single-commodity assertion differences                                          | hledger semantics                                         | Accepted     | Rejected                       |
-| Repeated includes                                                                                                                                  | Reports disabled                                          | Accepted     | Accepted                       |
+| Repeated includes                                                                                                                                  | Each directive contributes its target                     | Accepted     | Accepted                       |
 | Month/day brackets with differing default/transaction years                                                                                        | hledger dates; exact quantities and direct balances agree | Accepted     | Accepted, different year       |
 | Hledger `date:` posting tag                                                                                                                        | hledger dates; explicit Ledger difference                 | Accepted     | Accepted, tag ignored          |
 | Some inline commodity examples and decimal-mark cases                                                                                              | hledger quantities; explicit Ledger difference            | Accepted     | Accepted, different quantities |
@@ -91,21 +91,21 @@ are evidence from the tools, never generated from jledger's own expected results
 The [source-preserving syntax layer](syntax.md) and [selected-source include graph](includes.md)
 are implemented. The [current corpus](compatibility-chart.md) contains synthetic cases, including posting and direct
 balance parity for simple and nested includes, plus acceptance-only captures for
-missing and repeated includes. Included sources are supplied explicitly in fixture
+missing includes. Repeated includes now compare complete projections. Included sources are supplied explicitly in fixture
 metadata; references read the root journal and follow its real relative paths.
 The independent-root account-type case explicitly lists `referenceFiles` to pass
 both files with repeated `-f` switches. Ordinary tests supply the same named bundle
 to core. This preserves the distinction between selected includes and independent roots.
 
-Repeated includes are deliberately rejected even though both reference tools accept
-the sample repeated-child case. This is a documented restriction, not parity.
+Repeated includes preserve directive order and the state of the including file at
+each visit.
 Cycle, path, ambiguity, and graph-limit tests are jledger safety checks rather than
 claims about every reference edge case.
 
 The first adapters use a selected-file allowlist, which is narrower than automatic
 filesystem traversal under a permitted root. Optional CLI directory discovery would
 need explicit allowed-root authorization and additional containment tests. Globs,
-quoted names, repeat-inclusion semantics, and explicit root selection remain future
+quoted names and explicit root selection remain future
 work. No authoring feature is enabled by retaining source text or resolving includes.
 
 ## Plain assertions and explicit reference differences
@@ -163,8 +163,8 @@ unchanged defaults after full headers, nested includes, independent roots, canon
 year boundaries and full posting overrides. Supported fixtures compare resolved
 posting dates and exact direct balances. Inline directive comments, year 0001 and
 out-of-source-date assertions explicitly mark Ledger rejection; supported hledger
-projections still compare completely. Y0000/Y10000, short years, missing defaults
-and invalid leap days keep reports disabled. Unanchored reference samples record acceptance only, without clock-dependent date captures.
+projections still compare completely. Five-digit and short directive years and invalid leap days remain
+diagnostics. The caller-year cases below use a pinned clock.
 
 ## Month/day posting dates
 
@@ -442,3 +442,15 @@ cases cover inferred decimal commas, repeated and mixed separators, grouping
 width, explicit versus default styles, literal alias suffixes and anchored or
 global account rewrites. The chart counts account and commodity identity
 differences alongside quantity and date differences.
+
+## Repeated includes and caller years
+
+Three new and four promoted examples bring the corpus to 270. Both reference
+tools expand the nested parent twice and its child four times. A repeated
+annual fee uses the current year and default commodity at each directive.
+Ledger agrees on dates but leaves those amounts unitless.
+
+Caller-year fixtures pin the same calendar year via `--today` for hledger,
+`--now` for Ledger and `defaultYear` for core. A leap day followed by an explicit
+year verifies the override. Year 0000 is compared against hledger alone because
+Ledger rejects it.

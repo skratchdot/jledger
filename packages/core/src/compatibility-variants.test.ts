@@ -15,7 +15,10 @@ describe('compatibility under source encoding changes', () => {
           ),
         }),
       );
-      const original = parseJournal(sources);
+      const options = fixture.defaultYear
+        ? { defaultYear: fixture.defaultYear }
+        : undefined;
+      const original = parseJournal(sources, options);
       for (const [bom, newline] of [
         ['\ufeff', '\n'],
         ['', '\r\n'],
@@ -25,7 +28,7 @@ describe('compatibility under source encoding changes', () => {
           name,
           text: bom + text.replace(/^\uFEFF/, '').replace(/\r?\n/g, newline),
         }));
-        const result = parseJournal(encoded);
+        const result = parseJournal(encoded, options);
         expect(result).toEqual({ ...original, sources: encoded });
         if (fixture.supported)
           expect(balances(result)).toEqual(balances(original));

@@ -69,14 +69,14 @@ hierarchy-limit errors retain the previous complete import and folds with a warn
 [Journal-defined account types](account-types.md) retain declaration/tag provenance
 in core. An isolated cached resolver is created in the worker per import; filtered
 income/spending uses its canonical classifications. Only on-demand transaction
-details carry classification provenance to React. Unsupported/conflicting types
+details carry classification provenance to React. Invalid type values and conflicts across independent roots
 disable every report; there is no persisted browser classification configuration.
 
 Core consumes named UTF-8 source strings and returns transactions and diagnostics.
 Source files remain authoritative; derived reports are disposable. Locations retain
 file names and line numbers. Quantities are decimal strings with exact BigInt-backed
-addition, so JSON and browser/Node boundaries do not lose precision.
-[Explicit amount formats](amount-formats.md) normalize input punctuation using
+addition and multiplication, so JSON and browser/Node boundaries do not lose precision.
+[Amount formats](amount-formats.md) normalize input punctuation using
 string operations. Decimal marks follow file/include scope; commodity styles flow
 through include expansion in source order. No format context is transferred to the
 UI or applied as rounding to financial report quantities.
@@ -104,16 +104,17 @@ commodities even in the sampled hledger acceptance gap. The ancestor index updat
 each checked scope once per posting; partial-only scopes stay commodity-targeted.
 Inclusive/total flags cross to details together to explain the full check scope.
 [Explicit default years](default-years.md) resolve month/day transaction headers
-from file/include context without consulting the clock. Includes inherit the year
+from file/include context or a caller-supplied year. The browser worker and
+CLI supply the local calendar year once per load. Core never reads the clock. Includes inherit the year
 and restore their parent on return; independent roots start unset. Canonical dates
 are established before assertions/reports, while optional inferred-year provenance
 reaches on-demand transaction details. Month/day posting overrides use the resolved
-transaction year, independently of the active directive; secondary dates remain errors.
+transaction year, independently of the active directive; secondary dates remain separate metadata.
 Attached indented semicolon continuation comments can supply the same primary date.
 The parser retains one pending posting reference per file and a separate optional
 `dateSource` for the marker. Ordinary posting source locations remain unchanged,
 and the on-demand worker excerpt includes final-posting date continuations.
-Duplicates across inline/continuation markers and unattached markers disable reports.
+The first valid primary and secondary markers each retain their own provenance.
 [Primary posting dates](posting-dates.md) also drive monthly charts and filters;
 transaction rows retain their original date and expose posting overrides.
 The running-balance pass is skipped when no assertions are present. Assertion
