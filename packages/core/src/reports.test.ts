@@ -536,3 +536,53 @@ it('aligns and clamps tag pages, snapshots options and cancels before ranking', 
     }),
   ).toBeNull();
 });
+
+it('uses the selected plan for previews, totals and the comparison month', async () => {
+  const ledger = createReportIndex(
+    parseJournal([
+      {
+        name: 'plan',
+        text: `~ Monthly from 2024-02-01 to 2024-03-01
+  expenses:food  50 USD
+  expenses:food:cafe  10 USD
+  assets:cash
+
+2024-02-01 Split
+  expenses:food:cafe  9 USD
+  expenses:food:market  3 USD
+  assets:cash
+  (expenses:food)  99 USD
+2024-02-02 Child
+  expenses:food:cafe:coffee  6 USD
+  assets:cash
+2024-02-03 Parent
+  expenses:food  2 USD
+  assets:cash
+2024-01-05 Previous
+  expenses:food:cafeteria  4 USD
+  expenses:food:cafe  8 USD
+  assets:cash
+`,
+      },
+    ]),
+  );
+  const filters = {
+    ...defaults,
+    month: '2024-02',
+    budgetMonth: '2024-02',
+    account: 'expenses:food',
+  };
+  expect(ledger.postingPreview(0, filters, 3)).toEqual({
+    indices: [1],
+    count: 1,
+  });
+  expect((await ledger.query(filters))?.report).toMatchObject({
+    count: 2,
+    spending: '5',
+    comparison: { count: 1, spending: '4' },
+  });
+  expect(
+    (await ledger.query({ ...filters, account: 'expenses:food:cafe' }))?.report
+      .spending,
+  ).toBe('15');
+});

@@ -9,6 +9,7 @@ export type FilterChip =
   | 'dates'
   | 'status'
   | 'realOnly'
+  | 'budgetMonth'
   | AdvancedFilterChip;
 const statusNames: Record<string, string> = {
   '*': 'Cleared',
@@ -36,6 +37,12 @@ export function ActiveFilters({
       key: 'account',
       label: `Account: ${filters.account} (and subaccounts)`,
       action: 'Clear account filter',
+    });
+  if (filters.budgetMonth)
+    chips.push({
+      key: 'budgetMonth',
+      label: 'Budgeted expenses · ' + filters.budgetMonth,
+      action: 'Clear budget filter',
     });
   if (filters.month || filters.dateFrom || filters.dateTo)
     chips.push({

@@ -71,17 +71,13 @@ export function MonthlyBudgetPanel({
               {rows.map((row) => (
                 <tr key={row.account}>
                   <th scope="row">
-                    {row.canDrill ? (
-                      <Button
-                        variant="ghost"
-                        aria-label={'View ' + row.account}
-                        onClick={() => onAccount(row.account)}
-                      >
-                        {row.account} <span aria-hidden="true">→</span>
-                      </Button>
-                    ) : (
-                      row.account
-                    )}
+                    <Button
+                      variant="ghost"
+                      aria-label={'View ' + row.account}
+                      onClick={() => onAccount(row.account)}
+                    >
+                      {row.account} <span aria-hidden="true">→</span>
+                    </Button>
                   </th>
                   {columns.map(([key, label]) => (
                     <td
@@ -100,12 +96,6 @@ export function MonthlyBudgetPanel({
               ))}
             </tbody>
           </table>
-          {rows.some((row) => !row.canDrill) && (
-            <p>
-              Accounts with separately budgeted subaccounts cannot open a
-              matching register.
-            </p>
-          )}
           {count > BUDGET_PAGE_SIZE && (
             <div className="budget-pages">
               <p role="status">

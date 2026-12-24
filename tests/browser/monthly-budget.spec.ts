@@ -144,3 +144,37 @@ test('mobile budget pages exclude virtual spending and reset on replacement', as
   ).toContainText('-2.00 USD');
   await expect(region).toHaveCount(0);
 });
+
+test('parent targets exclude separately budgeted children until cleared', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await page.getByLabel('Import journal files').setInputFiles({
+    name: 'plan.journal',
+    mimeType: 'text/plain',
+    buffer: Buffer.from(`~ Monthly from 2024-02-01 to 2024-03-01
+  expenses:food  50 USD
+  expenses:food:cafe  10 USD
+  assets:cash
+
+2024-02-01 Market
+  expenses:food:market  3 USD
+  assets:cash
+2024-02-02 Coffee
+  expenses:food:cafe  6 USD
+  assets:cash
+`),
+  });
+  const register = page.getByRole('table', { name: 'Transaction register' });
+  await expect(register).toContainText('Coffee');
+  await page.getByRole('button', { name: 'Finances', exact: true }).click();
+  await panel(page)
+    .getByRole('button', { name: 'View expenses:food', exact: true })
+    .click();
+  await expect(register).toContainText('Market');
+  await expect(register).toHaveAttribute('aria-rowcount', '2');
+  await page.getByRole('button', { name: 'Clear budget filter' }).click();
+  await expect(register).toContainText('Coffee');
+  await page.getByRole('button', { name: 'Undo filter change' }).click();
+  await expect(register).toHaveAttribute('aria-rowcount', '2');
+});

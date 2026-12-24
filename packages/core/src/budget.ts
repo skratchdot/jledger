@@ -32,40 +32,15 @@ export async function monthlyBudget(
   const { dateFrom, dateTo } = monthBounds(month);
   if (control.cancelled?.()) return null;
   const classify = createAccountTypeResolver(journal);
-  const targets = new Map<string, BudgetRow>();
+  const targets = await collectBudgetTargets(
+    journal,
+    month,
+    commodity,
+    classify,
+    control,
+  );
+  if (!targets) return null;
   let scanned = 0;
-  for (const rule of journal.rules ?? []) {
-    if (scanned++ % 8192 === 0) {
-      if (control.yieldControl) await control.yieldControl();
-      if (control.cancelled?.()) return null;
-    }
-    if (
-      rule.kind !== 'periodic-rule' ||
-      rule.from > dateTo ||
-      rule.to <= dateFrom
-    )
-      continue;
-    for (const p of rule.postings) {
-      if (scanned++ % 8192 === 0) {
-        if (control.yieldControl) await control.yieldControl();
-        if (control.cancelled?.()) return null;
-      }
-      if (p.amount.commodity !== commodity || classify(p.account).type !== 'X')
-        continue;
-      if (!rule.from.endsWith('-01') || !rule.to.endsWith('-01'))
-        throw new UnsupportedBudgetPeriodError(
-          `${rule.source.file}:${rule.source.line}: Monthly budgets require templates that start and end on the first day of a month.`,
-        );
-      const row = targets.get(p.account) ?? {
-        account: p.account,
-        planned: '0',
-        actual: '0',
-        remaining: '0',
-      };
-      row.planned = add(row.planned, p.amount.quantity);
-      targets.set(p.account, row);
-    }
-  }
   if (!targets.size)
     return { rows: [], planned: '0', actual: '0', remaining: '0' };
   for (const t of journal.transactions) {
@@ -78,17 +53,8 @@ export async function monthlyBudget(
       const date = effectivePostingDate(p, t.date);
       if (date < dateFrom || date > dateTo || classify(p.account).type !== 'X')
         continue;
-      let account = p.account;
-      while (account) {
-        const target = targets.get(account);
-        if (target) {
-          target.actual = add(target.actual, p.amount.quantity);
-          break;
-        }
-        const colon = account.lastIndexOf(':');
-        if (colon < 0) break;
-        account = account.slice(0, colon);
-      }
+      const target = closestTarget(targets, p.account);
+      if (target) target.actual = add(target.actual, p.amount.quantity);
     }
   }
   let planned = '0',
@@ -108,4 +74,76 @@ export async function monthlyBudget(
     actual,
     remaining: add(planned, negate(actual)),
   };
+}
+
+type Classifier = ReturnType<typeof createAccountTypeResolver>;
+export function closestTarget(
+  targets: ReadonlyMap<string, BudgetRow>,
+  account: string,
+) {
+  while (account) {
+    const target = targets.get(account);
+    if (target) return target;
+    const colon = account.lastIndexOf(':');
+    if (colon < 0) break;
+    account = account.slice(0, colon);
+  }
+  return undefined;
+}
+
+// The synchronous register preview can also run before the first report.
+export function* budgetTargets(
+  journal: Journal,
+  month: string,
+  commodity: string,
+  classify: Classifier,
+) {
+  const { dateFrom, dateTo } = monthBounds(month);
+  const targets = new Map<string, BudgetRow>();
+  let scanned = 0;
+  for (const rule of journal.rules ?? []) {
+    if (scanned++ % 8192 === 0) yield;
+    if (
+      rule.kind !== 'periodic-rule' ||
+      rule.from > dateTo ||
+      rule.to <= dateFrom
+    )
+      continue;
+    for (const p of rule.postings) {
+      if (scanned++ % 8192 === 0) yield;
+      if (p.amount.commodity !== commodity || classify(p.account).type !== 'X')
+        continue;
+      if (!rule.from.endsWith('-01') || !rule.to.endsWith('-01'))
+        throw new UnsupportedBudgetPeriodError(
+          `${rule.source.file}:${rule.source.line}: Monthly budgets require templates that start and end on the first day of a month.`,
+        );
+      const row = targets.get(p.account) ?? {
+        account: p.account,
+        planned: '0',
+        actual: '0',
+        remaining: '0',
+      };
+      row.planned = add(row.planned, p.amount.quantity);
+      targets.set(p.account, row);
+    }
+  }
+
+  return targets;
+}
+
+export async function collectBudgetTargets(
+  journal: Journal,
+  month: string,
+  commodity: string,
+  classify: Classifier,
+  control: QueryControl,
+) {
+  const iterator = budgetTargets(journal, month, commodity, classify);
+  let step = iterator.next();
+  while (!step.done) {
+    if (control.yieldControl) await control.yieldControl();
+    if (control.cancelled?.()) return null;
+    step = iterator.next();
+  }
+  return step.value;
 }

@@ -162,10 +162,11 @@ the cash or balance sheet reports.
   There is no exchange-rate conversion or carryover.
 - Remaining equals planned less actual. A negative value means overspending.
   The totals cover every target, including those on other pages.
-- Select a target to see the account and descendants for that month in
-  Overview with **Real postings only** enabled. The register includes
-  all matching account activity. A parent with separately budgeted children
-  has no link because the register would also include their spending.
+- Select a target to see its real expense postings in Overview. A parent
+  includes descendants except those assigned to a more specific target.
+  Comparisons and date changes use the selected month's plan. Clear the
+  budget filter to see the broader account activity. Changing accounts,
+  switching commodities or turning off **Real postings only** also clears it.
 
 In core, `await monthlyBudget(journal, '2024-11', 'INR')` returns decimal
 strings for each account and for the combined totals. The worker caches
