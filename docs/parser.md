@@ -28,7 +28,7 @@ tested subset. Backlog entries need probes even where a line appears to parse.
 | Costs               | Unit and total costs, signed refunds, exact two-commodity exchanges                    | Rounding, wider groups and dated rates                                      |
 | Running balances    | Direct and inclusive assignments and checks                                            | Child-only extra commodity divergence, ordering interactions                |
 | Accounts            | Declarations, types, literal and anchored pattern aliases                              | General regex aliases, apply/end scopes, subdirectives, strict checks       |
-| Files               | Repeated selected includes, independent roots                                          | Globs, quoted paths, explicit roots, nested state isolation                 |
+| Files               | Repeated includes, component wildcards and independent roots                           | Recursive patterns, quoted paths and explicit roots                         |
 | Metadata            | Payees, tag declarations, attached values and inherited account tags                   | Tag queries, checks, notes and links                                        |
 | Rules               | Rejection samples                                                                      | Automatic postings, periodic templates, modifiers and query matching        |
 | Markets             | No valuation                                                                           | P prices, price databases, commodity conversions, dated valuation           |

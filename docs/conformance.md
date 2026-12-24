@@ -104,9 +104,10 @@ claims about every reference edge case.
 
 The first adapters use a selected-file allowlist, which is narrower than automatic
 filesystem traversal under a permitted root. Optional CLI directory discovery would
-need explicit allowed-root authorization and additional containment tests. Globs,
-quoted names and explicit root selection remain future
-work. No authoring feature is enabled by retaining source text or resolving includes.
+need explicit allowed-root authorization and additional containment tests. The wildcard cases compare same-day posting order across `*` and `?` matches.
+Ledger rejects the directory wildcard example accepted by hledger. Both tools
+reject missing matches and quoted patterns. Explicit root selection remains
+future work. No authoring feature is enabled by retaining source text or resolving includes.
 
 ## Plain assertions and explicit reference differences
 

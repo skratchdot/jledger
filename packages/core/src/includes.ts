@@ -1,3 +1,4 @@
+import { compareNames } from './name-order.js';
 import type { Diagnostic, Source } from './index.js';
 import { scanJournalLines } from './syntax.js';
 
@@ -15,6 +16,7 @@ export interface IncludeEdge {
   end: number;
 }
 export interface IncludeGraph {
+  hasWildcardIncludes?: true;
   entryPoints: string[];
   edges: IncludeEdge[];
   diagnostics: Diagnostic[];
@@ -37,6 +39,59 @@ function virtualPath(base: string[], path: string): string | null {
     } else parts.push(part);
   }
   return parts.length ? parts.join('/') : null;
+}
+
+// Match Unicode characters within one path segment. Only the most recent
+// star can need more characters. Bound retries across the entire bundle.
+function matchSegment(
+  pattern: string[],
+  name: string,
+  budget: { remaining: number },
+) {
+  if (name.startsWith('.') && pattern[0] !== '.') return false;
+  const chars = [...name];
+  let i = 0,
+    j = 0,
+    star = -1,
+    retry = 0;
+  while (j < chars.length) {
+    if (--budget.remaining < 0) return false;
+    if (pattern[i] === '*') {
+      star = i++;
+      retry = j;
+    } else if (pattern[i] === '?' || pattern[i] === chars[j]) {
+      i++;
+      j++;
+    } else if (star >= 0) {
+      i = star + 1;
+      j = ++retry;
+    } else return false;
+  }
+  return (
+    i === pattern.length || (i === pattern.length - 1 && pattern[i] === '*')
+  );
+}
+
+function expandPattern(
+  key: string,
+  paths: Map<string, Source>,
+  budget: { remaining: number },
+) {
+  budget.remaining -= key.length;
+  if (budget.remaining < 0) return [];
+  const pattern = key.split('/').map((segment) => [...segment]);
+  const matches: string[] = [];
+  for (const path of paths.keys()) {
+    budget.remaining -= path.length;
+    if (budget.remaining < 0) break;
+    const segments = path.split('/');
+    if (
+      segments.length === pattern.length &&
+      segments.every((part, i) => matchSegment(pattern[i]!, part, budget))
+    )
+      matches.push(path);
+  }
+  return matches.sort(compareNames).map((path) => paths.get(path)!);
 }
 
 /**
@@ -94,6 +149,7 @@ export function resolveIncludes(sources: readonly Source[]): IncludeGraph {
   }
   if (graph.diagnostics.length) return graph;
   let directiveCount = 0;
+  const budget = { remaining: 16 * 1024 * 1024 };
   const incoming = new Set<string>();
   const outgoing = new Map<string, IncludeEdge[]>();
   for (const source of sources) {
@@ -114,20 +170,34 @@ export function resolveIncludes(sources: readonly Source[]): IncludeGraph {
         return graph;
       }
       const target = content.slice('include'.length).trim();
+      const firstWildcard = target.search(/[*?]/);
+      const wildcard = firstWildcard >= 0;
       const comment = body.indexOf(';');
       if (
-        !/^[\p{L}\p{N}._/ -]+$/u.test(target) ||
+        !/^[\p{L}\p{N}._/*? -]+$/u.test(target) ||
+        target.includes('**') ||
+        (wildcard && /\/\.\.(?:\/|$)/.test(target.slice(firstWildcard))) ||
         (comment >= 0 && !/\s/.test(body[comment - 1] ?? ''))
       ) {
         error(
           source.name,
           node.line,
           'include-path',
-          'Use a literal unquoted relative path with letters, numbers, spaces, dots, slashes, underscores or hyphens. Globs, quoted paths, tabs and expansions are not supported.',
+          'Use an unquoted relative path. Only * and ? wildcards are supported. Put parent directory steps before wildcards.',
         );
         continue;
       }
       const base = virtualPath([], source.name)!.split('/').slice(0, -1);
+      if (wildcard) graph.hasWildcardIncludes = true;
+      if (wildcard && base.some((part) => /[*?]/.test(part))) {
+        error(
+          source.name,
+          node.line,
+          'include-path',
+          'A wildcard include requires a literal base directory.',
+        );
+        continue;
+      }
       const key = virtualPath(base, target);
       if (!key) {
         error(
@@ -144,11 +214,32 @@ export function resolveIncludes(sources: readonly Source[]): IncludeGraph {
       for (const [i, part] of targetParts.entries()) {
         if (part === '..') segments.pop();
         else if (part && part !== '.') segments.push(part);
+        if (wildcard && /[*?]/.test(part)) break;
         if (i < targetParts.length - 1 && !directories.has(segments.join('/')))
           missingDirectory = true;
       }
-      const child = missingDirectory ? undefined : paths.get(key);
-      if (!child) {
+      const literal = paths.get(key);
+      const children =
+        missingDirectory || /\/(?:\.)?$/.test(target)
+          ? []
+          : wildcard
+            ? expandPattern(key, paths, budget)
+            : literal
+              ? [literal]
+              : [];
+      if (
+        budget.remaining < 0 ||
+        graph.edges.length + children.length > MAX_INCLUDE_EDGES
+      ) {
+        error(
+          source.name,
+          node.line,
+          'include-limit',
+          'Too many include matches or wildcard comparisons.',
+        );
+        return graph;
+      }
+      if (!children.length) {
         error(
           source.name,
           node.line,
@@ -157,18 +248,20 @@ export function resolveIncludes(sources: readonly Source[]): IncludeGraph {
         );
         continue;
       }
-      const edge: IncludeEdge = {
-        from: source.name,
-        to: child.name,
-        line: node.line,
-        start: node.start,
-        end: node.end,
-      };
-      graph.edges.push(edge);
-      incoming.add(child.name);
-      const edges = outgoing.get(source.name) ?? [];
-      edges.push(edge);
-      outgoing.set(source.name, edges);
+      for (const child of children) {
+        const edge: IncludeEdge = {
+          from: source.name,
+          to: child.name,
+          line: node.line,
+          start: node.start,
+          end: node.end,
+        };
+        graph.edges.push(edge);
+        incoming.add(child.name);
+        const edges = outgoing.get(source.name) ?? [];
+        edges.push(edge);
+        outgoing.set(source.name, edges);
+      }
     }
   }
   graph.entryPoints = sources

@@ -2012,5 +2012,61 @@
       "hledger": true,
       "ledger": true
     }
+  },
+  {
+    "id": "include-glob-star",
+    "supported": true,
+    "sources": [
+      "include-glob-star.journal",
+      "wild-star/zeta.journal",
+      "wild-star/middle.journal",
+      "wild-star/alpha.journal"
+    ]
+  },
+  {
+    "id": "include-glob-question",
+    "supported": true,
+    "sources": [
+      "include-glob-question.journal",
+      "wild-question/3.journal",
+      "wild-question/2.journal",
+      "wild-question/10.journal",
+      "wild-question/1.journal"
+    ]
+  },
+  {
+    "id": "include-glob-directory",
+    "supported": true,
+    "sources": [
+      "include-glob-directory.journal",
+      "wild-directory/zeta/part.journal",
+      "wild-directory/middle/part.journal",
+      "wild-directory/alpha/part.journal"
+    ],
+    "referenceAcceptance": {
+      "ledger": false
+    }
+  },
+  {
+    "id": "include-glob-missing",
+    "supported": false,
+    "sources": ["include-glob-missing.journal", "wild-missing/alpha.journal"],
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": false
+    }
+  },
+  {
+    "id": "include-glob-quoted",
+    "supported": false,
+    "sources": [
+      "include-glob-quoted.journal",
+      "wild-quoted/zeta.journal",
+      "wild-quoted/alpha.journal"
+    ],
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": false
+    }
   }
 ]

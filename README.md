@@ -43,7 +43,7 @@ pnpm dev
 
 Import/drop one or more UTF-8 journals.
 Imports replace the currently open set; choose all files together. The current
-limit is 256 MiB total and 4,096 files. Literal relative includes resolve only
+limit is 256 MiB total and 4,096 files. Relative includes resolve only
 among selected files, including unquoted paths with spaces; select the root and
 every referenced journal together.
 For nested folders, choose **Import journal folder** where supported, preserving
@@ -52,7 +52,9 @@ A [progress indicator and Cancel import control](docs/imports.md) let you stop a
 pending replacement while keeping the open journal and its filters. Missing targets,
 cycles and ambiguous paths disable reports. Each explicit include counts
 the referenced file again, even if another directive names the same file.
-Globs, quoted include paths, and automatic disk/network discovery are not supported.
+Wildcards such as `include months/*.journal` match selected paths in name order.
+Check that you selected every expected file. Quoted paths, recursive patterns
+and automatic disk or network discovery remain unsupported.
 See [include resolution](docs/includes.md) for the supported path subset.
 The development server listens on all interfaces for cloud development; it serves
 only the app and synthetic demo, and never automatically reads `LEDGER_FILE`.

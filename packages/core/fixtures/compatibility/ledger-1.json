@@ -9274,5 +9274,146 @@
   },
   "implicit-repeating-cost": {
     "accepted": true
+  },
+  "include-glob-star": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-05-01",
+        "description": "alpha",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "alpha",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "middle",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "3"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "middle",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-3"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "zeta",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "zeta",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-6"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "6"
+      }
+    ]
+  },
+  "include-glob-question": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-05-01",
+        "description": "m1",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "m1",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "m2",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "3"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "m2",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-3"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "m3",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "m3",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "m10",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "m10",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-16"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "16"
+      }
+    ]
+  },
+  "include-glob-directory": {
+    "accepted": false
+  },
+  "include-glob-missing": {
+    "accepted": false
+  },
+  "include-glob-quoted": {
+    "accepted": false
   }
 }

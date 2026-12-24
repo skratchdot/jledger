@@ -37,6 +37,7 @@ export interface Summary {
   diagnostics: Diagnostic[];
   diagnosticCount: number;
   transactionCount: number;
+  hasWildcardIncludes?: boolean;
   hasVirtualPostings: boolean;
   accountCount: number;
   accountRollupCount: number;
@@ -170,6 +171,7 @@ export class JournalEngine {
       diagnostics: journal.diagnostics.slice(0, 200),
       diagnosticCount: journal.diagnostics.length,
       transactionCount: journal.transactions.length,
+      hasWildcardIncludes: !!journal.hasWildcardIncludes,
       hasVirtualPostings,
       accountCount: hierarchy.direct.length,
       accountRollupCount: hierarchy.inclusive.length,
