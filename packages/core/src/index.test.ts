@@ -68,7 +68,7 @@ describe('journal subset', () => {
     ['2023-02-29\n  a  1\n  b', 'date'],
     ['2024-01-01\n  a  0.1 USD\n  b  -0.2 USD', 'unbalanced'],
     ['2024-01-01\n  a\n  b', 'inference'],
-    ['2024-01-01\n  a  1 USD\n  b  -1 EUR', 'unbalanced'],
+    ['2024-01-01\n  a  1 USD\n  b  1 EUR', 'unbalanced'],
     ['2024-01-01\n  a  1 USD\n  b  1 EUR\n  c\n  d', 'inference'],
     ['2024-01-01\n  a  1 USD = 10 USD\n  b', 'balance-assertion'],
     ['2024-01-01\n  (a]  1 USD\n  b', 'account'],

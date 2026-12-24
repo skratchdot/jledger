@@ -28,6 +28,8 @@ const families: [string, RegExp][] = [
 ];
 
 const decisions: Record<string, string> = {
+  'implicit-repeating-cost':
+    'Rounding required. Specify an exact total cost for each priced posting.',
   'virtual-cross-group':
     'Ledger allows real and bracketed amounts to cancel each other. hledger balances them separately.',
   'virtual-unbalanced':

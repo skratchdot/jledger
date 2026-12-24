@@ -496,3 +496,12 @@ and a mixed residual. The mixed example settles the counterpart the next
 day to isolate the final balances in Ledger. Both tools reject the shortfall
 when every amount is specified. The inspector regression checks a 4 USD
 cash reduction, 3 EUR lunch at 1.25 USD per EUR and a 0.25 USD fee.
+
+## Implicit exchanges
+
+The exchange cases compare inferred cost kind, signed amount, commodity and
+posting position against hledger. The fixture manifest independently records
+whether a price was written. Both references accept a repeated first commodity
+whose unit price is two thirds. jledger requires exact prices and rejects that
+example. The ten-place cap follows the precision available in the pinned JSON
+capture. A reference may compute more digits internally.

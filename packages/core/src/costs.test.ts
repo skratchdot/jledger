@@ -118,3 +118,47 @@ it('balances a mixed counterpart in the price and remaining units', () => {
     { commodity: 'USD', quantity: '-6' },
   ]);
 });
+
+describe('implicit two-commodity exchanges', () => {
+  it.each([
+    ['A  3 EUR\nB  -4 USD', 'total', '4', 'USD'],
+    ['B  -4 USD\nA  3 EUR', 'total', '3', 'EUR'],
+    ['A  3 EUR\nB  -4 USD\nC  1 USD', 'total', '3', 'USD'],
+    ['A  -3 EUR\nB  -4 USD\nC  8 EUR', 'unit', '0.8', 'USD'],
+    ['A  1 EUR\nB  -1 USD\nC  1023 EUR', 'unit', '0.0009765625', 'USD'],
+    ['A  1.2 EUR\nB  -6.25 USD\nC  1.3 EUR', 'unit', '2.5', 'USD'],
+    ['A  1.2 EUR\nB  -50 USD\nC  1.3 EUR', 'unit', '20', 'USD'],
+  ])('infers an exact exchange for %s', (input, kind, quantity, commodity) => {
+    const journal = parse(input);
+    expect(journal.diagnostics).toEqual([]);
+    for (const posting of journal.transactions[0]!.postings) {
+      if (posting.amount.commodity === commodity)
+        expect(posting.cost).toBeUndefined();
+      else
+        expect(posting.cost).toEqual({
+          kind,
+          amount: { quantity, commodity },
+          inferred: true,
+        });
+    }
+  });
+  it.each([
+    'A  3 EUR\nB  -4 USD\nC  3 EUR',
+    'A  1 EUR\nB  -1 USD\nC  65535 EUR',
+    'A  1 EUR\nB  -1 USD\nC  1 USD',
+    'A  1 EUR @ 3 GBP\nB  -1 USD',
+  ])('requires explicit pricing for %s', (input) => {
+    const journal = parse(input);
+    expect(journal.diagnostics[0]?.code).toBe('unbalanced');
+    expect(() => balances(journal)).toThrow('reports are disabled');
+  });
+  it('uses each group independently and preserves assertions in original units', () => {
+    const journal = parse(
+      'A  3 EUR = 3 EUR\n[X]  -2 GBP\nB  -4 USD = -4 USD\n[Y]  4 CAD\n(M)  1 GBP',
+    );
+    expect(journal.diagnostics).toEqual([]);
+    expect(
+      journal.transactions[0]!.postings.map((p) => p.cost?.amount.commodity),
+    ).toEqual(['USD', 'CAD', undefined, undefined, undefined]);
+  });
+});

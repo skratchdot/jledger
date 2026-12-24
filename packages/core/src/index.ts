@@ -27,7 +27,7 @@ export type {
   AccountDeclaration,
   AccountClassification,
 } from './account-types.js';
-import { add, isZero, negate } from './decimal.js';
+import { add, exactUnitPrice, isZero, negate } from './decimal.js';
 import { scanJournalLines } from './syntax.js';
 import { resolveIncludes } from './includes.js';
 import { checkBalanceAssertions } from './assertions.js';
@@ -103,8 +103,8 @@ export interface Posting {
   date2Source?: Location;
   /** Original units used for reports and balance assertions. */
   amount: Amount;
-  /** Explicit @ or @@ annotation, used only for transaction balancing. */
-  cost?: { kind: 'unit' | 'total'; amount: Amount };
+  /** Used only for balancing. Inferred costs have no written price. */
+  cost?: { kind: 'unit' | 'total'; amount: Amount; inferred?: true };
   inferred: boolean;
   /** Part of a split assignment. Only its final amount carries the assertion. */
   assignmentPart?: boolean;
@@ -243,6 +243,33 @@ export function parseJournal(
     defaultCommodityFormat?: CommodityFormat;
     commodityFormats: Map<string, CommodityFormat>;
   }
+  // Price the first commodity in source order. A single posting can carry
+  // the exact total even when the unit price would have to be rounded.
+  function inferExchange(group: PendingPosting[], totals: Map<string, string>) {
+    if (totals.size !== 2 || group.some((p) => p.cost)) return false;
+    const [[units, net], [commodity, other]] = [...totals] as [
+      [string, string],
+      [string, string],
+    ];
+    if (
+      isZero(net) ||
+      isZero(other) ||
+      other.startsWith('-') === net.startsWith('-')
+    )
+      return false;
+    const priced = group.filter((p) => p.amount?.commodity === units);
+    const total = other.startsWith('-') ? negate(other) : other;
+    const single = priced.length === 1;
+    const quantity = single ? total : exactUnitPrice(total, net);
+    if (quantity === null) return false;
+    for (const p of priced)
+      p.cost = {
+        kind: single ? 'total' : 'unit',
+        inferred: true,
+        amount: { commodity, quantity },
+      };
+    return true;
+  }
   // Keep the source array intact while solving independent groups. Insert
   // split residuals next to the original posting even when groups interleave.
   function balanceGroup(current: PendingTransaction, group: PendingPosting[]) {
@@ -295,11 +322,14 @@ export function parseJournal(
           ...amounts.map((amount) => ({ ...omitted, amount })),
         );
       }
-    } else if ([...totals.values()].some((total) => !isZero(total))) {
+    } else if (
+      [...totals.values()].some((total) => !isZero(total)) &&
+      !inferExchange(group, totals)
+    ) {
       error(
         current.source,
         'unbalanced',
-        'Real and bracketed postings must each sum to zero per commodity after applying explicit costs.',
+        'Balance real and bracketed postings separately. Use explicit costs for exchanges with multiple priced postings.',
       );
       return false;
     }

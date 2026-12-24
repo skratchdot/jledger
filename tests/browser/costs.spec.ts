@@ -104,3 +104,26 @@ test('an assigned cash balance and a priced lunch infer only the fee', async ({
   await commodity.selectOption('EUR');
   await expect(totals).toContainText('3.00 EUR');
 });
+
+test('exchange details distinguish an inferred cost from the written amounts', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await page.getByLabel('Import journal files').setInputFiles({
+    name: 'exchange.journal',
+    mimeType: 'text/plain',
+    buffer: Buffer.from(`2026-01-02 Lunch
+  expenses:food  3 EUR
+  assets:cash  -4 USD
+`),
+  });
+  await page.getByLabel('Commodity', { exact: true }).selectOption('EUR');
+  await expect(page.getByLabel('Filtered totals')).toContainText('3.00 EUR');
+  await page.getByRole('button', { name: '· Lunch', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.locator('dd').first()).toContainText(
+    '3.00 EUR · inferred total cost 4.00 USD',
+  );
+  await expect(dialog.locator('dd').last()).toContainText('-4.00 USD');
+  await expect(dialog.locator('pre')).not.toContainText('@');
+});

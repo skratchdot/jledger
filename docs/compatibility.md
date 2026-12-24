@@ -25,7 +25,7 @@ marked high-precision fixtures use exact CSV evidence beyond the JSON limit.
 | Decimal quantities                                       | Exact signed integers and fractions with inferred or declared decimal punctuation                                                                                          |
 | Commodities                                              | Unquoted identifiers/symbols, no commodity, and a strict [quoted-name subset](quoted-commodities.md)                                                                       |
 | One omitted amount                                       | One exact residual per nonzero commodity after costs                                                                                                                       |
-| Explicit multi-commodity postings                        | Accepted only if each commodity independently sums to zero                                                                                                                 |
+| Explicit multi-commodity postings                        | Balance by commodity after explicit costs or a supported [implicit exchange](#implicit-exchanges)                                                                          |
 | Payee and tag declarations                               | Names and file locations retained in source order. No strict declaration checking.                                                                                         |
 | Line comments, inline semicolon comments, block comments | Accepted; original source retained; no general tag query semantics                                                                                                         |
 | Simple `account NAME` declarations                       | Account type tags with inheritance and child overrides; see [supported subset](account-types.md); no declaration enforcement                                               |
@@ -164,6 +164,27 @@ at 100 USD, assigning cash to 96 USD and buying 3 EUR at 1.25 USD leaves
 Costs on the assignment target itself are unsupported.
 An earlier omitted counterpart within the assigned scope is ambiguous.
 Ambiguous or unbalanced assignments disable reports.
+
+## Implicit exchanges
+
+```journal
+2026-01-02 Lunch
+  expenses:food  3 EUR
+  assets:cash   -4 USD
+```
+
+With exactly two commodities, opposite nonzero net amounts and no omitted
+amounts or written prices in a balancing group, the first commodity carries
+the inferred cost. Here the total cost is exactly 4 USD. The explorer labels
+the inference and preserves the original journal. Balances and assertions
+still use 3 EUR and −4 USD.
+
+When the first commodity occurs more than once, all of its postings use
+the same unit price. The quotient must be exact within ten decimal places.
+For repeating or finer rates, supply explicit costs that balance exactly.
+Use explicit prices for assignment transactions and groups containing more
+than two commodities. If a counterpart is omitted, the parser infers its
+amounts in each commodity before considering any implicit exchange.
 
 ## Virtual postings
 

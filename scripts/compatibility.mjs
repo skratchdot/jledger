@@ -339,7 +339,7 @@ for (const tool of tools) {
         );
       }
       if (fixture.costs && tool.name === 'hledger') {
-        assert(costs.length, 'Expected explicit costs in ' + fixture.id);
+        assert(costs.length, 'Expected costs in ' + fixture.id);
         entry.costs = costs;
       }
       let exactStyles;
