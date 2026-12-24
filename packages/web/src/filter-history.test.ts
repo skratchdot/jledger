@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   createFilterHistory,
+  clearAdvancedFilter,
+  emptyAdvancedFilters,
+  hasAdvancedFilters,
+  snapshotFilters,
   sameFilters,
   filterHistoryReducer as reduce,
   FILTER_EDIT_GROUP_MS,
@@ -55,6 +59,67 @@ describe('bounded report filter history', () => {
     const undone = reduce(all, { type: 'undo' });
     expect(undone.present.realOnly).toBe(true);
     expect(reduce(undone, { type: 'redo' }).present.realOnly).toBe(false);
+  });
+  it('applies presets without leaving previous advanced fields active', () => {
+    const scope = {
+      ...initial,
+      payee: 'Tea Shop',
+      description: 'Lunch',
+      source: '2025/main.journal',
+      excludeAccount: 'expenses:office',
+      minimum: '-12.000000000000000001',
+      maximum: '0',
+      tag: { name: 'project', value: 'trip' },
+    };
+    const preset = snapshotFilters(scope);
+    expect(preset.tag).not.toBe(scope.tag);
+    expect(sameFilters(preset, scope)).toBe(true);
+    expect(hasAdvancedFilters(preset)).toBe(true);
+    const current = createFilterHistory(scope);
+    expect(edit(current, preset)).toBe(current);
+    const cleared = edit(current, snapshotFilters(initial));
+    expect(hasAdvancedFilters(cleared.present)).toBe(false);
+    expect(sameFilters(cleared.present, initial)).toBe(true);
+    expect(reduce(cleared, { type: 'undo' }).present).toEqual(scope);
+    expect(edit(current, emptyAdvancedFilters).present).toMatchObject(
+      emptyAdvancedFilters,
+    );
+  });
+  it.each(['payee', 'description', 'source', 'excludeAccount'] as const)(
+    'edits, groups and clears %s without touching the other fields',
+    (key) => {
+      const base = createFilterHistory({ ...initial, minimum: '0' });
+      const first = edit(base, { [key]: 'a' }, 0, key);
+      const second = edit(first, { [key]: 'ab' }, 100, key);
+      expect(second.past).toHaveLength(1);
+      const cleared = edit(second, clearAdvancedFilter(key));
+      expect(sameFilters(cleared.present, base.present)).toBe(true);
+      expect(reduce(cleared, { type: 'undo' }).present[key]).toBe('ab');
+    },
+  );
+  it('clears both amount bounds together and compares tag fields by value', () => {
+    const scope = {
+      ...initial,
+      minimum: '-0.01',
+      maximum: '1',
+      tag: { name: 'project' },
+    };
+    const state = createFilterHistory(scope);
+    expect(edit(state, { tag: { name: 'project' } })).toBe(state);
+    expect(edit(state, { tag: { name: 'project', value: '' } })).not.toBe(
+      state,
+    );
+    const cleared = edit(state, clearAdvancedFilter('amount'));
+    expect(cleared.present).toMatchObject({
+      minimum: '',
+      maximum: '',
+      tag: { name: 'project' },
+    });
+    expect(hasAdvancedFilters(cleared.present)).toBe(true);
+    expect(
+      hasAdvancedFilters(edit(cleared, clearAdvancedFilter('tag')).present),
+    ).toBe(false);
+    expect(reduce(cleared, { type: 'undo' }).present).toEqual(scope);
   });
   it('groups consecutive typing without losing the starting scope', () => {
     let state = createFilterHistory(initial);

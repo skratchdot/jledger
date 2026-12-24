@@ -27,7 +27,7 @@ marked high-precision fixtures use exact CSV evidence beyond the JSON limit.
 | One omitted amount                                       | One exact residual per nonzero commodity after costs                                                                                                                       |
 | Explicit multi-commodity postings                        | Balance by commodity after explicit costs or a supported [implicit exchange](#implicit-exchanges)                                                                          |
 | Payee and tag declarations                               | Names and file locations retained in source order. No strict declaration checking.                                                                                         |
-| Line comments, inline semicolon comments, block comments | Accepted; original source retained; no general tag query semantics                                                                                                         |
+| Line comments, inline semicolon comments, block comments | Accepted; original source retained; exact tag filters supported                                                                                                            |
 | Simple `account NAME` declarations                       | Account type tags with inheritance and child overrides; see [supported subset](account-types.md); no declaration enforcement                                               |
 | Multiple independently selected files                    | Supported; no inference across file boundaries                                                                                                                             |
 | Includes                                                 | Selected relative paths, including spaces and component wildcards `*` and `?`; see [include policy](includes.md)                                                           |
@@ -249,7 +249,9 @@ A payee declaration runs to the first semicolon. A tag name is one token,
 so put whitespace before a trailing comment. Declarations are informational.
 The parser retains duplicates and locations through includes, accepts
 undeclared names and rejects unsupported indented rules. Strict name checking
-and tag queries remain outside this subset.
+remains outside this subset. [More filters](explorer-filters.md#more-filters)
+matches exact tag names and optional values on transactions, postings and
+inherited account declarations.
 
 ### Attached tags
 

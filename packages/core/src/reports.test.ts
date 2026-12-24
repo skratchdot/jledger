@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest';
 import {
   add,
+  amountRangeError,
+  InvalidAmountRangeError,
   createReportIndex,
   matchesPosting,
   parseJournal,
@@ -250,4 +252,24 @@ it('keeps the tag text while moving only the dated posting into February', async
       account: 'assets:cash',
     }))!.matches,
   ).toEqual([0]);
+});
+
+it('checks exact decimal ranges without normalizing invalid input or treating zero as empty', async () => {
+  expect(amountRangeError('', undefined)).toBe('');
+  expect(amountRangeError('+1.0', '1.00')).toBe('');
+  expect(
+    amountRangeError('9007199254740993.000000000000000001', '9007199254740993'),
+  ).toMatch(/must not exceed/);
+  for (const minimum of ['1e6', 'NaN', '-', '0.', '0,5']) {
+    expect(amountRangeError(minimum)).not.toBe('');
+    await expect(query({ minimum })).rejects.toBeInstanceOf(
+      InvalidAmountRangeError,
+    );
+  }
+  expect((await query({ maximum: '0', account: 'expenses' })).matches).toEqual([
+    3,
+  ]);
+  expect((await query({ minimum: '', maximum: '' })).matches).toEqual(
+    (await query({})).matches,
+  );
 });

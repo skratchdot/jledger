@@ -1,3 +1,4 @@
+import { compare } from './decimal.js';
 import {
   effectivePostingDate,
   effectivePostingStatus,
@@ -15,6 +16,13 @@ export interface Filters {
   status: string;
   /** Exclude parenthesized and bracketed postings from report and register matches. */
   realOnly?: boolean;
+  payee?: string | undefined;
+  description?: string | undefined;
+  source?: string | undefined;
+  excludeAccount?: string | undefined;
+  minimum?: string | undefined;
+  maximum?: string | undefined;
+  tag?: { name: string; value?: string } | undefined;
 }
 export type PostingFilters = Pick<
   Filters,
@@ -25,6 +33,9 @@ export type PostingFilters = Pick<
   | 'dateTo'
   | 'status'
   | 'realOnly'
+  | 'excludeAccount'
+  | 'minimum'
+  | 'maximum'
 >;
 
 function isIsoDate(value: string): boolean {
@@ -33,6 +44,20 @@ function isIsoDate(value: string): boolean {
   return (
     !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value
   );
+}
+
+export class InvalidAmountRangeError extends RangeError {}
+
+/** Signed, inclusive bounds in original units. A cleared input removes that bound. */
+export function amountRangeError(minimum?: string, maximum?: string): string {
+  const decimal = /^[+-]?\d+(?:\.\d+)?$/;
+  if (minimum && !decimal.test(minimum))
+    return 'Enter a decimal minimum amount, such as -12.50.';
+  if (maximum && !decimal.test(maximum))
+    return 'Enter a decimal maximum amount, such as 12.50.';
+  if (minimum && maximum && compare(minimum, maximum) > 0)
+    return 'Minimum amount must not exceed maximum amount.';
+  return '';
 }
 
 export class InvalidDateRangeError extends Error {
@@ -78,6 +103,8 @@ export function matchesPosting(
     (filters.realOnly && posting.virtual) ||
     posting.amount.commodity !== filters.commodity ||
     !matchesAccount(posting.account, filters.account) ||
+    (filters.excludeAccount &&
+      matchesAccount(posting.account, filters.excludeAccount)) ||
     (filters.status !== 'all' &&
       effectivePostingStatus(posting, transactionStatus) !== filters.status)
   )
@@ -86,7 +113,10 @@ export function matchesPosting(
   return (
     (!filters.month || date.startsWith(filters.month)) &&
     (!filters.dateFrom || date >= filters.dateFrom) &&
-    (!filters.dateTo || date <= filters.dateTo)
+    (!filters.dateTo || date <= filters.dateTo) &&
+    (!filters.minimum ||
+      compare(posting.amount.quantity, filters.minimum) >= 0) &&
+    (!filters.maximum || compare(posting.amount.quantity, filters.maximum) <= 0)
   );
 }
 

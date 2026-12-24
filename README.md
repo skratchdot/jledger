@@ -125,7 +125,8 @@ installation is a later milestone.
   lookup in core. [Finances](docs/reporting.md#finances-in-the-explorer) shows monthly cash flow, closing balances and
   net assets. Income and spending stay in original units.
 - Interactive expense categories and monthly charts, plus inclusive [date ranges](docs/explorer-filters.md), status, commodity,
-  account, and text filters. [Posting status](docs/posting-status.md) overrides
+  account, and text filters. [More filters](docs/explorer-filters.md#more-filters) adds payee, description, source file,
+  account exclusions, exact amount bounds and tags. [Posting status](docs/posting-status.md) overrides
   transaction status, with inheritance explained in details. Income/spending follows [journal account types](docs/account-types.md),
   with inherited declarations, child overrides, and English-name defaults.
   Transaction details explain the classification source.

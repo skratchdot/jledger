@@ -5,7 +5,11 @@ import {
   type StatementRequest,
 } from './journal-engine';
 import { InvalidDateRangeError } from './report-filters';
-import { MAX_JOURNAL_SOURCES, type Source } from '@jledger/core';
+import {
+  MAX_JOURNAL_SOURCES,
+  type Source,
+  InvalidAmountRangeError,
+} from '@jledger/core';
 
 export type ImportProgress =
   | { phase: 'reading'; completed: number; total: number }
@@ -182,7 +186,11 @@ self.onmessage = async (event: MessageEvent<Request>) => {
     self.postMessage({
       type: 'error',
       code:
-        error instanceof InvalidDateRangeError ? 'date-range' : 'processing',
+        error instanceof InvalidDateRangeError
+          ? 'date-range'
+          : error instanceof InvalidAmountRangeError
+            ? 'amount-range'
+            : 'processing',
       id: 'id' in request ? request.id : 0,
       message:
         error instanceof Error

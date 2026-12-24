@@ -3,7 +3,45 @@ import type { Filters } from './report-filters';
 
 export const FILTER_HISTORY_LIMIT = 50;
 export const FILTER_EDIT_GROUP_MS = 750;
-const keys: (keyof Filters)[] = [
+export const emptyAdvancedFilters = {
+  payee: '',
+  description: '',
+  source: '',
+  excludeAccount: '',
+  minimum: '',
+  maximum: '',
+  tag: undefined,
+} satisfies Partial<Filters>;
+
+export type AdvancedFilterChip =
+  | 'payee'
+  | 'description'
+  | 'source'
+  | 'excludeAccount'
+  | 'amount'
+  | 'tag';
+
+export function clearAdvancedFilter(key: AdvancedFilterChip): Partial<Filters> {
+  if (key === 'tag') return { tag: undefined };
+  if (key === 'amount') return { minimum: '', maximum: '' };
+  return { [key]: '' };
+}
+
+const advancedFields = [
+  'payee',
+  'description',
+  'source',
+  'excludeAccount',
+  'minimum',
+  'maximum',
+] as const;
+export function hasAdvancedFilters(filters: Filters) {
+  return (
+    Boolean(filters.tag) || advancedFields.some((key) => Boolean(filters[key]))
+  );
+}
+
+const textFields = [
   'query',
   'account',
   'month',
@@ -11,12 +49,27 @@ const keys: (keyof Filters)[] = [
   'dateTo',
   'commodity',
   'status',
-  'realOnly',
-];
+  ...advancedFields,
+] as const;
 
-/** Omitted realOnly and false both include virtual postings. */
+/** A preset is applied as a patch, so it must explicitly reset absent fields. */
+export function snapshotFilters(filters: Filters): Filters {
+  return {
+    ...emptyAdvancedFilters,
+    ...filters,
+    realOnly: filters.realOnly ?? false,
+    tag: filters.tag ? { ...filters.tag } : undefined,
+  };
+}
+
+/** Compare values rather than object identity. Omitted fields use their defaults. */
 export function sameFilters(left: Filters, right: Filters) {
-  return keys.every((key) => (left[key] ?? false) === (right[key] ?? false));
+  return (
+    (left.realOnly ?? false) === (right.realOnly ?? false) &&
+    left.tag?.name === right.tag?.name &&
+    left.tag?.value === right.tag?.value &&
+    textFields.every((key) => (left[key] ?? '') === (right[key] ?? ''))
+  );
 }
 
 export interface FilterHistory {

@@ -64,7 +64,7 @@ the [streaming parser](parser.md). Extract fields as needed for each feature.
    Keep full descriptions searchable.
 9. **Implemented — [attached tags](compatibility.md#attached-tags).**
    Resolve inherited pairs in the worker. Preserve duplicate local tags and
-   exact source locations. Add tag filters during structured query work.
+   exact source locations. Filter by tag name and optional value from More filters.
 
 10. **Implemented — assignments with priced counterparts.** Keep the original
     foreign units for account balances and infer the cash residual at cost.

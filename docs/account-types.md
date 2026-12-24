@@ -36,7 +36,7 @@ continuation context. The first exact `type:` tag wins across comma-separated
 tags and continuation lines. The keys `Type:` and `type :` have no classification
 effect. Text inside another tag's value, such as `note: type:X`, is ignored.
 An invalid first type value still disables reports, even if followed by a valid
-one. General tag queries and account declaration enforcement are not implemented.
+one. Account declarations remain optional. Use More filters to match inherited tags.
 
 | Code | Accepted word (case-insensitive) | Classification          |
 | ---- | -------------------------------- | ----------------------- |

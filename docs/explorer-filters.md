@@ -26,6 +26,40 @@ and **Finances** use the full journal regardless of this checkbox. Clear the
 **Real postings only** chip to include virtual postings again without changing
 the date range or other filters.
 
+## More filters
+
+Expand **More filters** on Overview to narrow the register and reports. The same
+filters apply to the previous period in comparisons.
+
+- **Payee** matches a complete payee, ignoring case. For `Store | Lunch special`,
+  enter `store`. This excludes `Store North`. With no pipe, the whole description
+  is the payee.
+- **Description** looks for text anywhere in the full description, ignoring case.
+  In the example above, `lunch` matches the note after the pipe.
+- **Source file** selects the journal file containing the transaction. For a
+  transaction from an included file, select that file.
+- **Exclude account** skips the named account and its descendants. Use the
+  canonical account name with its original case. Excluding `expenses:food`
+  skips `expenses:food:cafe` but keeps `expenses:fees` in the same transaction.
+- **Minimum amount** and **Maximum amount** are inclusive signed posting amounts
+  in the selected commodity. Use a decimal point and omit the commodity. Enter
+  `2.10` in both fields for exactly 2.10, or set the maximum to `-5` to find
+  postings of −5 or less. Leave either field blank for an open bound.
+- **Tag name** matches a transaction tag or a tag on the matching posting,
+  including tags inherited from its account hierarchy. Add **Tag value** for
+  an exact value or leave it blank for any value. Both fields are case-sensitive.
+
+All posting conditions must hold on the same posting. For example, if a tagged
+food posting is 2.11 USD and a separate untagged fee is 2.10 USD, filtering for
+the food tag and exactly 2.10 USD excludes the transaction. A transaction-level
+tag applies to every posting, so the fee would match if the tag were on the header.
+
+Closing **More filters** keeps its restrictions active. Use **Clear advanced filters**
+to remove them while keeping the main search, date and other controls. The amount
+chip clears both bounds together. The tag chip clears both name and value.
+Invalid decimal inputs or a minimum above the maximum hide reports until corrected
+or cleared.
+
 ## Month shortcuts and clearing
 
 Selecting a month in the dropdown or monthly chart replaces the date range with
@@ -33,8 +67,8 @@ that month's first and last days. Clicking the selected chart month again clears
 the date scope. Leap years are handled explicitly by UTC calendar operations.
 Editing either date clears the month shortcut so no hidden month restriction remains.
 
-**Clear dates** removes both bounds and the month shortcut while retaining text,
-account, commodity, status and real-only choices. **Clear filters** also resets the other
+**Clear dates** removes both bounds and the month shortcut while retaining
+all other filters, including the settings in **More filters**. **Clear filters** also resets the other
 optional filters. Successful imports, demo selection, closing journals and local
 reload reset the unchanged optional filters, including the date range. Values
 changed during an import remain in place except for Real postings only, which
@@ -158,7 +192,7 @@ perform money arithmetic, export data, or persist financial information.
 ## Visible scope and saved filters
 
 Active filter chips show search text, an account and its descendants, dates/month,
-effective posting status, the real-only setting and the selected commodity. Clear one optional chip without
+effective posting status, the real-only setting, advanced filters and the selected commodity. Clear one optional chip without
 changing the others. Removing a chip returns keyboard focus to the relevant
 control, such as From for dates or the checkbox for real postings.
 Dates are one scope: clearing that chip removes both bounds
@@ -166,8 +200,8 @@ and any month shortcut. The commodity chip is informational because report total
 always use one selected commodity; use the dropdown to change it.
 
 Expand **Saved filters**, enter a name, and choose **Save current filters** (or
-press Enter in the name field). Each preset snapshots all eight filter fields:
-search, account, month shortcut, From, Through, commodity, status and the real-only setting. Applying it
+press Enter in the name field). Each preset saves the search, account, month shortcut,
+date bounds, commodity, status, real-only setting and all fields in **More filters**. Applying it
 restores the whole scope together, including the effective selected commodity,
 then runs the existing worker query. Editing or clearing filters does not change
 the saved snapshot. Matching presets indicate their active state. View selection
@@ -196,13 +230,12 @@ the selected commodity.
 ## Undo and redo filter changes
 
 Use **Undo** and **Redo** in **Filter history** to restore recent report scopes.
-Each step restores all eight fields together: search, account, month shortcut,
-From, Through, commodity, effective posting status and the real-only setting. Month shortcuts, chart/account
+Each step restores the full filter scope, including **More filters**. Month shortcuts, chart/account
 clicks, clearing filters/chips and applying a named preset are single steps, so
 undoing a month selection also restores its date bounds. Month comparisons are
 recomputed from the restored scope by the worker.
 
-Consecutive edits in the same search/date field group while they are no more than
+Consecutive edits in the same search, date or advanced text field group while they are no more than
 750 ms apart. A pause or another filter action starts a new step. A typing group
 that returns to its starting scope disappears from history. No-op changes do not
 add entries. A new change after Undo discards the redo branch. Up to 50 recent

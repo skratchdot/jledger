@@ -9,13 +9,16 @@ import {
   assertValid,
   splitDescription,
   type Journal,
+  type Posting,
+  type Transaction,
   type Tag,
 } from './index.js';
 import {
   dateRangeError,
   InvalidDateRangeError,
   matchesPosting,
-  matchesAccount,
+  amountRangeError,
+  InvalidAmountRangeError,
   monthBounds,
   previousPeriodFilters,
   type Filters,
@@ -49,14 +52,14 @@ export interface Report {
 }
 
 /** Structured restrictions apply equally to the requested and previous periods. */
-export interface ReportQuery extends Filters {
-  payee?: string;
-  description?: string;
-  source?: string;
-  excludeAccount?: string;
-  minimum?: string;
-  maximum?: string;
-  tag?: { name: string; value?: string };
+export type ReportQuery = Filters;
+
+type TagFilter = NonNullable<Filters['tag']>;
+function hasTag(tags: readonly Tag[] | undefined, tag: TagFilter) {
+  return tags?.some(
+    (t) =>
+      t.name === tag.name && (tag.value === undefined || tag.value === t.value),
+  );
 }
 
 export interface QueryControl {
@@ -91,6 +94,33 @@ export function createReportIndex(journal: Journal) {
 
   const availableMonths = [...months].sort();
   let resolveTags: ReturnType<typeof createPostingTagResolver> | undefined;
+  // Both report accumulation and on-demand previews resolve the same posting
+  // predicates, including tags inherited from declarations in this journal.
+  function matchesScope(
+    p: Posting,
+    t: Transaction,
+    filters: Filters,
+    requiredTag: TagFilter | undefined,
+  ) {
+    if (!matchesPosting(p, t.date, filters, t.status)) return false;
+    if (!requiredTag) return true;
+    resolveTags ??= createPostingTagResolver(journal);
+    return !!hasTag(resolveTags(p), requiredTag);
+  }
+
+  function postingPreview(id: number, filters: Filters, limit: number) {
+    const t = journal.transactions[id]!;
+    const requiredTag =
+      filters.tag && !hasTag(t.tags, filters.tag) ? filters.tag : undefined;
+    const indices: number[] = [];
+    let count = 0;
+    for (let i = 0; i < t.postings.length; i++) {
+      if (!matchesScope(t.postings[i]!, t, filters, requiredTag)) continue;
+      if (count++ < limit) indices.push(i);
+    }
+    return { indices, count };
+  }
+
   async function query(
     request: ReportQuery,
     control: QueryControl = {},
@@ -98,23 +128,9 @@ export function createReportIndex(journal: Journal) {
     // A caller may reuse and edit a query object while a worker yields.
     const filters = { ...request };
     const tag = request.tag ? { ...request.tag } : undefined;
-    const hasTag = (tags: readonly Tag[] | undefined) =>
-      tags?.some(
-        (t) =>
-          t.name === tag!.name &&
-          (tag!.value === undefined || tag!.value === t.value),
-      );
-    if (tag) resolveTags ??= createPostingTagResolver(journal);
     if (filters.month) monthBounds(filters.month);
-    const { minimum, maximum } = filters;
-    if (minimum !== undefined) compare(minimum, '0');
-    if (maximum !== undefined) compare(maximum, '0');
-    if (
-      minimum !== undefined &&
-      maximum !== undefined &&
-      compare(minimum, maximum) > 0
-    )
-      throw new RangeError('Minimum amount must not exceed maximum amount.');
+    const invalidAmount = amountRangeError(filters.minimum, filters.maximum);
+    if (invalidAmount) throw new InvalidAmountRangeError(invalidAmount);
     const description = filters.description?.toLowerCase();
     const payee = filters.payee?.toLowerCase();
     const invalidRange = dateRangeError(filters.dateFrom, filters.dateTo);
@@ -149,24 +165,14 @@ export function createReportIndex(journal: Journal) {
         splitDescription(t.description).payee.toLowerCase() !== payee
       )
         continue;
-      const requiresPostingTag = tag && !hasTag(t.tags);
+      const requiredTag = tag && !hasTag(t.tags, tag) ? tag : undefined;
       let currentMatches = false;
       let previousMatches = false;
       for (const p of t.postings) {
-        const inCurrent = matchesPosting(p, t.date, filters, t.status);
+        const inCurrent = matchesScope(p, t, filters, requiredTag);
         const inPrevious =
-          previous && matchesPosting(p, t.date, previous, t.status);
+          previous && matchesScope(p, t, previous, requiredTag);
         if (!inCurrent && !inPrevious) continue;
-        if (
-          filters.excludeAccount &&
-          matchesAccount(p.account, filters.excludeAccount)
-        )
-          continue;
-        if (minimum !== undefined && compare(p.amount.quantity, minimum) < 0)
-          continue;
-        if (maximum !== undefined && compare(p.amount.quantity, maximum) > 0)
-          continue;
-        if (requiresPostingTag && !hasTag(resolveTags!(p))) continue;
         if (inCurrent) currentMatches = true;
         if (inPrevious) previousMatches = true;
         const type = classify(p.account).type;
@@ -261,6 +267,7 @@ export function createReportIndex(journal: Journal) {
   }
   return {
     query,
+    postingPreview,
     classify,
     months: availableMonths,
     commodities: [...commodities].sort(),

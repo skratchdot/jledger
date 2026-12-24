@@ -490,3 +490,90 @@ it('discards a yielded query when a new journal replaces the index', async () =>
   expect(engine.rows(0, 5)).toEqual([]);
   expect((await engine.query(filters))?.spending).toBe('2');
 });
+
+describe('structured report windows', () => {
+  const source = {
+    name: 'lunch.journal',
+    text: `account expenses:food  ; team: home
+2024-01-01 Store | lunch
+  expenses:food  0.20 USD
+  assets:cash
+2024-02-01 Store | lunch
+  expenses:tax  0.20 USD
+  expenses:food:soup  0.10 USD
+  expenses:food:drink  0.20 USD
+  expenses:food:tip  0.20 USD
+  expenses:food:rice  0.20 USD
+  expenses:food:fruit  0.20 USD
+  expenses:food:cake  0.20 USD
+  assets:cash
+2024-02-01 Store | receipt  ; team: home
+  expenses:tax  0.20 USD
+  assets:cash  ; flag:
+`,
+  };
+  it('projects the first three matching postings from the completed query, without tag copies or losing detail', async () => {
+    const engine = new JournalEngine();
+    expect(engine.load([source]).diagnostics).toEqual([]);
+    const request = {
+      ...filters,
+      source: source.name,
+      month: '2024-02',
+      payee: 'store',
+      description: 'LUN',
+      tag: { name: 'team', value: 'home' },
+      excludeAccount: 'expenses:food:tip',
+      minimum: '0.1000000000000000001',
+      maximum: '0.20',
+    };
+    const pending = engine.query(request);
+    request.tag.value = 'changed';
+    request.minimum = '1';
+    expect(await pending).toMatchObject({
+      count: 1,
+      spending: '0.80',
+      comparison: { count: 1, spending: '0.20' },
+    });
+    const row = engine.rows(0, 1)[0]!;
+    expect(row.matchingPostingIndices).toEqual([2, 4, 5]);
+    expect(row.matchingPostingCount).toBe(4);
+    expect(row.postings.map((p) => p.account)).toEqual([
+      'expenses:food:drink',
+      'expenses:food:rice',
+      'expenses:food:fruit',
+    ]);
+    expect(row.postings.every((p) => !p.tags)).toBe(true);
+    expect(engine.detail(row.id)?.postings).toHaveLength(8);
+  });
+  it('distinguishes posting-only, transaction-wide and inherited tag matches', async () => {
+    const engine = new JournalEngine();
+    engine.load([source]);
+    await engine.query({
+      ...filters,
+      description: 'receipt',
+      tag: { name: 'team' },
+    });
+    expect(engine.rows(0, 1)[0]?.matchingPostingIndices).toEqual([0, 1]);
+    await engine.query({ ...filters, tag: { name: 'flag', value: '' } });
+    expect(engine.rows(0, 1)[0]?.matchingPostingIndices).toEqual([1]);
+    await engine.query({ ...filters, tag: { name: 'team', value: 'HOME' } });
+    expect(engine.rows(0, 1)).toEqual([]);
+  });
+  it('clears invalid amount windows, rejects stale responses and recovers on the next valid range', async () => {
+    const engine = new JournalEngine();
+    engine.load([source]);
+    await engine.query(filters);
+    const stale = engine.query({ ...filters, minimum: '0' });
+    await expect(engine.query({ ...filters, maximum: '1e3' })).rejects.toThrow(
+      'maximum amount',
+    );
+    expect(await stale).toBeNull();
+    expect(engine.rows(0, 10)).toEqual([]);
+    expect(
+      await engine.query({ ...filters, minimum: '-0.20', maximum: '-0.20' }),
+    ).toMatchObject({ count: 2 });
+    expect(engine.rows(0, 10).map((row) => row.matchingPostingIndices)).toEqual(
+      [[1], [1]],
+    );
+  });
+});
