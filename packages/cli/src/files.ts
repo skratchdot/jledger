@@ -113,9 +113,10 @@ export async function readSources(files: string[]): Promise<Source[]> {
 }
 
 /** Capture one local calendar year for the entire check or balance command. */
-export async function readJournal(files: string[]) {
+export async function readJournal(files: string[], strictAccounts = false) {
   const sources = await readSources(files);
   return parseJournal(sources, {
+    strictAccounts,
     defaultYear: String(new Date().getFullYear()).padStart(4, '0'),
   });
 }

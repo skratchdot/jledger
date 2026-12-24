@@ -66,6 +66,7 @@ From the repository root:
 
 ```sh
 pnpm jledger -f packages/examples/demo.journal check
+pnpm jledger -f packages/examples/demo.journal check --strict-accounts
 pnpm jledger -f packages/examples/demo.journal balance
 pnpm jledger -f packages/examples/demo.journal server
 # The equivalent after building:

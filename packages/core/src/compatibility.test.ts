@@ -57,6 +57,17 @@ describe('compatibility corpus v1 (captured hledger 1.52 / Ledger 3.3.2)', () =>
         return;
       }
       expect(journal.diagnostics).toEqual([]);
+      if (fixture.strictAccounts) {
+        const strict = parseJournal(journal.sources, { strictAccounts: true });
+        const reference = hledger[fixture.id as keyof typeof hledger];
+        expect('strictAccounts' in reference && reference.strictAccounts).toBe(
+          strict.diagnostics.length === 0,
+        );
+        if (strict.diagnostics.length) {
+          expect(strict.diagnostics[0]?.code).toBe('undeclared-account');
+          expect(() => balances(strict)).toThrow('reports are disabled');
+        }
+      }
       if (fixture.prices) {
         const expected = hledger[fixture.id as keyof typeof hledger];
         // Single-file P samples use ISO dates. hledger prices sorts the

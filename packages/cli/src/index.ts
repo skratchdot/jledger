@@ -23,9 +23,9 @@ program.addHelpText(
   '\nFile precedence: explicit -f/--file > nonempty LEDGER_FILE > ~/.hledger.journal.\nLEDGER_FILE glob patterns select the alphabetically first matching file.\nInclude targets must also be explicitly selected with -f/--file. No files are discovered.\nMonth/day headers use the local calendar year unless a Y or year directive sets it.\nUnsupported journal syntax is an error; see docs/compatibility.md.',
 );
 
-async function journal() {
+async function journal(strictAccounts = false) {
   const files = await resolveFiles(program.opts<{ file: string[] }>().file);
-  const result = await readJournal(files);
+  const result = await readJournal(files, strictAccounts);
   for (const d of result.diagnostics)
     process.stderr.write(`${d.file}:${d.line}: ${d.code}: ${d.message}\n`);
   assertValid(result);
@@ -38,8 +38,9 @@ async function journal() {
 program
   .command('check')
   .description('Parse and validate selected journal files')
-  .action(async () => {
-    const result = await journal();
+  .option('--strict-accounts', 'require declarations for all posted accounts')
+  .action(async (options: { strictAccounts?: boolean }) => {
+    const result = await journal(options.strictAccounts);
     console.log(
       `OK: ${result.sources.length} file(s), ${result.transactions.length} transaction(s).`,
     );

@@ -244,6 +244,20 @@ for (const tool of tools) {
         : ['print', '-O', 'json']),
     ]);
     const entry = { accepted: parsed.status === 0 };
+    if (fixture.strictAccounts) {
+      const strict = run(tool, [
+        ...prefix,
+        ...(tool.name === 'hledger'
+          ? ['check', 'accounts']
+          : ['--pedantic', 'print']),
+      ]);
+      if (strict.status !== 0)
+        assert.match(
+          strict.stderr,
+          /undeclared account|unknown account|account directive/i,
+        );
+      entry.strictAccounts = strict.status === 0;
+    }
     const expectedAcceptance =
       fixture.referenceAcceptance?.[tool.name] ??
       (fixture.supported ? true : undefined);

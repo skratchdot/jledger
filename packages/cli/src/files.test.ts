@@ -159,3 +159,28 @@ it('uses the local calendar year at parse time unless the journal declares a yea
     vi.useRealTimers();
   }
 });
+
+it('checks exact canonical accounts on request across selected files', async () => {
+  root = await mkdtemp(join(tmpdir(), 'jledger-strict-'));
+  const main = join(root, 'main.journal');
+  const child = join(root, 'child.journal');
+  await writeFile(
+    main,
+    'alias home = household\napply account home\ninclude child.journal\naccount cash\naccount food\n',
+  );
+  await writeFile(
+    child,
+    '2025-01-01 Meal\n  food:cafe  1 USD\n  cash\n2025-01-02 Meal\n  food:cafe  2 USD\n  cash\n',
+  );
+  expect((await readJournal([main, child])).diagnostics).toEqual([]);
+  const strict = await readJournal([main, child], true);
+  expect(strict.diagnostics).toEqual([
+    expect.objectContaining({
+      code: 'undeclared-account',
+      line: 2,
+      file: expect.stringContaining('child.journal'),
+      message: expect.stringContaining('household:food:cafe'),
+    }),
+  ]);
+  expect(() => balances(strict)).toThrow('reports are disabled');
+});

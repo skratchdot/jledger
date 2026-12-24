@@ -30,12 +30,26 @@ does not establish equal amounts or dates.
 | Amount formats | 21 | 21 | 21 | 18 | 0 | 6 |
 | Precision | 6 | 6 | 6 | 6 | 0 | 0 |
 | Includes | 17 | 12 | 12 | 10 | 0 | 1 |
-| Accounts and types | 25 | 23 | 23 | 25 | 2 | 1 |
+| Accounts and types | 29 | 27 | 27 | 29 | 2 | 1 |
 | Aliases | 19 | 16 | 18 | 16 | 2 | 6 |
 | Posting status | 7 | 7 | 7 | 7 | 0 | 0 |
 | Zero balances | 16 | 15 | 15 | 13 | 0 | 0 |
 | Basic transactions | 4 | 3 | 3 | 3 | 0 | 0 |
-| Total | 349 | 284 | 294 | 230 | 19 | 44 |
+| Total | 353 | 288 | 298 | 234 | 19 | 44 |
+
+## Optional declaration checks
+
+All four examples pass ordinary import and count once above. The
+[strict account check](account-types.md#strict-account-checks) follows
+hledger, including declarations after the first posting. Ledger checks in source order.
+
+<!-- prettier-ignore -->
+| Example | jledger and hledger | Ledger pedantic |
+| --- | --- | --- |
+| [account-strict-declared](../packages/core/fixtures/compatibility/account-strict-declared.journal) | Pass | Pass |
+| [account-strict-parent](../packages/core/fixtures/compatibility/account-strict-parent.journal) | Fail | Fail |
+| [account-strict-late](../packages/core/fixtures/compatibility/account-strict-late.journal) | Pass | Fail |
+| [account-strict-virtual](../packages/core/fixtures/compatibility/account-strict-virtual.journal) | Fail | Fail |
 
 ## Blocked examples
 
