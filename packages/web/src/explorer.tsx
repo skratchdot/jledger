@@ -1,7 +1,10 @@
+import { JournalFiles, JournalChecks } from './components/journal-index';
+import { PeriodTrend } from './components/period-trend';
+import './page-design.css';
 import { useWorkspace, navigate } from './use-workspace';
 import { ReportLink } from './components/report-link';
 
-import { WorkspacePage } from './components/workspace-page';
+import { descriptions, WorkspacePage } from './components/workspace-page';
 import { Totals, OverviewCharts } from './components/overview';
 import { AnnualSpending } from './components/annual-spending';
 import { Money } from './components/money';
@@ -63,7 +66,7 @@ export function Explorer() {
   const setStatus = (value: string) => history.change({ status: value });
   const [sourceTarget, setSourceTarget] = useState<{
     revision: number;
-    location: Location;
+    location: Location & { fileIndex?: number };
   }>();
   const {
     hash,
@@ -507,7 +510,9 @@ export function Explorer() {
           <div className="page-heading">
             <div>
               <h1 tabIndex={-1}>{title}</h1>
-              <p className="muted">{section.description}</p>
+              <p className="muted">
+                {descriptions[path] ?? section.description}
+              </p>
             </div>
             <Button
               className="primary"
@@ -686,29 +691,20 @@ export function Explorer() {
                 </p>
               )}
               {path === '/journal/diagnostics' && valid ? (
-                <section className="panel workspace-page">
-                  <h2>No diagnostics</h2>
-                  <p>All open files parsed successfully.</p>
-                </section>
+                <JournalChecks summary={summary} />
               ) : path === '/journal/files' ? (
-                <section className="panel workspace-page">
-                  <h2>Open files</h2>
-                  {sources.map(({ name }, i) => (
-                    <Button
-                      key={i}
-                      variant="outline"
-                      onClick={() => {
-                        setSourceTarget({
-                          revision: journalRevision,
-                          location: { file: name, line: 1 },
-                        });
-                        navigate('/journal/source');
-                      }}
-                    >
-                      {name}
-                    </Button>
-                  ))}
-                </section>
+                <JournalFiles
+                  key={journalRevision}
+                  summary={summary}
+                  importing={engine.importing}
+                  onOpen={(name, fileIndex) => {
+                    setSourceTarget({
+                      revision: journalRevision,
+                      location: { file: name, fileIndex, line: 1 },
+                    });
+                    navigate('/journal/source');
+                  }}
+                />
               ) : view === 'journal' ? (
                 <JournalBrowser
                   key={journalRevision}
@@ -959,6 +955,20 @@ export function Explorer() {
                         <>
                           {view === 'finances' && (
                             <Totals report={report} busy={busy} />
+                          )}
+                          {(path === '/finances/income' ||
+                            path === '/finances/savings') && (
+                            <PeriodTrend
+                              key={path}
+                              report={report}
+                              savings={path === '/finances/savings'}
+                              busy={busy}
+                              onSelect={(period) =>
+                                period.length === 4
+                                  ? selectYear(period)
+                                  : selectMonth(month === period ? '' : period)
+                              }
+                            />
                           )}
                           {path === '/finances/spending' && (
                             <AnnualSpending
@@ -1305,136 +1315,164 @@ export function Explorer() {
                           )}
                         </>
                       ) : (
-                        <section className="panel accounts-panel">
-                          <div className="section-title">
-                            <h2>Account balances</h2>
-                            <span>
-                              All dates ·{' '}
-                              {includeSubaccounts
-                                ? 'includes subaccounts'
-                                : 'direct postings only'}{' '}
-                              · click to filter the register
-                            </span>
-                          </div>
-                          <p className="muted">
-                            Balances use the entire journal, independent of
-                            register filters. Account clicks filter the account
-                            and all descendants.
-                            {includeSubaccounts &&
-                              ' Parent totals include their descendants and overlap child rows; do not add the rows together.'}
-                          </p>
-                          <label className="account-rollup-toggle">
-                            <input
-                              type="checkbox"
-                              checked={includeSubaccounts}
-                              onChange={(e) =>
-                                setIncludeSubaccounts(e.target.checked)
-                              }
-                            />{' '}
-                            Include subaccounts
-                          </label>
-                          <div className="account-search-controls">
-                            <label>
-                              <span>Find an account</span>
-                              <input
-                                ref={accountSearchInput}
-                                type="search"
-                                autoComplete="off"
-                                aria-label="Search accounts"
-                                aria-describedby="account-search-help"
-                                placeholder="Account name…"
-                                value={engine.accountSearch}
-                                onChange={(event) =>
-                                  engine.setAccountSearch(event.target.value)
-                                }
-                              />
-                            </label>
-                            {engine.accountSearch && (
-                              <Button
-                                variant="ghost"
-                                onClick={() => {
-                                  engine.setAccountSearch('');
-                                  accountSearchInput.current?.focus();
-                                }}
-                              >
-                                Clear account search
-                              </Button>
-                            )}
-                          </div>
-                          <p id="account-search-help" className="muted">
-                            Search account names without changing balances or
-                            register filters.
-                            {includeSubaccounts
-                              ? ' Matches reveal their ancestors; clear search to restore and change folds.'
-                              : ' Only directly posted accounts are searched in this mode.'}
-                          </p>
-                          {includeSubaccounts && (
-                            <div className="account-tree-controls">
-                              <Button
-                                variant="outline"
-                                disabled={
-                                  busy ||
-                                  engine.accountBusy ||
-                                  !engine.accountView.canExpand
-                                }
-                                onClick={() =>
-                                  engine.changeAccounts({ type: 'expand-all' })
-                                }
-                              >
-                                Expand all accounts
-                              </Button>
-                              <Button
-                                variant="outline"
-                                disabled={
-                                  busy ||
-                                  engine.accountBusy ||
-                                  !engine.accountView.canCollapse
-                                }
-                                onClick={() =>
-                                  engine.changeAccounts({
-                                    type: 'collapse-all',
-                                  })
-                                }
-                              >
-                                Collapse all accounts
-                              </Button>
-                            </div>
-                          )}
-                          <p
-                            className="account-view-count"
-                            role="status"
-                            aria-label="Account search results"
+                        <>
+                          <div
+                            className="account-overview"
+                            aria-label="Journal account summary"
                           >
-                            {engine.accountBusy
-                              ? 'Searching accounts…'
-                              : engine.accountView.query
-                                ? `${accountMatches} matching ${accountMatches === 1 ? 'account' : 'accounts'} · ${accountAncestors} ancestor ${accountAncestors === 1 ? 'row' : 'rows'}`
-                                : `${engine.accountView.count} of ${accountCount} account rows shown`}
-                          </p>
-                          {!engine.accountBusy &&
-                            engine.accountView.query &&
-                            !engine.accountView.count && (
-                              <p className="muted">
-                                No accounts match this search.
-                              </p>
+                            {[
+                              ['Posted accounts', summary.accountCount],
+                              [
+                                'With parent accounts',
+                                summary.accountRollupCount,
+                              ],
+                              ['Commodities', commodities.length],
+                              ['Transactions', summary.transactionCount],
+                            ].map(([label, value]) => (
+                              <div className="panel" key={label}>
+                                <span>{label}</span>
+                                <strong>
+                                  {value?.toLocaleString('en-US')}
+                                </strong>
+                              </div>
+                            ))}
+                          </div>
+                          <section className="panel accounts-panel">
+                            <div className="section-title">
+                              <h2>Account balances</h2>
+                              <span>
+                                All dates ·{' '}
+                                {includeSubaccounts
+                                  ? 'includes subaccounts'
+                                  : 'direct postings only'}{' '}
+                                · click to filter the register
+                              </span>
+                            </div>
+                            <p className="muted">
+                              Balances use the entire journal, independent of
+                              register filters. Account clicks filter the
+                              account and all descendants.
+                              {includeSubaccounts &&
+                                ' Parent totals include their descendants and overlap child rows; do not add the rows together.'}
+                            </p>
+                            <label className="account-rollup-toggle">
+                              <input
+                                type="checkbox"
+                                checked={includeSubaccounts}
+                                onChange={(e) =>
+                                  setIncludeSubaccounts(e.target.checked)
+                                }
+                              />{' '}
+                              Include subaccounts
+                            </label>
+                            <div className="account-search-controls">
+                              <label>
+                                <span>Find an account</span>
+                                <input
+                                  ref={accountSearchInput}
+                                  type="search"
+                                  autoComplete="off"
+                                  aria-label="Search accounts"
+                                  aria-describedby="account-search-help"
+                                  placeholder="Account name…"
+                                  value={engine.accountSearch}
+                                  onChange={(event) =>
+                                    engine.setAccountSearch(event.target.value)
+                                  }
+                                />
+                              </label>
+                              {engine.accountSearch && (
+                                <Button
+                                  variant="ghost"
+                                  onClick={() => {
+                                    engine.setAccountSearch('');
+                                    accountSearchInput.current?.focus();
+                                  }}
+                                >
+                                  Clear account search
+                                </Button>
+                              )}
+                            </div>
+                            <p id="account-search-help" className="muted">
+                              Search account names without changing balances or
+                              register filters.
+                              {includeSubaccounts
+                                ? ' Matches reveal their ancestors; clear search to restore and change folds.'
+                                : ' Only directly posted accounts are searched in this mode.'}
+                            </p>
+                            {includeSubaccounts && (
+                              <div className="account-tree-controls">
+                                <Button
+                                  variant="outline"
+                                  disabled={
+                                    busy ||
+                                    engine.accountBusy ||
+                                    !engine.accountView.canExpand
+                                  }
+                                  onClick={() =>
+                                    engine.changeAccounts({
+                                      type: 'expand-all',
+                                    })
+                                  }
+                                >
+                                  Expand all accounts
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  disabled={
+                                    busy ||
+                                    engine.accountBusy ||
+                                    !engine.accountView.canCollapse
+                                  }
+                                  onClick={() =>
+                                    engine.changeAccounts({
+                                      type: 'collapse-all',
+                                    })
+                                  }
+                                >
+                                  Collapse all accounts
+                                </Button>
+                              </div>
                             )}
-                          <VirtualAccounts
-                            key={`${journalRevision}-${includeSubaccounts ? 'inclusive' : 'direct'}`}
-                            view={
-                              engine.accountView.mode ===
-                              (includeSubaccounts ? 'inclusive' : 'direct')
-                                ? engine.accountView
-                                : { ...engine.accountView, count: 0 }
-                            }
-                            window={engine.accountWindow}
-                            busy={engine.accountBusy}
-                            onRangeChange={setAccountRange}
-                            onToggle={(account) =>
-                              engine.changeAccounts({ type: 'toggle', account })
-                            }
-                            onSelect={setAccount}
-                          />
-                        </section>
+                            <p
+                              className="account-view-count"
+                              role="status"
+                              aria-label="Account search results"
+                            >
+                              {engine.accountBusy
+                                ? 'Searching accounts…'
+                                : engine.accountView.query
+                                  ? `${accountMatches} matching ${accountMatches === 1 ? 'account' : 'accounts'} · ${accountAncestors} ancestor ${accountAncestors === 1 ? 'row' : 'rows'}`
+                                  : `${engine.accountView.count} of ${accountCount} account rows shown`}
+                            </p>
+                            {!engine.accountBusy &&
+                              engine.accountView.query &&
+                              !engine.accountView.count && (
+                                <p className="muted">
+                                  No accounts match this search.
+                                </p>
+                              )}
+                            <VirtualAccounts
+                              key={`${journalRevision}-${includeSubaccounts ? 'inclusive' : 'direct'}`}
+                              view={
+                                engine.accountView.mode ===
+                                (includeSubaccounts ? 'inclusive' : 'direct')
+                                  ? engine.accountView
+                                  : { ...engine.accountView, count: 0 }
+                              }
+                              window={engine.accountWindow}
+                              busy={engine.accountBusy}
+                              onRangeChange={setAccountRange}
+                              onToggle={(account) =>
+                                engine.changeAccounts({
+                                  type: 'toggle',
+                                  account,
+                                })
+                              }
+                              onSelect={setAccount}
+                            />
+                          </section>
+                        </>
                       )}
                       <section className="panel register" aria-busy={busy}>
                         <div className="section-title">
@@ -1445,6 +1483,11 @@ export function Explorer() {
                           <span>Newest first · select to inspect</span>
                         </div>
                         <VirtualRegister
+                          activityReport={
+                            path === '/activity/transactions'
+                              ? report
+                              : undefined
+                          }
                           busy={busy}
                           count={report.count}
                           window={engine.window}

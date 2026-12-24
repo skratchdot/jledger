@@ -13,7 +13,9 @@ import './journal-browser.css';
 interface JournalBrowserProps {
   engine: ReturnType<typeof useJournal>;
   onFilter: (source: string) => void;
-  initialLocation?: { file: string; line: number } | undefined;
+  initialLocation?:
+    | { file: string; line: number; fileIndex?: number }
+    | undefined;
 }
 
 export function JournalBrowser({
@@ -24,13 +26,18 @@ export function JournalBrowser({
   const { summary, requestSource, sourcePage, sourceError, importing } = engine;
   const { names, diagnostics, diagnosticCount } = summary;
   const [location, setLocation] = useState(() => {
-    const index = initialLocation ? names.indexOf(initialLocation.file) : -1;
-    return index >= 0 && initialLocation
+    const index =
+      initialLocation?.fileIndex ??
+      (initialLocation ? names.indexOf(initialLocation.file) : -1);
+    return index >= 0 &&
+      initialLocation &&
+      names[index] === initialLocation.file
       ? { fileIndex: index, line: initialLocation.line }
       : { fileIndex: 0, line: 1 };
   });
   const { fileIndex, line } = location;
   const [input, setInput] = useState(String(line));
+  const [wrap, setWrap] = useState(true);
   const [invalid, setInvalid] = useState(false);
   const errorId = useId();
   const list = useRef<HTMLOListElement>(null);
@@ -49,7 +56,7 @@ export function JournalBrowser({
       list.current.scrollTop =
         marker.current.offsetTop - list.current.clientHeight / 3;
     }
-  }, [page, location]);
+  }, [page, location, wrap]);
 
   function jump(index: number, target: number) {
     setLocation({ fileIndex: index, line: target });
@@ -66,6 +73,10 @@ export function JournalBrowser({
     jump(fileIndex, target);
   }
   if (file === undefined) return null;
+  // Locations only identify a file by name. Avoid annotating the wrong
+  // source if an invalid import contains duplicate names.
+  const canLocateIssues =
+    diagnosticCount > 0 && names.indexOf(file) === names.lastIndexOf(file);
 
   return (
     <section className="journal-browser" aria-label="Journal source">
@@ -75,7 +86,8 @@ export function JournalBrowser({
           <p>
             Review {diagnosticCount}{' '}
             {diagnosticCount === 1 ? 'issue' : 'issues'} in your original files.
-            This view is read-only.
+            Select a location to inspect the source, then reopen the files after
+            correcting them in your editor.
           </p>
           {diagnosticCount > diagnostics.length && (
             <p>Showing the first {diagnostics.length} issues.</p>
@@ -107,6 +119,22 @@ export function JournalBrowser({
         </div>
       )}
       <div className="panel journal-reader">
+        <header className="journal-reader-title">
+          <div>
+            <p>
+              Read-only source · File {fileIndex + 1} of {names.length}
+            </p>
+            <h2>{file}</h2>
+          </div>
+          <label>
+            <input
+              type="checkbox"
+              checked={wrap}
+              onChange={(event) => setWrap(event.target.checked)}
+            />
+            Wrap lines
+          </label>
+        </header>
         <div className="journal-actions">
           <label>
             Journal file
@@ -189,6 +217,9 @@ export function JournalBrowser({
         </div>
         {page && (
           <>
+            <div className="journal-position" aria-hidden="true">
+              <span style={{ width: (100 * end) / page.total + '%' }} />
+            </div>
             {line > page.total && (
               <p className="journal-hint" role="status">
                 Line {line} is past the end of this file. Showing the last line.
@@ -204,20 +235,32 @@ export function JournalBrowser({
               ref={list}
               aria-label="Journal lines"
               className="journal-lines"
+              data-wrap={wrap}
               start={page.start}
               tabIndex={0}
             >
               {page.lines.map((text, i) => {
                 const number = page.start + i;
+                const issue = canLocateIssues
+                  ? diagnostics.find(
+                      (d) => d.file === file && d.line === number,
+                    )
+                  : undefined;
                 return (
                   <li
                     key={number}
                     data-line={number}
+                    data-issue={issue?.code}
                     aria-current={current === number ? 'location' : undefined}
                     ref={current === number ? marker : undefined}
                   >
                     <span aria-hidden="true">{number}</span>
                     <code>{text}</code>
+                    {issue && (
+                      <small>
+                        {issue.code} · {issue.message}
+                      </small>
+                    )}
                   </li>
                 );
               })}

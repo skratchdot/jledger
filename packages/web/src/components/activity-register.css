@@ -1,0 +1,95 @@
+main .register:has(.activity-register) {
+  container-type: inline-size;
+}
+.register > .activity-summary {
+  margin: 0 clamp(14px, 2vw, 23px) 20px;
+}
+.register-jump,
+.register-jump label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: var(--label-size);
+  color: var(--muted);
+}
+.register-jump {
+  margin-inline-start: auto;
+}
+.register-jump input {
+  border: 1px solid var(--line);
+  padding: 5px 8px;
+  width: 8rem;
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+main .activity-register .register-position {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: var(--caption-size);
+}
+main .activity-register .posting-amounts {
+  white-space: normal;
+}
+main .activity-register .running-total {
+  color: var(--muted);
+  border-color: var(--line);
+  font-size: var(--caption-size);
+}
+main .activity-register[aria-label] tbody tr:focus-within {
+  background: var(--selected);
+}
+@container (max-width: 810px) {
+  main .virtual-register.activity-register table {
+    min-width: 0;
+  }
+  main .activity-register thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  main .activity-register tbody tr {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    padding: 14px;
+    gap: 6px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  main .activity-register tbody tr td {
+    padding: 0;
+    border: 0;
+  }
+  main .activity-register td:nth-child(-n + 2) {
+    grid-column: 1 / -1;
+  }
+  main .activity-register .date-cell {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  main .activity-register .register-position {
+    margin-top: 0;
+  }
+  main .activity-register .transaction-link {
+    font-size: 16px;
+  }
+  main .activity-register .source-ref {
+    margin: 0 0 4px 18px;
+  }
+  main .activity-register .account-chip {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+@container (max-width: 610px) {
+  .register-jump {
+    margin: 5px 0 0;
+    flex-basis: 100%;
+  }
+  .register-jump label,
+  .register-jump input {
+    flex: 1;
+  }
+}

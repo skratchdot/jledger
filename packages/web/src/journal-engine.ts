@@ -430,6 +430,7 @@ export class JournalEngine {
         annual: [],
         stacks: { keys: [], years: {}, other: false },
         annualIncome: [],
+        annualSurplus: [],
         savingsRate: null,
         mix: { rows: [], total: '0' },
         monthlyIncome: [],

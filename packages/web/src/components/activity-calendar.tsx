@@ -1,3 +1,4 @@
+import { ActivitySummary } from './activity-summary';
 import { Money } from './money';
 import { useId } from 'react';
 import { formatAmount, monthBounds } from '@jledger/core';
@@ -55,6 +56,13 @@ export function ActivityCalendar({
   const format = (quantity: string) =>
     formatAmount({ quantity, commodity: report.commodity });
   const selectedDay = days.get(selected);
+  const busiest = Math.max(1, ...calendar.days.map((day) => day.count));
+  const monthlyAmount = (series: Report['monthly']) => (
+    <Money
+      quantity={series.find((row) => row.month === month)?.value ?? '0'}
+      commodity={report.commodity}
+    />
+  );
 
   return (
     <section
@@ -110,6 +118,14 @@ export function ActivityCalendar({
         Select a day to filter by posting date. Arrows switch to a full journal
         month.
       </p>
+      <ActivitySummary
+        label="Matching activity this month"
+        items={[
+          { name: 'Active days', value: calendar.days.length },
+          { name: 'Income', value: monthlyAmount(report.monthlyIncome) },
+          { name: 'Spending', value: monthlyAmount(report.monthly) },
+        ]}
+      />
       <div className="calendar-week" aria-hidden="true">
         {weekdays.map((name) => (
           <span key={name}>{name}</span>
@@ -165,6 +181,11 @@ export function ActivityCalendar({
                       />
                     </span>
                   </span>
+                  <span className="calendar-volume" aria-hidden="true">
+                    <span
+                      style={{ width: (100 * row.count) / busiest + '%' }}
+                    />
+                  </span>
                   <span className="sr-only" id={detail}>
                     {summary}
                   </span>
@@ -179,7 +200,9 @@ export function ActivityCalendar({
         })}
       </ol>
       <div className="calendar-key">
-        <span>Counts show transactions per day</span>
+        <span>
+          Daily transactions · bars compare counts with the busiest day
+        </span>
         <span className="calendar-in">Income</span>
         <span className="calendar-out">Spending</span>
       </div>
