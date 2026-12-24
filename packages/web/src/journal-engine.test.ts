@@ -38,6 +38,21 @@ describe('worker report engine', () => {
     expect(
       await engine.query({ ...filters, account: 'expenses:budget' }),
     ).toMatchObject({ count: 1, spending: '3.30' });
+    expect(await engine.query({ ...filters, realOnly: true })).toMatchObject({
+      count: 1,
+      spending: '1.10',
+      categories: [['expenses:food', '1.10']],
+    });
+    expect(engine.rows(0, 1)[0]!.description).toBe('Plan');
+    expect(
+      await engine.query({
+        ...filters,
+        realOnly: true,
+        account: 'expenses:budget',
+      }),
+    ).toMatchObject({ count: 0, spending: '0' });
+    expect(engine.rows(0, 1)).toEqual([]);
+    // The inspector still presents all original postings.
     expect(engine.detail(0)?.postings.map((p) => p.virtual)).toEqual([
       undefined,
       undefined,

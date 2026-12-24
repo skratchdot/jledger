@@ -54,7 +54,6 @@ export interface ReportQuery extends Filters {
   description?: string;
   source?: string;
   excludeAccount?: string;
-  realOnly?: boolean;
   minimum?: string;
   maximum?: string;
   tag?: { name: string; value?: string };
@@ -158,7 +157,6 @@ export function createReportIndex(journal: Journal) {
         const inPrevious =
           previous && matchesPosting(p, t.date, previous, t.status);
         if (!inCurrent && !inPrevious) continue;
-        if (filters.realOnly && p.virtual) continue;
         if (
           filters.excludeAccount &&
           matchesAccount(p.account, filters.excludeAccount)

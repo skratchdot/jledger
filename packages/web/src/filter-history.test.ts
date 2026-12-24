@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   createFilterHistory,
+  sameFilters,
   filterHistoryReducer as reduce,
   FILTER_EDIT_GROUP_MS,
   FILTER_HISTORY_LIMIT,
@@ -24,7 +25,7 @@ const edit = (
 ) => reduce(state, { type: 'edit', patch, at, ...(group ? { group } : {}) });
 
 describe('bounded report filter history', () => {
-  it('restores all seven fields atomically through undo and redo', () => {
+  it('restores all filter fields atomically through undo and redo', () => {
     const start = createFilterHistory(initial);
     const scope = {
       query: 'Coffee',
@@ -34,6 +35,7 @@ describe('bounded report filter history', () => {
       dateTo: '2024-03-31',
       commodity: 'EUR',
       status: '!',
+      realOnly: true,
     };
     const applied = edit(start, scope);
     const undone = reduce(applied, { type: 'undo' });
@@ -41,6 +43,18 @@ describe('bounded report filter history', () => {
     expect(reduce(undone, { type: 'redo' }).present).toEqual(scope);
     expect(start.present).toEqual(initial);
     expect(start.past).toEqual([]);
+  });
+  it('tracks real-only edits and treats an omitted default as all postings', () => {
+    const start = createFilterHistory(initial);
+    expect(edit(start, { realOnly: false })).toBe(start);
+    const real = edit(start, { realOnly: true });
+    expect(sameFilters(initial, real.present)).toBe(false);
+    const all = edit(real, { realOnly: false });
+    expect(sameFilters(initial, all.present)).toBe(true);
+    expect(all.past).toHaveLength(2);
+    const undone = reduce(all, { type: 'undo' });
+    expect(undone.present.realOnly).toBe(true);
+    expect(reduce(undone, { type: 'redo' }).present.realOnly).toBe(false);
   });
   it('groups consecutive typing without losing the starting scope', () => {
     let state = createFilterHistory(initial);

@@ -258,8 +258,16 @@ export function useJournal(
       end: accountRange.end,
     });
   }, [accountView.id, accountRange.start, accountRange.end, loading, post]);
-  const { query, month, dateFrom, dateTo, account, commodity, status } =
-    filters;
+  const {
+    query,
+    month,
+    dateFrom,
+    dateTo,
+    account,
+    commodity,
+    status,
+    realOnly = false,
+  } = filters;
   useEffect(() => {
     if (!revision || loading) return;
     const id = ++sequence.current;
@@ -280,6 +288,7 @@ export function useJournal(
               ? commodity
               : (summary.commodities[0] ?? ''),
             status,
+            realOnly,
           },
         }),
       100,
@@ -295,6 +304,7 @@ export function useJournal(
     account,
     commodity,
     status,
+    realOnly,
     post,
     summary.commodities,
   ]);

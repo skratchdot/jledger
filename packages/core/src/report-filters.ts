@@ -13,10 +13,18 @@ export interface Filters {
   dateTo: string;
   commodity: string;
   status: string;
+  /** Exclude parenthesized and bracketed postings from report and register matches. */
+  realOnly?: boolean;
 }
 export type PostingFilters = Pick<
   Filters,
-  'account' | 'commodity' | 'month' | 'dateFrom' | 'dateTo' | 'status'
+  | 'account'
+  | 'commodity'
+  | 'month'
+  | 'dateFrom'
+  | 'dateTo'
+  | 'status'
+  | 'realOnly'
 >;
 
 function isIsoDate(value: string): boolean {
@@ -67,6 +75,7 @@ export function matchesPosting(
   transactionStatus: Status,
 ): boolean {
   if (
+    (filters.realOnly && posting.virtual) ||
     posting.amount.commodity !== filters.commodity ||
     !matchesAccount(posting.account, filters.account) ||
     (filters.status !== 'all' &&

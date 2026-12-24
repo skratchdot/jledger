@@ -35,6 +35,7 @@ export function Explorer() {
   const filters = history.filters;
   const { query, account, month, dateFrom, dateTo, commodity, status } =
     filters;
+  const realOnly = filters.realOnly ?? false;
   const setQuery = (value: string) => history.change({ query: value }, 'query');
   const setAccount = (value: string) => history.change({ account: value });
   const setCommodity = (value: string) => history.change({ commodity: value });
@@ -116,6 +117,7 @@ export function Explorer() {
   const accountSearchInput = useRef<HTMLInputElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const fromDateInput = useRef<HTMLInputElement>(null);
+  const realOnlyInput = useRef<HTMLInputElement>(null);
   const statusInput = useRef<HTMLSelectElement>(null);
   const monthInput = useRef<HTMLSelectElement>(null);
   const nextLocal = useRef(false);
@@ -131,11 +133,12 @@ export function Explorer() {
       dateFrom: '',
       dateTo: '',
       status: 'all',
+      realOnly: false,
     });
     setSelected(null);
   }
   function applyFilters(next: Filters) {
-    history.change(next);
+    history.change({ ...next, realOnly: next.realOnly ?? false });
     setSelected(null);
   }
   function clearFilter(filter: FilterChip) {
@@ -143,6 +146,9 @@ export function Explorer() {
       if (filter === 'query') history.change({ query: '' });
       else setAccount('');
       searchInput.current?.focus();
+    } else if (filter === 'realOnly') {
+      history.change({ realOnly: false });
+      realOnlyInput.current?.focus();
     } else if (filter === 'status') {
       setStatus('all');
       statusInput.current?.focus();
@@ -198,6 +204,7 @@ export function Explorer() {
         month: month === before.month ? '' : month,
         dateFrom: dateFrom === before.dateFrom ? '' : dateFrom,
         dateTo: dateTo === before.dateTo ? '' : dateTo,
+        realOnly: false,
         status: status === before.status ? 'all' : status,
       };
       history.reset(nextFilters);
@@ -479,9 +486,11 @@ export function Explorer() {
               )}
               {valid && summary.hasVirtualPostings && (
                 <p className="muted">
-                  Reports include virtual postings. Parentheses mark postings
-                  that need no counterpart. Brackets mark postings that balance
-                  separately.
+                  {realOnly && view !== 'finances'
+                    ? 'Filtered reports and register amounts exclude virtual postings. Account balances and Finances still include them.'
+                    : 'Reports include virtual postings.'}{' '}
+                  Parentheses mark postings that need no counterpart. Brackets
+                  mark postings that balance separately.
                 </p>
               )}
               {valid && summary.fallbackYear && (
@@ -523,6 +532,7 @@ export function Explorer() {
                       dateTo: through,
                       month: '',
                       status: 'all',
+                      realOnly: false,
                       query: '',
                     });
                     setView('overview');
@@ -639,7 +649,21 @@ export function Explorer() {
                         <option value="">Unmarked</option>
                       </select>
                     </label>
-                    {(query ||
+                    {summary.hasVirtualPostings && (
+                      <label className="real-only">
+                        <input
+                          ref={realOnlyInput}
+                          type="checkbox"
+                          checked={realOnly}
+                          onChange={(e) =>
+                            history.change({ realOnly: e.target.checked })
+                          }
+                        />
+                        Real postings only
+                      </label>
+                    )}
+                    {(realOnly ||
+                      query ||
                       month ||
                       dateFrom ||
                       dateTo ||
@@ -1137,6 +1161,7 @@ export function Explorer() {
                           <span>Newest first · select to inspect</span>
                         </div>
                         <VirtualRegister
+                          realOnly={realOnly}
                           busy={busy}
                           status={status}
                           count={report.count}

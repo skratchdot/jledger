@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import {
   add,
   createReportIndex,
+  matchesPosting,
   parseJournal,
   type ReportQuery,
 } from './index.js';
@@ -155,3 +156,64 @@ it('refuses to index an incomplete journal', () => {
     createReportIndex(parseJournal([{ name: 'bad', text: 'include missing' }])),
   ).toThrow('reports are disabled');
 });
+
+it.each([
+  { month: '2024-02' },
+  { dateFrom: '2024-02-01', dateTo: '2024-02-29' },
+])(
+  'matches real register rows and their comparison periods for %o',
+  async (period) => {
+    const journal = parseJournal([
+      {
+        name: 'virtual.journal',
+        text: `2024-01-18 Prior
+  expenses:food  1.10 USD
+  assets:bank
+  (expenses:budget)  3 USD
+2024-01-20 Virtual income
+  [income:bonus]  -20 USD
+  [assets:bank]
+2024-02-03 Current
+  expenses:food  2.20 USD
+  assets:bank
+  [expenses:budget]  4 USD
+  [equity]
+2024-02-04 Memo
+  (income:bonus)  -30 USD`,
+      },
+    ]);
+    const index = createReportIndex(journal);
+    const filters = { ...defaults, ...period, realOnly: true };
+    const result = (await index.query(filters))!;
+    expect(result.matches).toEqual([2]);
+    expect(result.report).toMatchObject({
+      count: 1,
+      income: '0',
+      spending: '2.20',
+      categories: [['expenses:food', '2.20']],
+      incomeAccounts: [],
+      monthlySurplus: [{ month: '2024-02', value: '-2.20' }],
+      comparison: {
+        count: 1,
+        income: '0',
+        spending: '1.10',
+        spendingChange: '1.10',
+        countChange: 0,
+      },
+    });
+    const row = journal.transactions[2]!;
+    expect(
+      row.postings
+        .filter((p) => matchesPosting(p, row.date, filters, row.status))
+        .map((p) => p.account),
+    ).toEqual(['expenses:food', 'assets:bank']);
+    expect(
+      (await index.query({ ...filters, realOnly: false }))?.report,
+    ).toMatchObject({
+      count: 2,
+      income: '30',
+      spending: '6.20',
+      comparison: { count: 2, income: '20', spending: '4.10' },
+    });
+  },
+);

@@ -11,7 +11,14 @@ const keys: (keyof Filters)[] = [
   'dateTo',
   'commodity',
   'status',
+  'realOnly',
 ];
+
+/** Omitted realOnly and false both include virtual postings. */
+export function sameFilters(left: Filters, right: Filters) {
+  return keys.every((key) => (left[key] ?? false) === (right[key] ?? false));
+}
+
 export interface FilterHistory {
   present: Filters;
   past: Filters[];
@@ -54,7 +61,7 @@ export function filterHistoryReducer(
   }
   if (action.type !== 'edit') return state;
   const next = { ...state.present, ...action.patch };
-  if (keys.every((key) => next[key] === state.present[key])) return state;
+  if (sameFilters(next, state.present)) return state;
   const grouped = Boolean(
     action.group &&
     state.last?.group === action.group &&
@@ -63,7 +70,7 @@ export function filterHistoryReducer(
     state.past.length &&
     !state.future.length,
   );
-  if (grouped && keys.every((key) => next[key] === state.past.at(-1)![key])) {
+  if (grouped && sameFilters(next, state.past.at(-1)!)) {
     return {
       present: next,
       past: state.past.slice(0, -1),
@@ -81,7 +88,7 @@ export function filterHistoryReducer(
   };
 }
 
-/** History contains seven-field configurations only; reports still run in the worker. */
+/** History contains only report filters. Reports run in the worker. */
 export function useFilterHistory() {
   const [state, dispatch] = useReducer(
     filterHistoryReducer,
@@ -93,6 +100,7 @@ export function useFilterHistory() {
       dateTo: '',
       commodity: '',
       status: 'all',
+      realOnly: false,
     },
     createFilterHistory,
   );

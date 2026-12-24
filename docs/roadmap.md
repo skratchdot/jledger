@@ -58,7 +58,8 @@ the [streaming parser](parser.md). Extract fields as needed for each feature.
    against hledger, including nested targets and exact residuals.
 7. **Implemented — [virtual postings](compatibility.md#virtual-postings).**
    Keep groups independent and identify their contributions to reports.
-   Keep assignments in source order across groups. Follow up with real-only filtering.
+   Keep assignments in source order across groups. The explorer can filter
+   spending, income and the register to real postings.
 8. **Implemented — [payee and note fields and declarations](compatibility.md#payees-and-tags).**
    Keep full descriptions searchable.
 9. **Implemented — [attached tags](compatibility.md#attached-tags).**

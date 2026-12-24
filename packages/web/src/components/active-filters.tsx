@@ -2,7 +2,7 @@ import { commodityLabel } from '../commodity-label';
 import type { Filters } from '../report-filters';
 import { Button } from './ui/button';
 
-export type FilterChip = 'query' | 'account' | 'dates' | 'status';
+export type FilterChip = 'query' | 'account' | 'dates' | 'status' | 'realOnly';
 const statusNames: Record<string, string> = {
   '*': 'Cleared',
   '!': 'Pending',
@@ -43,6 +43,12 @@ export function ActiveFilters({
       key: 'status',
       label: `Status: ${statusNames[filters.status] ?? filters.status}`,
       action: 'Clear status filter',
+    });
+  if (filters.realOnly)
+    chips.push({
+      key: 'realOnly',
+      label: 'Real postings only',
+      action: 'Clear real-only filter',
     });
   return (
     <ul className="filter-chips" aria-label="Active filters">
