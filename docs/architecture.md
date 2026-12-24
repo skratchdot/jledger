@@ -14,6 +14,11 @@ flowchart LR
   Core --> Reports[Exact commodity-aware reports]
 ```
 
+The [core report index](reporting.md) owns transaction search, posting
+predicates and exact income and expense aggregation. The worker supplies
+the event-loop yield and cancellation callbacks and commits only results
+for the active index.
+
 The browser uses a dedicated module worker for parsing, indexing, full-text filtering,
 and exact report aggregation. React receives metadata, aggregate results, on-demand
 details, and only the visible transaction window. TanStack Virtual bounds the

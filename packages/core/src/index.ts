@@ -999,3 +999,22 @@ export function formatAmount({ quantity, commodity }: Amount): string {
   const number = `${negative ? '-' : ''}${symbolCurrency ? commodity : ''}${integer.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}${decimal ? `.${decimal}` : ''}`;
   return `${number}${commodity && !symbolCurrency ? ` ${formatCommodityName(commodity)}` : ''}`;
 }
+
+export {
+  createReportIndex,
+  type QueryControl,
+  type ReportQuery,
+  type Report,
+  type PeriodComparison,
+} from './reports.js';
+export {
+  dateRangeError,
+  InvalidDateRangeError,
+  monthBounds,
+  matchesAccount,
+  matchesPosting,
+  previousMonthFilters,
+  previousPeriodFilters,
+  type Filters,
+  type PostingFilters,
+} from './report-filters.js';

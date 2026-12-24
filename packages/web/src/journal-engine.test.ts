@@ -463,3 +463,15 @@ describe('journal-defined income and spending', () => {
     expect(engine.detail(0)).toBeNull();
   });
 });
+
+it('discards a yielded query when a new journal replaces the index', async () => {
+  const engine = new JournalEngine();
+  engine.load([{ name: 'old', text }]);
+  const stale = engine.query(filters);
+  engine.load([
+    { name: 'new', text: '2024-01-01 New\n  expenses:new  2 USD\n  cash' },
+  ]);
+  expect(await stale).toBeNull();
+  expect(engine.rows(0, 5)).toEqual([]);
+  expect((await engine.query(filters))?.spending).toBe('2');
+});
