@@ -43,9 +43,8 @@ the [streaming parser](parser.md). Extract fields as needed for each feature.
 1. **Implemented — [explicit costs and balance assignments](compatibility.md#costs-and-assignments).**
    Keep the foreign-purchase and refund browser regression, which verifies
    assignment, source units and closing cash across an include.
-2. **Implemented — total and inclusive targets.** Keep mixed resets disabled
-   until one source posting can carry multiple commodities through the parser,
-   index and reports. Never drop an adjustment to another currency.
+2. **Implemented — total and inclusive targets.** Keep strict checks for
+   extra currencies held only by descendants.
 3. **Implemented — posting dates and account declarations.** All hledger-accepted
    examples in these families now have posting and balance comparisons. Keep
    invalid calendar dates and invalid type values visible as errors even when
@@ -55,7 +54,7 @@ the [streaming parser](parser.md). Extract fields as needed for each feature.
 5. **Implemented — repeated includes and caller years.** Interpret each directive
    in its current context, check expansion limits before parsing and keep source
    locations stable across visits. The explorer displays the local fallback year.
-6. **Next — mixed balance assignments.** Compare each unit and counterpart
+6. **Implemented — mixed balance assignments.** Compare each unit and counterpart
    against hledger, including nested targets and exact residuals.
 
 For each batch, first capture valid, invalid and interacting examples with

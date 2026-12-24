@@ -90,7 +90,7 @@ describe('explicit transaction costs', () => {
   it.each([
     ['A  2 EUR @ 3 USD\nB  -2 EUR', 'unbalanced'],
     ['A  2 EUR @@ 3 USD\nB  -6 USD', 'unbalanced'],
-    ['A  2 EUR @ 3 USD\nB  1 GBP\nC', 'inference'],
+    ['A  2 EUR @ 3 USD\nB  1 GBP\nC\nD', 'inference'],
     ['A  2 EUR @ 3 USD = 6 USD\nB', 'balance-assertion'],
     ['A  2 EUR @\nB', 'amount'],
     ['A  @@ 3 USD\nB', 'amount'],
@@ -106,4 +106,15 @@ describe('explicit transaction costs', () => {
     });
     expect(() => balances(journal)).toThrow('reports are disabled');
   });
+});
+
+it('balances a mixed counterpart in the price and remaining units', () => {
+  const journal = parse('A  2 EUR @ 3 USD\nB  1 GBP\nC');
+  expect(journal.diagnostics).toEqual([]);
+  expect(
+    journal.transactions[0]!.postings.slice(2).map((p) => p.amount),
+  ).toEqual([
+    { commodity: 'GBP', quantity: '-1' },
+    { commodity: 'USD', quantity: '-6' },
+  ]);
 });

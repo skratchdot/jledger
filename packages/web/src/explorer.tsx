@@ -1187,7 +1187,9 @@ export function Explorer() {
                     )}
                     {p.inferred && (
                       <small>
-                        {p.balanceAssertion ? ' assigned' : ' inferred'}
+                        {p.assignmentPart || p.balanceAssertion
+                          ? ' assigned'
+                          : ' inferred'}
                       </small>
                     )}
                     <small>

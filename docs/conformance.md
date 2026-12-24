@@ -454,3 +454,13 @@ Caller-year fixtures pin the same calendar year via `--today` for hledger,
 `--now` for Ledger and `defaultYear` for core. A leap day followed by an explicit
 year verifies the override. Year 0000 is compared against hledger alone because
 Ledger rejects it.
+
+## Mixed amounts
+
+The `commodities-inference` journal checks one omitted counterpart against
+both engines. A later settlement isolates the final balances for Ledger's
+single-commodity report capture. The seven mixed assignment fixtures compare
+hledger's ordered amount arrays with each expanded posting and check the
+resulting balances. Ledger rejects those assignment examples. The partial
+inclusive example also protects the distinction between a parent's own
+foreign balance and the amount held by its descendants.

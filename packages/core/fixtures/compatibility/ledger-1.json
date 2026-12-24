@@ -7920,5 +7920,106 @@
         "quantity": "3"
       }
     ]
+  },
+  "mixed-direct-total-assignment": {
+    "accepted": false
+  },
+  "mixed-inclusive-partial-assignment": {
+    "accepted": false
+  },
+  "mixed-inclusive-total-assignment": {
+    "accepted": false
+  },
+  "mixed-target-first-assignment": {
+    "accepted": false
+  },
+  "mixed-explicit-counterpart-assignment": {
+    "accepted": false
+  },
+  "mixed-unchanged-assignment": {
+    "accepted": false
+  },
+  "commodities-inference": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-03-01",
+        "description": "Fees",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1.25"
+      },
+      {
+        "date": "2026-03-01",
+        "description": "Fees",
+        "account": "expenses:transport",
+        "commodity": "EUR",
+        "quantity": "3.4"
+      },
+      {
+        "date": "2026-03-01",
+        "description": "Fees",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-3.4"
+      },
+      {
+        "date": "2026-03-01",
+        "description": "Fees",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1.25"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Settle charges",
+        "account": "assets:eur",
+        "commodity": "EUR",
+        "quantity": "-3.4"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Settle charges",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "3.4"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Settle charges",
+        "account": "assets:usd",
+        "commodity": "USD",
+        "quantity": "-1.25"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Settle charges",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "1.25"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:eur",
+        "commodity": "EUR",
+        "quantity": "-3.4"
+      },
+      {
+        "account": "assets:usd",
+        "commodity": "USD",
+        "quantity": "-1.25"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1.25"
+      },
+      {
+        "account": "expenses:transport",
+        "commodity": "EUR",
+        "quantity": "3.4"
+      }
+    ]
   }
 }

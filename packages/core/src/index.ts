@@ -1,4 +1,5 @@
 import {
+  inferAmounts,
   resolveAssignments,
   type AssignmentTransaction,
 } from './assignments.js';
@@ -100,6 +101,8 @@ export interface Posting {
   /** Explicit @ or @@ annotation, used only for transaction balancing. */
   cost?: { kind: 'unit' | 'total'; amount: Amount };
   inferred: boolean;
+  /** Part of a split assignment. Only its final amount carries the assertion. */
+  assignmentPart?: boolean;
   /** The asserted commodity balance; consult scope flags and diagnostics for validity. */
   balanceAssertion?: Amount;
   /** A == or ==* assertion requires zero balances in every other checked commodity. */
@@ -265,16 +268,27 @@ export function parseJournal(
         );
       }
       if (missing.length) {
-        if (totals.size !== 1) {
-          error(
-            current.source,
-            'inference',
-            'Mixed-commodity amount inference is not supported yet.',
+        const omitted = missing[0]!;
+        if (totals.size === 1) {
+          const [commodity, quantity] = [...totals][0]!;
+          omitted.amount = { commodity, quantity: negate(quantity) };
+        } else {
+          // Each residual has an explicit input, so expansion is at most linear.
+          const amounts = inferAmounts(totals);
+          if (amounts.length > 4096) {
+            error(
+              omitted.source,
+              'inference',
+              'An omitted posting may infer at most 4096 amounts.',
+            );
+            return;
+          }
+          current.postings.splice(
+            current.postings.indexOf(omitted),
+            1,
+            ...amounts.map((amount) => ({ ...omitted, amount })),
           );
-          return;
         }
-        const [commodity, quantity] = [...totals][0]!;
-        missing[0]!.amount = { commodity, quantity: negate(quantity) };
       } else if ([...totals.values()].some((total) => !isZero(total))) {
         error(
           current.source,

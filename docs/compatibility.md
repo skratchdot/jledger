@@ -24,7 +24,7 @@ marked high-precision fixtures use exact CSV evidence beyond the JSON limit.
 | Posting status                                           | Explicit markers with transaction inheritance in explorer filters; see [posting status](posting-status.md)                                                                 |
 | Decimal quantities                                       | Exact signed integers and fractions with inferred or declared decimal punctuation                                                                                          |
 | Commodities                                              | Unquoted identifiers/symbols, no commodity, and a strict [quoted-name subset](quoted-commodities.md)                                                                       |
-| One omitted amount                                       | Inferred when explicit amounts use exactly one commodity                                                                                                                   |
+| One omitted amount                                       | One exact residual per nonzero commodity after costs                                                                                                                       |
 | Explicit multi-commodity postings                        | Accepted only if each commodity independently sums to zero                                                                                                                 |
 | Line comments, inline semicolon comments, block comments | Accepted; original source retained; no general tag query semantics                                                                                                         |
 | Simple `account NAME` declarations                       | Account type tags with inheritance and child overrides; see [supported subset](account-types.md); no declaration enforcement                                               |
@@ -132,22 +132,26 @@ Cash ends at 97.65 USD and food spending at 2 EUR. The unit cost multiplies
 3 by 1.25 for the cash leg. The total cost uses the sign of the units, so the
 refund returns 1.40 USD. Cost annotations affect balancing and inference only.
 Reports and assertions use original units. No price lookup or market valuation
-occurs. A single omitted counterpart must resolve to one commodity.
+occurs. The omitted counterpart offsets each remaining commodity separately.
 
 Omit a posting amount to set the balance with an assignment. The operator
 determines which prior balances contribute to the calculation.
 
-| Operator | Scope                   | Other commodities                     |
-| -------- | ----------------------- | ------------------------------------- |
-| `=`      | Direct                  | Unchanged                             |
-| `=*`     | Account and descendants | Unchanged                             |
-| `==`     | Direct                  | Must already sum to zero individually |
-| `==*`    | Account and descendants | Must already sum to zero individually |
+| Operator | Scope                   | Other commodities           |
+| -------- | ----------------------- | --------------------------- |
+| `=`      | Direct                  | Unchanged                   |
+| `=*`     | Account and descendants | Offset descendant balances  |
+| `==`     | Direct                  | Clear each balance in scope |
+| `==*`    | Account and descendants | Clear each balance in scope |
 
 If checking holds 20 USD and its parent holds 12 USD, assigning the parent
 `=* 30 USD` posts −2 USD to the parent. A direct `= 30 USD` posts +18 USD.
-A total assignment that would also clear another currency requires multiple
-amounts on a posting. Clear that currency explicitly first.
+If checking also holds 3 EUR and the parent holds 5 EUR, the same `=*` assignment
+posts −3 EUR alongside the USD adjustment. Using `==*` posts −8 EUR instead.
+Each amount appears separately in the inspector with the same source line.
+The assertion runs once after the last part. Each inferred posting can have
+up to 4,096 amounts. Assignment transactions can add at most 100,000 extra
+postings per journal. Exceeding either limit disables reports.
 
 The posting is the exact difference from its previous balance.
 A zero change produces a unitless zero. Processing follows effective date and

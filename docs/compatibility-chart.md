@@ -15,7 +15,7 @@ does not establish equal amounts or dates.
 | Feature | Cases | jledger | hledger 1.52 | Ledger 3.3.2 | Blocked | Ledger differences |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Costs | 10 | 8 | 8 | 8 | 0 | 1 |
-| Balance assignments | 10 | 9 | 10 | 3 | 1 | 0 |
+| Balance assignments | 16 | 16 | 16 | 3 | 0 | 0 |
 | Assertions | 51 | 36 | 37 | 5 | 1 | 0 |
 | Posting dates | 34 | 28 | 28 | 23 | 1 | 10 |
 | Default years | 19 | 16 | 17 | 12 | 1 | 0 |
@@ -28,22 +28,28 @@ does not establish equal amounts or dates.
 | Aliases | 19 | 16 | 18 | 16 | 2 | 6 |
 | Posting status | 7 | 7 | 7 | 7 | 0 | 0 |
 | Zero balances | 16 | 15 | 15 | 13 | 0 | 0 |
-| Basic transactions | 3 | 2 | 2 | 2 | 0 | 0 |
-| Total | 270 | 225 | 230 | 176 | 12 | 42 |
+| Basic transactions | 4 | 3 | 3 | 3 | 0 | 0 |
+| Total | 277 | 233 | 237 | 177 | 11 | 42 |
 
 ## Blocked examples
 
-H means only hledger accepts the example, L means only Ledger accepts it.
-Follow a link to inspect the journal.
+Each example links to its source. The [language inventory](parser.md#language-inventory)
+also tracks features outside this corpus.
 
-- **Balance assignments** — [mixed-reset-assignment](../packages/core/fixtures/compatibility/mixed-reset-assignment.journal) (H)
-- **Assertions** — [inclusive-total-child-extra](../packages/core/fixtures/compatibility/inclusive-total-child-extra.journal) (H)
-- **Posting dates** — [posting-partial-invalid-leap](../packages/core/fixtures/compatibility/posting-partial-invalid-leap.journal) (L)
-- **Default years** — [default-year-wide](../packages/core/fixtures/compatibility/default-year-wide.journal) (H)
-- **Default commodities** — [default-commodity-integer](../packages/core/fixtures/compatibility/default-commodity-integer.journal) (L), [default-commodity-mark-conflict](../packages/core/fixtures/compatibility/default-commodity-mark-conflict.journal) (L)
-- **Quoted commodities** — [quoted-escape](../packages/core/fixtures/compatibility/quoted-escape.journal) (L), [quoted-semicolon](../packages/core/fixtures/compatibility/quoted-semicolon.journal) (L)
-- **Accounts and types** — [account-type-invalid](../packages/core/fixtures/compatibility/account-type-invalid.journal) (L), [account-type-invalid-word](../packages/core/fixtures/compatibility/account-type-invalid-word.journal) (L)
-- **Aliases** — [alias-empty](../packages/core/fixtures/compatibility/alias-empty.journal) (both), [alias-invalid](../packages/core/fixtures/compatibility/alias-invalid.journal) (both)
+<!-- prettier-ignore -->
+| Feature | Example | Accepted by | Why jledger stops |
+| --- | --- | --- | --- |
+| Assertions | [inclusive-total-child-extra](../packages/core/fixtures/compatibility/inclusive-total-child-extra.journal) | hledger | Strict check. A child holds an extra currency that hledger overlooks. |
+| Posting dates | [posting-partial-invalid-leap](../packages/core/fixtures/compatibility/posting-partial-invalid-leap.journal) | Ledger | Invalid date. The transaction year has no February 29. |
+| Default years | [default-year-wide](../packages/core/fixtures/compatibility/default-year-wide.journal) | hledger | Missing support. Sorting, filters and display assume four-digit years. |
+| Default commodities | [default-commodity-integer](../packages/core/fixtures/compatibility/default-commodity-integer.journal) | Ledger | Dialect difference. Ledger leaves amounts unitless when this D format lacks a decimal mark. |
+| Default commodities | [default-commodity-mark-conflict](../packages/core/fixtures/compatibility/default-commodity-mark-conflict.journal) | Ledger | Dialect difference. Ledger leaves amounts unitless despite the conflicting decimal marks. |
+| Quoted commodities | [quoted-escape](../packages/core/fixtures/compatibility/quoted-escape.journal) | Ledger | Ledger extension. A backslash escapes a quote in this name. |
+| Quoted commodities | [quoted-semicolon](../packages/core/fixtures/compatibility/quoted-semicolon.journal) | Ledger | Ledger extension. The semicolon belongs to the commodity name. |
+| Accounts and types | [account-type-invalid](../packages/core/fixtures/compatibility/account-type-invalid.journal) | Ledger | Invalid type. Guessing a classification could change spending totals. |
+| Accounts and types | [account-type-invalid-word](../packages/core/fixtures/compatibility/account-type-invalid-word.journal) | Ledger | Invalid type. The word gain has no supported account type. |
+| Aliases | [alias-empty](../packages/core/fixtures/compatibility/alias-empty.journal) | Both | Hierarchy restriction. The replacement creates an unnamed account. |
+| Aliases | [alias-invalid](../packages/core/fixtures/compatibility/alias-invalid.journal) | Both | Hierarchy restriction. hledger preserves an empty component and Ledger removes it. |
 
 Generated from the fixture manifest and pinned captures. After reviewing changes,
 run `pnpm exec vitest run compatibility-chart -u` and inspect the diff.

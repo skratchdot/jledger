@@ -13,6 +13,41 @@ export type AssignmentTransaction = Omit<Transaction, 'postings'> & {
   postings: PendingPosting[];
 };
 
+const MAX_PARTS_PER_POSTING = 4096;
+const MAX_EXTRA_POSTINGS = 100_000;
+
+// hledger sorts commodity names by Unicode code point, independently of locale.
+// JS string comparisons instead order UTF-16 code units for astral characters.
+function compareNames(a: string, b: string): number {
+  for (let i = 0; i < a.length && i < b.length;) {
+    const left = a.codePointAt(i)!;
+    const right = b.codePointAt(i)!;
+    if (left !== right) return left - right;
+    i += left > 0xffff ? 2 : 1;
+  }
+  return a.length - b.length;
+}
+
+function compareAmounts(a: Amount, b: Amount) {
+  return compareNames(a.commodity, b.commodity);
+}
+
+/** Infer each independent residual. If everything cancels hledger retains
+ * a single zero, preferring the lowest named commodity to a unitless zero. */
+export function inferAmounts(totals: Map<string, string>): Amount[] {
+  const result: Amount[] = [];
+  let zero = '';
+  for (const [commodity, quantity] of totals) {
+    if (!isZero(quantity))
+      result.push({ commodity, quantity: negate(quantity) });
+    else if (commodity && (!zero || compareNames(commodity, zero) < 0))
+      zero = commodity;
+  }
+  if (!result.length)
+    result.push({ commodity: zero, quantity: negate(totals.get(zero) ?? '0') });
+  return result.sort(compareAmounts);
+}
+
 /**
  * Run only for journals with assignments. An ordinary transaction can have
  * postings on different days, so replay its individual contributions. A
@@ -25,9 +60,11 @@ export function resolveAssignments(
 ): Diagnostic[] {
   const pending = new Set(assignments);
   interface Scope {
+    account: string;
     amounts: Map<string, string>;
-    // Only total assignments need every commodity and a nonzero index.
-    nonzero?: Set<string>;
+    // Track live balances separately so repeated resets never scan historical zeros.
+    nonzero?: Map<string, string>;
+    descendants?: Map<string, string>;
   }
   const direct = new Map<string, Scope>();
   const inclusive = new Map<string, Scope>();
@@ -39,11 +76,13 @@ export function resolveAssignments(
       const scopes = scopesFor(posting);
       let scope = scopes.get(posting.account);
       if (!scope) {
-        scope = { amounts: new Map() };
+        scope = { account: posting.account, amounts: new Map() };
         scopes.set(posting.account, scope);
       }
       scope.amounts.set(posting.balanceAssertion.commodity, '0');
-      if (posting.balanceAssertionTotal) scope.nonzero ??= new Set();
+      if (posting.balanceAssertionTotal) scope.nonzero ??= new Map();
+      else if (posting.balanceAssertionInclusive)
+        scope.descendants ??= new Map();
     }
   }
 
@@ -81,7 +120,9 @@ export function resolveAssignments(
         if (
           targetsFor(posting.account).some(
             (scope) =>
-              scope.nonzero || scope.amounts.has(posting.amount.commodity),
+              scope.nonzero ||
+              scope.descendants ||
+              scope.amounts.has(posting.amount.commodity),
           )
         ) {
           events.push({
@@ -95,16 +136,29 @@ export function resolveAssignments(
   events.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 
   function apply(account: string, { commodity, quantity }: Amount) {
-    for (const { amounts, nonzero } of targetsFor(account)) {
+    for (const scope of targetsFor(account)) {
+      const { amounts, nonzero, descendants } = scope;
+      if (descendants && scope.account !== account) {
+        const next = add(descendants.get(commodity) ?? '0', quantity);
+        if (isZero(next)) descendants.delete(commodity);
+        else descendants.set(commodity, next);
+      }
       if (!nonzero && !amounts.has(commodity)) continue;
       const next = add(amounts.get(commodity) ?? '0', quantity);
       amounts.set(commodity, next);
       if (nonzero) {
         if (isZero(next)) nonzero.delete(commodity);
-        else nonzero.add(commodity);
+        else nonzero.set(commodity, next);
       }
     }
   }
+
+  let extraPostings = 0;
+  function exceedsLimit(count: number) {
+    extraPostings += count - 1;
+    return count > MAX_PARTS_PER_POSTING || extraPostings > MAX_EXTRA_POSTINGS;
+  }
+  const limitMessage = `Assignment expansion is limited to ${MAX_PARTS_PER_POSTING} amounts per posting and ${MAX_EXTRA_POSTINGS} extra postings per journal.`;
 
   function fail(source: Location, message: string): Diagnostic[] {
     // Subsequent assignments depend on this transaction. Drop the entire
@@ -123,13 +177,16 @@ export function resolveAssignments(
     }
     const tx = event.transaction;
     const totals = new Map<string, string>();
+    const expanded: Posting[] = [];
     let omitted: PendingPosting | undefined;
+    let omittedAt = 0;
     for (const posting of tx.postings) {
       if (posting.date || posting.cost)
         return fail(
           posting.source,
           'Use explicit posting amounts when combining assignments with costs or posting dates.',
         );
+      let parts: Amount[];
       if (!posting.amount) {
         const target = posting.balanceAssertion;
         if (!target) {
@@ -139,6 +196,7 @@ export function resolveAssignments(
               'Only one balancing posting may omit its amount alongside assignments.',
             );
           omitted = posting;
+          omittedAt = expanded.length;
           continue;
         }
         const scope = scopesFor(posting).get(posting.account)!;
@@ -147,41 +205,67 @@ export function resolveAssignments(
             posting.source,
             'An earlier omitted amount in the assigned scope makes its prior balance ambiguous.',
           );
-        if (
-          posting.balanceAssertionTotal &&
-          scope.nonzero &&
-          scope.nonzero.size > (scope.nonzero.has(target.commodity) ? 1 : 0)
-        )
-          return fail(
-            posting.source,
-            'Clear other nonzero commodities explicitly before a total balance assignment.',
-          );
         const prior = scope.amounts.get(target.commodity)!;
         const quantity = add(target.quantity, negate(prior));
-        // hledger represents an unchanged assignment as a unitless zero.
-        posting.amount = isZero(quantity)
-          ? { quantity: '0', commodity: '' }
-          : { ...target, quantity };
-      }
-      const { commodity, quantity } = posting.amount;
-      apply(posting.account, posting.amount);
-      totals.set(commodity, add(totals.get(commodity) ?? '0', quantity));
-    }
-    const residuals = [...totals].filter(([, value]) => !isZero(value));
-    if (omitted) {
-      if (residuals.length > 1 || (!residuals.length && totals.size > 1))
-        return fail(
-          omitted.source,
-          'Supply an explicit counterpart for a mixed-commodity assignment.',
+        // == and ==* clear all other balances in scope. For =* hledger
+        // instead deducts other commodities held by strict descendants.
+        const offsets = posting.balanceAssertionTotal
+          ? scope.nonzero
+          : posting.balanceAssertionInclusive
+            ? scope.descendants
+            : undefined;
+        const count =
+          (offsets?.size ?? 0) -
+          (offsets?.has(target.commodity) ? 1 : 0) +
+          (isZero(quantity) ? 0 : 1);
+        if (exceedsLimit(Math.max(count, 1)))
+          return fail(posting.source, limitMessage);
+        parts = [];
+        if (!isZero(quantity)) parts.push({ ...target, quantity });
+        if (offsets) {
+          for (const [commodity, balance] of offsets)
+            if (commodity !== target.commodity)
+              parts.push({ commodity, quantity: negate(balance) });
+        }
+        if (!parts.length) parts.push({ quantity: '0', commodity: '' });
+        parts.sort(compareAmounts);
+      } else parts = [posting.amount];
+
+      for (const amount of parts) {
+        const part: Posting = { ...posting, amount };
+        if (parts.length > 1) {
+          part.assignmentPart = true;
+          // An assertion is evaluated only after all deltas have posted.
+          if (amount !== parts[parts.length - 1]) {
+            delete part.balanceAssertion;
+            delete part.balanceAssertionInclusive;
+            delete part.balanceAssertionTotal;
+          }
+        }
+        expanded.push(part);
+        apply(posting.account, amount);
+        totals.set(
+          amount.commodity,
+          add(totals.get(amount.commodity) ?? '0', amount.quantity),
         );
-      const [commodity, quantity] = residuals[0] ?? [...totals][0]!;
-      omitted.amount = { commodity, quantity: negate(quantity) };
-      apply(omitted.account, omitted.amount);
-    } else if (residuals.length)
+      }
+    }
+    if (omitted) {
+      const amounts = inferAmounts(totals);
+      if (exceedsLimit(amounts.length))
+        return fail(omitted.source, limitMessage);
+      const counterpart: Posting[] = [];
+      for (const amount of amounts) {
+        apply(omitted.account, amount);
+        counterpart.push({ ...omitted, amount });
+      }
+      expanded.splice(omittedAt, 0, ...counterpart);
+    } else if ([...totals.values()].some((quantity) => !isZero(quantity)))
       return fail(
         tx.source,
         'Assigned and explicit posting amounts must balance exactly in each commodity.',
       );
+    tx.postings = expanded;
   }
   return [];
 }

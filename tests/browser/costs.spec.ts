@@ -39,3 +39,37 @@ test('cash assignments and foreign purchases keep units and exact cash in the in
     await page.getByRole('button', { name: 'Close', exact: true }).click();
   }
 });
+
+test('a mixed reset shows every assigned and inferred amount in either currency', async ({
+  page,
+}) => {
+  await page.goto('./');
+  const name = 'mixed-reset-assignment.journal';
+  await page.getByLabel('Import journal files').setInputFiles({
+    name,
+    mimeType: 'text/plain',
+    buffer: readFileSync(
+      new URL(
+        '../../packages/core/fixtures/compatibility/' + name,
+        import.meta.url,
+      ),
+    ),
+  });
+  for (const currency of ['EUR', 'USD']) {
+    await page.getByLabel('Commodity', { exact: true }).selectOption(currency);
+    await page
+      .getByRole('button', { name: '· Clear other currencies', exact: true })
+      .click();
+    const details = page.getByRole('dialog').locator('dd');
+    await expect(details).toHaveCount(4);
+    for (const [i, label] of [
+      '-4.00 EUR assigned',
+      '-2.00 USD assigned',
+      '4.00 EUR inferred',
+      '2.00 USD inferred',
+    ].entries()) {
+      await expect(details.nth(i)).toContainText(label);
+    }
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
+  }
+});

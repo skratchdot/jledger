@@ -1576,11 +1576,12 @@
   },
   {
     "id": "mixed-reset-assignment",
-    "supported": false,
+    "supported": true,
     "referenceAcceptance": {
       "hledger": true,
       "ledger": false
-    }
+    },
+    "hierarchy": ["hledger"]
   },
   {
     "id": "household-assignment",
@@ -1704,5 +1705,58 @@
     "id": "default-year-reference-override",
     "supported": true,
     "defaultYear": "2024"
+  },
+  {
+    "id": "mixed-direct-total-assignment",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    },
+    "hierarchy": ["hledger"]
+  },
+  {
+    "id": "mixed-inclusive-partial-assignment",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    },
+    "hierarchy": ["hledger"]
+  },
+  {
+    "id": "mixed-inclusive-total-assignment",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    },
+    "hierarchy": ["hledger"]
+  },
+  {
+    "id": "mixed-target-first-assignment",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    },
+    "hierarchy": ["hledger"]
+  },
+  {
+    "id": "mixed-explicit-counterpart-assignment",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    },
+    "hierarchy": ["hledger"]
+  },
+  {
+    "id": "mixed-unchanged-assignment",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    },
+    "hierarchy": ["hledger"],
+    "exactHledger": true
+  },
+  {
+    "id": "commodities-inference",
+    "supported": true
   }
 ]

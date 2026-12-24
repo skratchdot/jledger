@@ -24,9 +24,9 @@ tested subset. Backlog entries need probes even where a line appears to parse.
 | Headers             | Primary and secondary dates, explicit and fallback years, status, code, description | Payee/note fields, alternate calendars and extended years                   |
 | Postings            | Indentation, account paths, status, primary and secondary date overrides            | Virtual and balanced virtual groups                                         |
 | Amounts             | Signed exact decimals, grouping, inferred and explicit punctuation, quoted names, D | Escaping, ambiguous signs, precision and rounding rules                     |
-| Balancing           | One omitted amount, per-commodity zero sums                                         | Mixed inference, conversion postings, tolerance rules                       |
+| Balancing           | One omitted posting, including mixed amounts                                        | Conversion postings, tolerance rules                                        |
 | Costs               | Unit and total costs, signed refunds, inference                                     | Implicit conversions and exchange rates                                     |
-| Running balances    | Direct and inclusive assignments and checks                                         | Mixed resets, child-only extra commodity divergence, ordering interactions  |
+| Running balances    | Direct and inclusive assignments and checks                                         | Child-only extra commodity divergence, ordering interactions                |
 | Accounts            | Declarations, types, literal and anchored pattern aliases                           | General regex aliases, apply/end scopes, subdirectives, strict checks       |
 | Files               | Repeated selected includes, independent roots                                       | Globs, quoted paths, explicit roots, nested state isolation                 |
 | Metadata            | Limited type and date tags                                                          | Payee/tag declarations, inheritance, values, checks, notes and links        |

@@ -10329,7 +10329,159 @@
     ]
   },
   "mixed-reset-assignment": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "12"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-12"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "4"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "equity:opening",
+        "commodity": "EUR",
+        "quantity": "-4"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Clear other currencies",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-4"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Clear other currencies",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Clear other currencies",
+        "account": "expenses:adjustment",
+        "commodity": "EUR",
+        "quantity": "4"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Clear other currencies",
+        "account": "expenses:adjustment",
+        "commodity": "USD",
+        "quantity": "2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "0"
+      },
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "EUR",
+        "quantity": "-4"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-12"
+      },
+      {
+        "account": "expenses:adjustment",
+        "commodity": "EUR",
+        "quantity": "4"
+      },
+      {
+        "account": "expenses:adjustment",
+        "commodity": "USD",
+        "quantity": "2"
+      }
+    ],
+    "rollups": [
+      {
+        "account": "assets",
+        "commodity": "EUR",
+        "quantity": "0"
+      },
+      {
+        "account": "assets",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "0"
+      },
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "account": "equity",
+        "commodity": "EUR",
+        "quantity": "-4"
+      },
+      {
+        "account": "equity",
+        "commodity": "USD",
+        "quantity": "-12"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "EUR",
+        "quantity": "-4"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-12"
+      },
+      {
+        "account": "expenses",
+        "commodity": "EUR",
+        "quantity": "4"
+      },
+      {
+        "account": "expenses",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "account": "expenses:adjustment",
+        "commodity": "EUR",
+        "quantity": "4"
+      },
+      {
+        "account": "expenses:adjustment",
+        "commodity": "USD",
+        "quantity": "2"
+      }
+    ]
   },
   "household-assignment": {
     "accepted": true,
@@ -11396,6 +11548,934 @@
         "account": "expenses:fees",
         "commodity": "USD",
         "quantity": "3"
+      }
+    ]
+  },
+  "mixed-direct-total-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A:C",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-8"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "8"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A:C",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "-5"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust",
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust",
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "0"
+      },
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "18"
+      },
+      {
+        "account": "A:C",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "account": "A:C",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-8"
+      },
+      {
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ],
+    "rollups": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "account": "A:C",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "account": "A:C",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-8"
+      },
+      {
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ]
+  },
+  "mixed-inclusive-partial-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A:C",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-8"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "8"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A:C",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "-3"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "8"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust",
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust",
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "-8"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "2"
+      },
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "16"
+      },
+      {
+        "account": "A:C",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "account": "A:C",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "-8"
+      },
+      {
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-8"
+      },
+      {
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ],
+    "rollups": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "18"
+      },
+      {
+        "account": "A:C",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "account": "A:C",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "-8"
+      },
+      {
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-8"
+      },
+      {
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ]
+  },
+  "mixed-inclusive-total-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A:C",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-8"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "8"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A:C",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "-8"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "8"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust",
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "8"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust",
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "-8"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "-3"
+      },
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "16"
+      },
+      {
+        "account": "A:C",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "account": "A:C",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "8"
+      },
+      {
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "-8"
+      },
+      {
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-8"
+      },
+      {
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ],
+    "rollups": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "0"
+      },
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "18"
+      },
+      {
+        "account": "A:C",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "account": "A:C",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "8"
+      },
+      {
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "-8"
+      },
+      {
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-8"
+      },
+      {
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ]
+  },
+  "mixed-target-first-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-3"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Replace USD with EUR",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "2"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Replace USD with EUR",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "-3"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Replace USD with EUR",
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "-2"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Replace USD with EUR",
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "3"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "2"
+      },
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "0"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "-2"
+      },
+      {
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "3"
+      },
+      {
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-3"
+      }
+    ],
+    "rollups": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "2"
+      },
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "0"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "-2"
+      },
+      {
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "3"
+      },
+      {
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-3"
+      }
+    ]
+  },
+  "mixed-explicit-counterpart-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "GBP",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "E",
+        "commodity": "GBP",
+        "quantity": "-3"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "7"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-7"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Rebalance",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "-7"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Rebalance",
+        "account": "A",
+        "commodity": "GBP",
+        "quantity": "-3"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Rebalance",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Rebalance",
+        "account": "B",
+        "commodity": "GBP",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Rebalance",
+        "account": "C",
+        "commodity": "EUR",
+        "quantity": "7"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Rebalance",
+        "account": "D",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "0"
+      },
+      {
+        "account": "A",
+        "commodity": "GBP",
+        "quantity": "0"
+      },
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "account": "B",
+        "commodity": "GBP",
+        "quantity": "3"
+      },
+      {
+        "account": "C",
+        "commodity": "EUR",
+        "quantity": "7"
+      },
+      {
+        "account": "D",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-7"
+      },
+      {
+        "account": "E",
+        "commodity": "GBP",
+        "quantity": "-3"
+      }
+    ],
+    "rollups": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "0"
+      },
+      {
+        "account": "A",
+        "commodity": "GBP",
+        "quantity": "0"
+      },
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "account": "B",
+        "commodity": "GBP",
+        "quantity": "3"
+      },
+      {
+        "account": "C",
+        "commodity": "EUR",
+        "quantity": "7"
+      },
+      {
+        "account": "D",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-7"
+      },
+      {
+        "account": "E",
+        "commodity": "GBP",
+        "quantity": "-3"
+      }
+    ]
+  },
+  "mixed-unchanged-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-5"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "8"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A:C",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "No change",
+        "account": "A",
+        "commodity": "",
+        "quantity": "0"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "No change",
+        "account": "B",
+        "commodity": "",
+        "quantity": "0"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "8"
+      },
+      {
+        "account": "A:C",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-5"
+      },
+      {
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ],
+    "rollups": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "account": "A:C",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-5"
+      },
+      {
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ]
+  },
+  "commodities-inference": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-03-01",
+        "description": "Fees",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1.25"
+      },
+      {
+        "date": "2026-03-01",
+        "description": "Fees",
+        "account": "expenses:transport",
+        "commodity": "EUR",
+        "quantity": "3.4"
+      },
+      {
+        "date": "2026-03-01",
+        "description": "Fees",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-3.4"
+      },
+      {
+        "date": "2026-03-01",
+        "description": "Fees",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1.25"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Settle charges",
+        "account": "assets:eur",
+        "commodity": "EUR",
+        "quantity": "-3.4"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Settle charges",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "3.4"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Settle charges",
+        "account": "assets:usd",
+        "commodity": "USD",
+        "quantity": "-1.25"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Settle charges",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "1.25"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:eur",
+        "commodity": "EUR",
+        "quantity": "-3.4"
+      },
+      {
+        "account": "assets:usd",
+        "commodity": "USD",
+        "quantity": "-1.25"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1.25"
+      },
+      {
+        "account": "expenses:transport",
+        "commodity": "EUR",
+        "quantity": "3.4"
       }
     ]
   }
