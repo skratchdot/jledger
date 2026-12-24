@@ -34,7 +34,9 @@ A contiguous, indented semicolon continuation comment also works. Blank lines,
 hash comments, top-level comments, block comments, and other directives end the
 continuation context. The first exact `type:` tag wins across comma-separated
 tags and continuation lines. The keys `Type:` and `type :` have no classification
-effect. Text inside another tag's value, such as `note: type:X`, is ignored.
+effect. A leading colon before a tag also works. For example,
+`account food  ; :type:X` classifies food and its children as expenses.
+Text inside another tag's value, such as `note: type:X`, is ignored.
 An invalid first type value still disables reports, even if followed by a valid
 one. Account declarations remain optional. Use More filters to match inherited tags.
 

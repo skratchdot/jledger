@@ -16,6 +16,27 @@ const parse = (declarations: string) =>
   ]);
 
 describe('journal account types', () => {
+  it.each(['  ; :type:X', '\n  ; team:home, ::type:expense, type:R'])(
+    'classifies a colon-prefixed tag consistently with inherited metadata %s',
+    (suffix) => {
+      const journal = parse('account food' + suffix);
+      const tag = journal.accountDeclarations[0]!.tags!.find(
+        (t) => t.name === 'type',
+      )!;
+      expect(createAccountTypeResolver(journal)('food:lunch')).toMatchObject({
+        type: 'X',
+        origin: 'declared',
+        source: tag.source,
+      });
+    },
+  );
+  it('rejects an invalid first colon-prefixed type and ignores nested values', () => {
+    const invalid = parse('account food  ; :type:bad, type:X');
+    expect(invalid.diagnostics[0]?.code).toBe('account-type');
+    expect(() => balances(invalid)).toThrow('reports are disabled');
+    const nested = parse('account food  ; note::type:X');
+    expect(createAccountTypeResolver(nested)('food').type).toBeNull();
+  });
   it('retains declaration and continuation-tag locations and applies later declarations globally', () => {
     const journal = parseJournal([
       {
@@ -129,6 +150,7 @@ describe('journal account types', () => {
     'account expenses  ; type:expenses',
     'account expenses  ; type:X trailing prose',
     'account expenses\n  # type:X',
+    'account expenses\n  # :type:X',
     'account expenses\n  # note ; type:X',
   ])('disables all reports for unsupported %s', (declarations) => {
     const journal = parse(declarations);

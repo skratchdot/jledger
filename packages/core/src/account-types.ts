@@ -45,25 +45,10 @@ const typeNames = new Map<string, AccountType>([
   ['gains', 'G'],
 ]);
 export function hasAccountTypeTag(comment: string): boolean {
-  return /(?:^|[\s,])type\s*:/i.test(comment);
+  return /(?:^|[\s,]):*type\s*:/i.test(comment);
 }
-/** hledger uses the first exact type: key, skipping other tags and their values. */
-export function parseAccountTypeComment(comment: string): {
-  type?: AccountType;
-  error?: string;
-} {
-  for (const field of comment.split(',')) {
-    const tag = /(?:^|\s)([^\s:]+):(.*)/.exec(field);
-    if (tag?.[1] !== 'type') continue;
-    const type = typeNames.get(tag[2]!.trim().toLowerCase());
-    return type
-      ? { type }
-      : {
-          error:
-            'Unknown account type. Use A, L, E, R, X, C, V, G or asset, liability, equity, revenue, expense, cash, conversion, gains.',
-        };
-  }
-  return {};
+export function parseAccountType(value: string): AccountType | undefined {
+  return typeNames.get(value.toLowerCase());
 }
 
 // hledger 1.52 resolves repeated declarations by type order, independent of
