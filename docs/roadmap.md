@@ -150,6 +150,8 @@ restore the previous view without leaking journal details into URLs.
 
 - [Starting commodity](explorer-filters.md#starting-commodity) uses income and
   expense transaction counts to open Overview and Finances on everyday activity.
+  [Finances](reporting.md#finances-in-the-explorer) starts on the latest posting
+  month for that commodity and can jump to the latest month across all units.
 - [Journal periods](explorer-filters.md#journal-periods) offer fixed date
   ranges based on the latest posting per commodity. The initial scope
   remains all dates so imports expose the complete register.

@@ -212,3 +212,27 @@
     text-align: right;
   }
 }
+
+.statement-periods,
+.statement-periods > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.statement-periods {
+  justify-content: space-between;
+}
+.statement-periods strong {
+  color: #344f39;
+}
+@container (max-width: 540px) {
+  .statement-periods > div {
+    width: 100%;
+  }
+  .statement-periods button {
+    flex: 1 1 130px;
+    white-space: normal;
+    min-height: 40px;
+  }
+}
