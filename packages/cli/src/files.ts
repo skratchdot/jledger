@@ -2,7 +2,12 @@ import { glob, open, realpath, stat } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { homedir } from 'node:os';
-import { MAX_JOURNAL_SOURCES, parseJournal, type Source } from '@jledger/core';
+import {
+  MAX_JOURNAL_SOURCES,
+  parseJournal,
+  type ParseJournalOptions,
+  type Source,
+} from '@jledger/core';
 
 export const MAX_BYTES = 256 * 1024 * 1024;
 
@@ -112,11 +117,18 @@ export async function readSources(files: string[]): Promise<Source[]> {
   return sources;
 }
 
+export type DeclarationChecks = Pick<
+  ParseJournalOptions,
+  'strictAccounts' | 'strictPayees' | 'strictTags'
+>;
 /** Capture one local calendar year for the entire check or balance command. */
-export async function readJournal(files: string[], strictAccounts = false) {
+export async function readJournal(
+  files: string[],
+  checks: DeclarationChecks = {},
+) {
   const sources = await readSources(files);
   return parseJournal(sources, {
-    strictAccounts,
+    ...checks,
     defaultYear: String(new Date().getFullYear()).padStart(4, '0'),
   });
 }

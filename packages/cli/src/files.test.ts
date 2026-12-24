@@ -173,7 +173,7 @@ it('checks exact canonical accounts on request across selected files', async () 
     '2025-01-01 Meal\n  food:cafe  1 USD\n  cash\n2025-01-02 Meal\n  food:cafe  2 USD\n  cash\n',
   );
   expect((await readJournal([main, child])).diagnostics).toEqual([]);
-  const strict = await readJournal([main, child], true);
+  const strict = await readJournal([main, child], { strictAccounts: true });
   expect(strict.diagnostics).toEqual([
     expect.objectContaining({
       code: 'undeclared-account',

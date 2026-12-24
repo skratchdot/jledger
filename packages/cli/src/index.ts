@@ -2,7 +2,7 @@
 import { Command } from 'commander';
 import { fileURLToPath } from 'node:url';
 import { assertValid, balances, formatAmount } from '@jledger/core';
-import { readJournal, resolveFiles } from './files.js';
+import { readJournal, resolveFiles, type DeclarationChecks } from './files.js';
 import { createJournalServer } from './server.js';
 
 const program = new Command();
@@ -23,9 +23,9 @@ program.addHelpText(
   '\nFile precedence: explicit -f/--file > nonempty LEDGER_FILE > ~/.hledger.journal.\nLEDGER_FILE glob patterns select the alphabetically first matching file.\nInclude targets must also be explicitly selected with -f/--file. No files are discovered.\nMonth/day headers use the local calendar year unless a Y or year directive sets it.\nUnsupported journal syntax is an error; see docs/compatibility.md.',
 );
 
-async function journal(strictAccounts = false) {
+async function journal(checks: DeclarationChecks = {}) {
   const files = await resolveFiles(program.opts<{ file: string[] }>().file);
-  const result = await readJournal(files, strictAccounts);
+  const result = await readJournal(files, checks);
   for (const d of result.diagnostics)
     process.stderr.write(`${d.file}:${d.line}: ${d.code}: ${d.message}\n`);
   assertValid(result);
@@ -39,8 +39,10 @@ program
   .command('check')
   .description('Parse and validate selected journal files')
   .option('--strict-accounts', 'require declarations for all posted accounts')
-  .action(async (options: { strictAccounts?: boolean }) => {
-    const result = await journal(options.strictAccounts);
+  .option('--strict-payees', 'require declarations for transaction payees')
+  .option('--strict-tags', 'require declarations for custom tag names')
+  .action(async (options: DeclarationChecks) => {
+    const result = await journal(options);
     console.log(
       `OK: ${result.sources.length} file(s), ${result.transactions.length} transaction(s).`,
     );

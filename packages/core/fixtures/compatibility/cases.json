@@ -2266,5 +2266,8 @@
     "supported": false,
     "captureReferenceReports": true,
     "referenceAcceptance": { "hledger": false, "ledger": true }
-  }
+  },
+  { "id": "metadata-check-names", "supported": true, "checkMetadata": true },
+  { "id": "metadata-check-missing", "supported": true, "checkMetadata": true },
+  { "id": "metadata-check-late", "supported": true, "checkMetadata": true }
 ]
