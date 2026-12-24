@@ -433,3 +433,24 @@ an active month again clears its date scope. Follow matching register transactio
 to their original source. Pending queries retain completed values and commodity
 labels while disabling drill-down. Successful imports/reloads reset the disclosure;
 failed or cancelled replacements retain it. No report state is persisted.
+
+## Activity
+
+Open **Activity** to see up to ten payees and ten purchases ranked by
+positive net spending. The register below them includes every matching
+transaction, including transfers and income. Overview, Accounts and Activity
+share a filter history. Use **Undo** to go back after filtering by a payee.
+
+- **Top payees** groups matching expense transactions by payee, ignoring
+  case and omitting blank payees. A split purchase counts once. A separate
+  refund counts as a transaction and reduces the payee total. Select a
+  payee to see every matching transaction for that name in the register.
+- **Largest purchases** sums the matching expense postings in each
+  transaction. Select one to inspect the entire entry and its original
+  journal text. The displayed date is the transaction date. Filters use
+  posting dates, so a purchase can appear outside its displayed month.
+
+For example, a 90 USD purchase followed by a separate 30 USD refund gives
+the payee 60 USD in net spending. The individual purchase still ranks at
+90 USD. If the refund falls outside the filter period, the payee total
+for that period is 90 USD.

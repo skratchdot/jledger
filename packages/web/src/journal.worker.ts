@@ -25,7 +25,7 @@ export type Request =
     }
   | { type: 'statement'; id: number; loadId: number; options: StatementRequest }
   | { type: 'cancel-statement'; id: number; loadId: number }
-  | { type: 'query'; id: number; filters: Filters }
+  | { type: 'query'; id: number; filters: Filters; activity?: boolean }
   | { type: 'rows'; id: number; start: number; end: number }
   | { type: 'detail'; id: number }
   | {
@@ -153,6 +153,7 @@ self.onmessage = async (event: MessageEvent<Request>) => {
       const report = await engine.query(
         request.filters,
         () => current !== generation,
+        request.activity,
       );
       if (report) {
         activeQuery = request.id;

@@ -1,0 +1,116 @@
+.activity {
+  margin-bottom: 24px;
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+}
+
+.activity p {
+  font-size: 12px;
+  color: #63705f;
+  margin: 5px 0 14px;
+  line-height: 1.5;
+}
+
+.activity-grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+.activity-grid section {
+  min-width: 0;
+  padding: 20px 22px 10px;
+}
+
+.activity-grid ol {
+  list-style: none;
+  padding: 0;
+  margin: 0 -8px;
+}
+
+.activity-grid li {
+  border-top: 1px solid var(--line);
+}
+
+.activity-grid .activity-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px 10px;
+  width: 100%;
+  padding: 12px 8px;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+
+.activity-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--green);
+}
+.activity-row:hover .activity-name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.activity-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 3px 12px;
+  flex-wrap: wrap;
+  color: #63705f;
+  font-size: 11px;
+}
+.activity-details strong {
+  margin-left: auto;
+  color: #2e342e;
+  font-size: 13px;
+  font-weight: 550;
+  text-align: right;
+}
+.activity-track {
+  margin-top: 3px;
+  height: 5px;
+  border-radius: 8px;
+  background: #eaf0e6;
+}
+.activity-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #749167;
+}
+.activity-grid .activity-purchase {
+  grid-template-columns: 30px minmax(0, 1fr);
+  padding-block: 18px;
+}
+.activity-rank {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  background: #f6efdf;
+  color: #855c28;
+  font-size: 12px;
+  border-radius: 50%;
+}
+.activity .activity-empty {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+}
+@container (max-width: 700px) {
+  .activity-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width: 420px) {
+  .activity-grid section {
+    padding: 16px 14px 6px;
+  }
+  .activity-grid .activity-purchase {
+    padding-block: 12px;
+  }
+}

@@ -143,6 +143,10 @@ restore the previous view without leaking journal details into URLs.
 
 ### Existing features and remaining work
 
+- [Activity](explorer-filters.md#activity) now shows top payees and largest
+  purchases within the register scope. Calendar browsing and a dedicated
+  tag directory remain.
+
 - [Previous calendar month comparisons](explorer-filters.md#previous-calendar-month-comparison)
   now show exact income/spending/count changes under shared filters and link back
   to prior-period transactions. [Closed custom ranges](explorer-filters.md#previous-equal-length-range-comparison)

@@ -115,3 +115,13 @@ the reporting commodity and all transactions for the account **and its
 descendants** through the closing date. Earlier months contribute to the
 opening balance. Use filter history to restore the previous Overview scope.
 The worker sends at most 20 positions per page.
+
+## Spending rankings
+
+Pass `{ activity: true }` as the second argument to `index.query` to include
+`report.activity`. The worker requests it only for the Activity view. Both
+lists contain at most ten rows. Ranking uses exact decimal comparisons and
+ties follow register order, with the newest transaction date first and
+source order for equal dates. Payee ties follow the first matching expense
+transaction for each payee. See [Activity](explorer-filters.md#activity)
+for examples of split and refund handling.

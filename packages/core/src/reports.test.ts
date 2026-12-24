@@ -273,3 +273,80 @@ it('checks exact decimal ranges without normalizing invalid input or treating ze
     (await query({})).matches,
   );
 });
+
+it('ranks only current matching expense splits and retains header dates', async () => {
+  expect((await query({})).report).not.toHaveProperty('activity');
+  const result = await index.query(
+    {
+      ...defaults,
+      month: '2024-02',
+      realOnly: true,
+      tag: { name: 'team', value: 'home' },
+    },
+    { activity: true },
+  );
+  expect(result?.report.activity).toEqual({
+    payees: [{ name: 'Store', count: 1, spending: '2.00' }],
+    purchases: [
+      {
+        id: 1,
+        date: '2024-01-31',
+        description: 'Store | dinner',
+        spending: '2.00',
+      },
+    ],
+  });
+});
+
+it('nets refunds by payee, counts a split once, and keeps unnamed purchases', async () => {
+  const ledger = parseJournal([
+    {
+      name: 'activity',
+      text: `2024-01-01 Store | sale
+  expenses:food  3.00 USD
+  expenses:tax  2.00 USD
+  assets:cash
+2024-01-02 sToRe | refund
+  expenses:food  -1.00 USD
+  assets:cash
+2024-01-03 | dinner
+  expenses:food  2 USD
+  assets:cash
+2024-01-04 Other
+  expenses:food  -3 USD
+  assets:cash`,
+    },
+  ]);
+  const result = await createReportIndex(ledger).query(defaults, {
+    activity: true,
+  });
+  expect(result?.report.activity).toEqual({
+    payees: [{ name: 'sToRe', count: 2, spending: '4.00' }],
+    purchases: [
+      {
+        id: 0,
+        date: '2024-01-01',
+        description: 'Store | sale',
+        spending: '5.00',
+      },
+      { id: 2, date: '2024-01-03', description: '| dinner', spending: '2' },
+    ],
+  });
+});
+
+it('bounds both rankings to ten, ordering exactly and resolving ties by register order', async () => {
+  const text = Array.from(
+    { length: 13 },
+    (_, i) => `2024-01-01 P${i}
+  expenses:food  ${i === 12 ? '1.0000000000000000001' : '1'} USD
+  assets:cash`,
+  ).join('\n');
+  const result = await createReportIndex(
+    parseJournal([{ name: 'ties', text }]),
+  ).query(defaults, { activity: true });
+  const ids = [12, 0, 1, 2, 3, 4, 5, 6, 7, 8];
+  expect(result?.report.activity?.purchases.map((p) => p.id)).toEqual(ids);
+  expect(result?.report.activity?.payees.map((p) => p.name)).toEqual(
+    ids.map((i) => 'P' + i),
+  );
+});
