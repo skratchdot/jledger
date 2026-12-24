@@ -14939,5 +14939,36 @@
         "quantity": "1"
       }
     ]
+  },
+  "comment-headings": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-02",
+        "description": "Market",
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "3"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "Market",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-3"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-3"
+      },
+      {
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "3"
+      }
+    ]
   }
 }

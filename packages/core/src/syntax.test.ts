@@ -164,3 +164,29 @@ describe('source-preserving journal syntax', () => {
     ]);
   });
 });
+
+it('keeps star headings distinct from cleared postings and honors padded block markers', () => {
+  const text =
+    '*Heading\ncomment \t\n* hidden\nend comment  \n2025-01-02 Market\n  * food  3 USD\n  cash\n** End\n';
+  expect(assertLossless(text).lines.map((line) => line.kind)).toEqual([
+    'comment',
+    'block-comment-start',
+    'block-comment-body',
+    'block-comment-end',
+    'transaction',
+    'posting',
+    'posting',
+    'comment',
+    'blank',
+  ]);
+  const journal = parseJournal([{ name: 'headings', text }]);
+  expect(journal.diagnostics).toEqual([]);
+  expect(journal.transactions[0]?.postings[0]).toMatchObject({
+    status: '*',
+    account: 'food',
+  });
+  expect(
+    parseJournal([{ name: 'headings', text: text + '  expenses  9 USD\n' }])
+      .diagnostics,
+  ).toContainEqual(expect.objectContaining({ line: 9 }));
+});

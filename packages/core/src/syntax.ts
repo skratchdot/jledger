@@ -66,11 +66,11 @@ export function* scanJournalLines(
         ? 'block-comment-end'
         : 'block-comment-body';
       if (kind === 'block-comment-end') blockComment = false;
-    } else if (body === 'comment') {
+    } else if (/^comment[ \t]*$/.test(body)) {
       kind = 'block-comment-start';
       blockComment = true;
     } else if (!body.trim()) kind = 'blank';
-    else if (/^\s*[;#]/.test(body)) kind = 'comment';
+    else if (body.startsWith('*') || /^\s*[;#]/.test(body)) kind = 'comment';
     else if (/^\s/.test(body)) kind = 'posting';
     else if (body.startsWith('=')) kind = 'automatic-rule';
     else if (body.startsWith('~')) kind = 'periodic-rule';

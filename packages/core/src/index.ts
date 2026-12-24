@@ -473,6 +473,10 @@ export function parseJournal(
         continue;
       }
       if (node.kind === 'comment') {
+        if (raw.startsWith('*')) {
+          commodityBlock = undefined;
+          finish();
+        }
         if (accountBlock && /^\s/.test(raw)) {
           if (/^\s+;/.test(raw))
             readAccountType(accountBlock, raw.slice(semicolon + 1), location);

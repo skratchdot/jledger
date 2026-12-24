@@ -313,3 +313,17 @@ the cash outflow to 11 USD in Ledger. To inspect actuals with jledger, use
 a separate journal containing the intended explicit postings. Keep planned
 rent and other [periodic amounts](../packages/core/fixtures/compatibility/rule-monthly.journal)
 separate from recorded activity. jledger never edits the source.
+
+### Comment boundaries
+
+A star in column one starts a heading, including `*Title` and `** Title`.
+It ends the preceding transaction. Indented `* food  3 USD` is a cleared
+posting. Use `;` or `#` for ordinary line comments. Both pinned readers
+ignore the [heading fixture](../packages/core/fixtures/compatibility/comment-headings.journal)
+and its commented transaction when calculating balances.
+
+Put `comment` and `end comment` on their own lines starting in column one.
+Trailing spaces and tabs are allowed. Both reference readers accept an open
+block through EOF. jledger requires the closing marker so an accidental
+omission cannot silently hide every later transaction. Unmatched end markers,
+`comment ; label` and Ledger-only `%` and `|` line comments also disable reports.

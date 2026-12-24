@@ -2173,5 +2173,6 @@
     "ledgerUsesTransactionDates": true,
     "secondaryDates": true,
     "ledgerSecondaryDatesDiffer": true
-  }
+  },
+  { "id": "comment-headings", "supported": true }
 ]
