@@ -143,6 +143,10 @@ restore the previous view without leaking journal details into URLs.
 
 ### Existing features and remaining work
 
+- [Journal periods](explorer-filters.md#journal-periods) offer fixed date
+  ranges based on the latest posting per commodity. The initial scope
+  remains all dates so imports expose the complete register.
+
 - [Activity](explorer-filters.md#activity) now shows daily activity, top payees and
   largest purchases within the register scope. A dedicated tag directory remains.
 

@@ -1505,3 +1505,39 @@ select[aria-label='Commodity'] option {
   height: 16px;
   accent-color: var(--green);
 }
+
+.journal-periods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  margin-top: -10px;
+  color: #566451;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.journal-periods button {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+}
+.journal-periods button:hover,
+.journal-periods button[aria-pressed='true'] {
+  background: #e1eada;
+  color: #25442b;
+  border-color: #abc3a3;
+}
+.journal-periods span {
+  margin-left: 6px;
+}
+@media (max-width: 520px) {
+  .journal-periods {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .journal-periods span {
+    grid-column: 1/-1;
+    margin: 4px 0 0;
+  }
+}

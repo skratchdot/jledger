@@ -60,6 +60,27 @@ chip clears both bounds together. The tag chip clears both name and value.
 Invalid decimal inputs or a minimum above the maximum hide reports until corrected
 or cleared.
 
+## Journal periods
+
+Overview, Activity and Accounts open with **All dates**. The shortcuts use
+the latest effective posting date in the selected commodity across all open
+journals. The date beside the buttons includes posting overrides and virtual
+postings. Search, account and status filters do not change it. Market quotes
+and the system clock have no effect.
+
+| Shortcut     | Date range                                                |
+| ------------ | --------------------------------------------------------- |
+| All dates    | Clear the month and both date bounds. Keep other filters. |
+| Latest month | The full calendar month containing the latest posting.    |
+| Last 30 days | The latest posting date and the preceding 29 days.        |
+| Year to date | January 1 through the latest posting date.                |
+
+For a journal whose last USD posting is February 29, 2000, **Last 30 days**
+starts on January 31, 2000. Selecting EUR updates the date beside the
+buttons and keeps the selected range. Choose a shortcut again to use the
+EUR date. Saved filters and Undo retain the exact dates you chose.
+If a 30-day period would start before year 0001, that shortcut is omitted.
+
 ## Month shortcuts and clearing
 
 Selecting a month in the dropdown or monthly chart replaces the date range with

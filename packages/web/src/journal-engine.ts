@@ -60,6 +60,7 @@ export interface Summary {
   /** Valuation can also target currencies which only appear in P directives. */
   statementCommodities?: string[];
   months: string[];
+  latestPostingDates?: ReadonlyMap<string, string>;
 }
 export type { Report, PeriodComparison } from '@jledger/core';
 interface IdentifiedTransaction extends Transaction {
@@ -176,6 +177,7 @@ export class JournalEngine {
       commodities: index?.commodities ?? [],
       statementCommodities: [...statementCommodities],
       months: index?.months ?? [],
+      ...(index && { latestPostingDates: index.latestPostingDates }),
     };
     this.journal = journal;
     this.statementCache = undefined;
