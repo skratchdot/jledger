@@ -3,7 +3,12 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { balances, isZero, parseJournal } from '../packages/core/dist/index.js';
+import {
+  balances,
+  isZero,
+  parseJournal,
+  monthlyBudget,
+} from '../packages/core/dist/index.js';
 
 const env = { ...process.env, LC_ALL: 'C.UTF-8', TZ: 'UTC' };
 for (const key of Object.keys(env))
@@ -30,12 +35,15 @@ const hledger = reference(
   /^hledger 1\.52(?:,|\s|$)/,
 );
 
-function row(account, commodity, quantity) {
+function decimal(quantity) {
   assert.match(quantity, /^-?\d+(?:\.\d+)?$/);
   const canonical = quantity.includes('.')
     ? quantity.replace(/0+$/, '').replace(/\.$/, '')
     : quantity;
-  return [account, commodity, canonical];
+  return canonical;
+}
+function row(account, commodity, quantity) {
+  return [account, commodity, decimal(quantity)];
 }
 for (const name of ['hledger-demo.journal', 'paisa-demo.journal']) {
   const path = fileURLToPath(
@@ -122,4 +130,54 @@ for (const name of ['hledger-demo.journal', 'paisa-demo.journal']) {
     actual.length,
     'direct balances verified',
   );
+}
+
+// Compare the six explicit targets. hledger also reports an inclusive root
+// and grand total that include unplanned expenses outside this comparison.
+{
+  const name = 'paisa-demo.journal';
+  const path = fileURLToPath(
+    new URL('../packages/examples/' + name, import.meta.url),
+  );
+  const journal = parseJournal([{ name, text: readFileSync(path, 'utf8') }]);
+  const plan = await monthlyBudget(journal, '2024-11', 'INR');
+  const [header, ...lines] = hledger(
+    '-f',
+    path,
+    'balance',
+    '--budget',
+    '-b',
+    '2024-11-01',
+    '-e',
+    '2024-12-01',
+    'type:X',
+    '--flat',
+    '-O',
+    'csv',
+  )
+    .trimEnd()
+    .split('\n');
+  assert.equal(header, '"Account","2024-11","budget"');
+  const expected = lines
+    .filter((line) => line.startsWith('"Expenses:'))
+    .map((line) => {
+      const fields =
+        /^"([^"]+)","(-?\d+(?:\.\d+)?)(?: INR)?","(-?\d+(?:\.\d+)?) INR"$/.exec(
+          line,
+        );
+      assert(fields, line);
+      return [fields[1], decimal(fields[3]), decimal(fields[2])];
+    });
+  assert.equal(expected.length, 6);
+  assert.deepEqual(
+    plan.rows
+      .map(({ account, planned, actual }) => [
+        account,
+        decimal(planned),
+        decimal(actual),
+      ])
+      .sort(),
+    expected.sort(),
+  );
+  console.log('Paisa November 2024 budget verified against hledger');
 }

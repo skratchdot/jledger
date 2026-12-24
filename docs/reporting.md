@@ -140,6 +140,37 @@ descendants** through the closing date. Earlier months contribute to the
 opening balance. Use filter history to restore the previous Overview scope.
 The worker sends at most 20 positions per page.
 
+## Monthly expense budgets
+
+Import [Paisa](../packages/examples/paisa-demo.journal), open **Finances**,
+and select November 2024 and INR. The six expense targets total 32,000 INR.
+Recorded spending against those targets is 31,600 INR, leaving 400 INR.
+Rent is 3,800 INR over plan even though the overall balance is positive.
+Tax and restaurant spending have no target and are excluded from this comparison.
+
+The panel appears for journals with [monthly templates](compatibility.md#automatic-and-periodic-rules).
+It uses the statement month and commodity. The month menu still lists months
+with recorded postings only. A plan never creates a transaction or changes
+the cash or balance sheet reports.
+
+- Templates start on the first of a month and stop before the stated end
+  date. A relevant partial-month template makes the budget unavailable
+  with a source diagnostic. No prorating is assumed.
+- Expense targets for the same account add together. Actuals use real
+  expense postings by effective posting date, including refunds. Each
+  posting goes to its closest budgeted ancestor or its own direct target.
+  There is no exchange-rate conversion or carryover.
+- Remaining equals planned less actual. A negative value means overspending.
+  The totals cover every target, including those on other pages.
+- Select a target to see the account and descendants for that month in
+  Overview with **Real postings only** enabled. The register includes
+  all matching account activity. A parent with separately budgeted children
+  has no link because the register would also include their spending.
+
+In core, `await monthlyBudget(journal, '2024-11', 'INR')` returns decimal
+strings for each account and for the combined totals. The worker caches
+the statement and sends ten budget accounts per page.
+
 ## Spending rankings
 
 Pass `{ activity: true }` as the second argument to `index.query` to include

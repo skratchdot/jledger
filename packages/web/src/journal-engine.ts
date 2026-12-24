@@ -10,6 +10,10 @@ import {
   amountRangeError,
   InvalidAmountRangeError,
   financialStatements,
+  monthlyBudget,
+  monthBounds,
+  UnsupportedBudgetPeriodError,
+  type BudgetRow,
   type StatementUnit,
   type ValuationLine,
   type Position,
@@ -36,7 +40,19 @@ export type ActivityRequest = NonNullable<QueryControl['activity']>;
 export type { Filters } from './report-filters';
 export const STATEMENT_PAGE_SIZE = 20;
 export const PRICE_PAGE_SIZE = 10;
+export const BUDGET_PAGE_SIZE = 10;
+export interface BudgetPage {
+  rows: (BudgetRow & { canDrill: boolean })[];
+  planned: string;
+  actual: string;
+  remaining: string;
+  count: number;
+  offset: number;
+  error?: string;
+}
+
 export interface StatementRequest {
+  budgetOffset?: number;
   currentPricesOnly?: boolean;
   priceOffset?: number;
   from: string;
@@ -45,6 +61,7 @@ export interface StatementRequest {
   offset: number;
 }
 export interface StatementPage {
+  budget?: BudgetPage;
   prices: ValuationLine[];
   priceOffset: number;
   priceCount: number;
@@ -142,6 +159,7 @@ export class JournalEngine {
   private statementCache:
     | {
         key: string;
+        budget?: BudgetPage;
         prices: ValuationLine[];
         olderPrices: number;
         unit: StatementUnit | undefined;
@@ -248,6 +266,7 @@ export class JournalEngine {
       offset,
       currentPricesOnly = false,
       priceOffset = 0,
+      budgetOffset = 0,
     }: StatementRequest,
     cancelled = () => false,
   ): Promise<StatementPage | null> {
@@ -256,6 +275,8 @@ export class JournalEngine {
     if (cancelled()) return null;
     if (!Number.isSafeInteger(priceOffset) || priceOffset < 0)
       throw new RangeError('Choose a valid price offset.');
+    if (!Number.isSafeInteger(budgetOffset) || budgetOffset < 0)
+      throw new RangeError('Choose a valid budget offset.');
     const key = JSON.stringify([from, through, commodity, currentPricesOnly]);
     let cached = this.statementCache;
     if (cached?.key !== key) {
@@ -277,10 +298,54 @@ export class JournalEngine {
         },
       );
       if (!result || stale()) return null;
+      let budget: BudgetPage | undefined;
+      const month = from.slice(0, 7);
+      if (
+        this.summary.templateCount &&
+        from.endsWith('-01') &&
+        monthBounds(month).dateTo === through
+      ) {
+        try {
+          const plan = await monthlyBudget(journal, month, commodity, {
+            cancelled: stale,
+            yieldControl: pause,
+          });
+          if (!plan || stale()) return null;
+          // A register account filter includes all descendants. Avoid offering
+          // that drill-down when some belong to their own budget instead.
+          const targets = plan.rows.map((row) => row.account + ':').sort();
+          const parents = new Set<string>();
+          for (const [i, prefix] of targets.entries())
+            if (targets[i + 1]?.startsWith(prefix))
+              parents.add(prefix.slice(0, -1));
+          budget = {
+            ...plan,
+            count: plan.rows.length,
+            offset: 0,
+            rows: plan.rows.map((row) => ({
+              ...row,
+              canDrill: !parents.has(row.account),
+            })),
+          };
+        } catch (cause) {
+          if (!(cause instanceof UnsupportedBudgetPeriodError)) throw cause;
+          budget = {
+            rows: [],
+            count: 0,
+            offset: 0,
+            planned: '0',
+            actual: '0',
+            remaining: '0',
+            error: cause.message,
+          };
+        }
+      }
+      if (stale()) return null;
       const valuation = result.valuation!;
       const prices = valuation.lines.filter((line) => line.price || line.issue);
       cached = {
         key,
+        ...(budget && { budget }),
         prices,
         olderPrices: prices.reduce(
           (count, line) =>
@@ -302,7 +367,20 @@ export class JournalEngine {
       Math.floor(Math.max(0, priceCount - 1) / PRICE_PAGE_SIZE) *
         PRICE_PAGE_SIZE,
     );
+    const plan = cached.budget;
+    const startBudget = Math.min(
+      budgetOffset,
+      Math.floor(Math.max(0, (plan?.count ?? 0) - 1) / BUDGET_PAGE_SIZE) *
+        BUDGET_PAGE_SIZE,
+    );
     const coverage = {
+      ...(plan && {
+        budget: {
+          ...plan,
+          offset: startBudget,
+          rows: plan.rows.slice(startBudget, startBudget + BUDGET_PAGE_SIZE),
+        },
+      }),
       total: cached.total,
       unpriced: cached.unpriced,
       olderPrices: cached.olderPrices,

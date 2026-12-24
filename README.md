@@ -53,7 +53,8 @@ pnpm jledger -f packages/examples/paisa-demo.journal check
   and investment purchases [settled to cents](docs/compatibility.md#exact-costs-and-rounding).
 - [Paisa demo](packages/examples/paisa-demo.journal) includes 2,333 recorded
   transactions. Its [recurring tags and budget](docs/compatibility.md#automatic-and-periodic-rules)
-  are retained separately from recorded amounts.
+  are retained separately from recorded amounts. Open **Finances** for
+  November 2024 in INR to compare [planned and actual spending](docs/reporting.md#monthly-expense-budgets).
 
 ### Import journals
 
