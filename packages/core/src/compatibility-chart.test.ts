@@ -19,8 +19,36 @@ const families: [string, RegExp][] = [
   ['Aliases', /^alias/],
   ['Posting status', /^status/],
   ['Zero balances', /^zero/],
-  ['Basic transactions', /^(everyday|commodities|unbalanced)$/],
+  [
+    'Basic transactions',
+    /^(everyday|commodities|commodities-inference|unbalanced)$/,
+  ],
 ];
+
+const decisions: Record<string, string> = {
+  'inclusive-total-child-extra':
+    'Strict check. A child holds an extra currency that hledger overlooks.',
+  'posting-partial-invalid-leap':
+    'Invalid date. The transaction year has no February 29.',
+  'default-year-wide':
+    'Missing support. Sorting, filters and display assume four-digit years.',
+  'default-commodity-integer':
+    'Dialect difference. Ledger leaves amounts unitless when this D format lacks a decimal mark.',
+  'default-commodity-mark-conflict':
+    'Dialect difference. Ledger leaves amounts unitless despite the conflicting decimal marks.',
+  'quoted-escape':
+    'Ledger extension. A backslash escapes a quote in this name.',
+  'quoted-semicolon':
+    'Ledger extension. The semicolon belongs to the commodity name.',
+  'account-type-invalid':
+    'Invalid type. Guessing a classification could change spending totals.',
+  'account-type-invalid-word':
+    'Invalid type. The word gain has no supported account type.',
+  'alias-empty':
+    'Hierarchy restriction. The replacement creates an unnamed account.',
+  'alias-invalid':
+    'Hierarchy restriction. hledger preserves an empty component and Ledger removes it.',
+};
 
 it('keeps the compatibility chart in sync with the tested corpus', async () => {
   const groups = new Map(
@@ -67,19 +95,31 @@ it('keeps the compatibility chart in sync with the tested corpus', async () => {
         ' |',
     );
     if (label !== 'Total' && blocked.length) {
-      const links = blocked.map(
-        (f) =>
-          '[' +
-          f.id +
-          '](../packages/core/fixtures/compatibility/' +
-          f.id +
-          '.journal) (' +
-          (h.includes(f) ? (l.includes(f) ? 'both' : 'H') : 'L') +
-          ')',
-      );
-      gaps.push('- **' + label + '** — ' + links.join(', '));
+      for (const f of blocked) {
+        const reference = h.includes(f)
+          ? l.includes(f)
+            ? 'Both'
+            : 'hledger'
+          : 'Ledger';
+        const reason = decisions[f.id];
+        if (!reason) throw new Error('Explain blocked fixture ' + f.id);
+        gaps.push(
+          '| ' +
+            label +
+            ' | [' +
+            f.id +
+            '](../packages/core/fixtures/compatibility/' +
+            f.id +
+            '.journal) | ' +
+            reference +
+            ' | ' +
+            reason +
+            ' |',
+        );
+      }
     }
   }
+  expect(gaps).toHaveLength(Object.keys(decisions).length);
   await expect(`# Journal compatibility by feature
 
 [Supported syntax](compatibility.md) · [Test methodology](conformance.md) · [Roadmap](roadmap.md)
@@ -100,9 +140,12 @@ ${rows.join('\n')}
 
 ## Blocked examples
 
-H means only hledger accepts the example, L means only Ledger accepts it.
-Follow a link to inspect the journal.
+Each example links to its source. The [language inventory](parser.md#language-inventory)
+also tracks features outside this corpus.
 
+<!-- prettier-ignore -->
+| Feature | Example | Accepted by | Why jledger stops |
+| --- | --- | --- | --- |
 ${gaps.join('\n')}
 
 Generated from the fixture manifest and pinned captures. After reviewing changes,

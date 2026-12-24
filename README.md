@@ -118,7 +118,7 @@ installation is a later milestone.
   commodity across an account and its descendants. Strict `==*` checks every
   inclusive commodity, with a documented hledger acceptance difference. [Assignments and costs](docs/compatibility.md#costs-and-assignments)
   support direct and inclusive targets, unit prices and total prices. Mixed
-  resets that need multiple amounts on one posting disable reports.
+  assignments and omitted counterparts show each currency separately.
 - Interactive expense categories and monthly charts, plus inclusive [date ranges](docs/explorer-filters.md), status, commodity,
   account, and text filters. [Posting status](docs/posting-status.md) overrides
   transaction status, with inheritance explained in details. Income/spending follows [journal account types](docs/account-types.md),

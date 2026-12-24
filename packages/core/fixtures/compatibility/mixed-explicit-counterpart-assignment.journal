@@ -1,0 +1,11 @@
+2026-02-01 Opening
+  A  3 GBP
+  E  -3 GBP
+  A  7 EUR
+  E  -7 EUR
+
+2026-02-02 Rebalance
+  A  == 10 USD
+  B  3 GBP
+  C  7 EUR
+  D  -10 USD

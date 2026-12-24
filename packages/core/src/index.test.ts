@@ -69,7 +69,7 @@ describe('journal subset', () => {
     ['2024-01-01\n  a  0.1 USD\n  b  -0.2 USD', 'unbalanced'],
     ['2024-01-01\n  a\n  b', 'inference'],
     ['2024-01-01\n  a  1 USD\n  b  -1 EUR', 'unbalanced'],
-    ['2024-01-01\n  a  1 USD\n  b  1 EUR\n  c', 'inference'],
+    ['2024-01-01\n  a  1 USD\n  b  1 EUR\n  c\n  d', 'inference'],
     ['2024-01-01\n  a  1 USD = 10 USD\n  b', 'balance-assertion'],
     ['2024-01-01\n  (a)  1 USD\n  b', 'account'],
     ['include other.journal', 'include-missing'],
@@ -159,4 +159,31 @@ describe('unsupported account classifications', () => {
     ]);
     expect(() => balances(journal)).toThrow('reports are disabled');
   });
+});
+
+it('keeps split residuals together at their original source and date', () => {
+  const journal = parse(
+    '2024-01-01 Trip\n  a  1.123456789012345678 USD\n  ! cash  ; date:2024-01-02\n  b  2 EUR\n  c  1 GBP\n  d  -1 GBP',
+  );
+  expect(journal.diagnostics).toEqual([]);
+  const postings = journal.transactions[0]!.postings;
+  expect(postings.map((p) => p.account)).toEqual([
+    'a',
+    'cash',
+    'cash',
+    'b',
+    'c',
+    'd',
+  ]);
+  for (const p of postings.slice(1, 3))
+    expect(p).toMatchObject({
+      status: '!',
+      date: '2024-01-02',
+      source: { line: 3 },
+      inferred: true,
+    });
+  expect(postings.slice(1, 3).map((p) => p.amount)).toEqual([
+    { commodity: 'EUR', quantity: '-2' },
+    { commodity: 'USD', quantity: '-1.123456789012345678' },
+  ]);
 });

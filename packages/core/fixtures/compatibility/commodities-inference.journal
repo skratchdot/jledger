@@ -1,0 +1,10 @@
+2026-03-01 Fees
+  expenses:food  1.25 USD
+  expenses:transport  3.40 EUR
+  assets:cash
+
+2026-03-02 Settle charges
+  assets:eur  -3.40 EUR
+  assets:cash  3.40 EUR
+  assets:usd  -1.25 USD
+  assets:cash  1.25 USD
