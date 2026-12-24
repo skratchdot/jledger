@@ -531,6 +531,10 @@ balances. Ledger register counts include zero postings. Balance comparisons
 use original units and extra display precision for INR. The comparison
 excludes exact zeros, which the default reference balance reports omit.
 The demos are checked separately from the small syntax examples.
+For November 2024 the harness also compares all six Paisa expense targets
+and their actual amounts with hledger's flat budget report. Its root and
+grand total include unbudgeted accounts, so those rows are outside the
+[planned-account comparison](reporting.md#monthly-expense-budgets).
 
 ## Automatic and periodic rules
 

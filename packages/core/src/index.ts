@@ -1206,3 +1206,10 @@ export {
   type Position,
   type ValuationLine,
 } from './statements.js';
+
+export {
+  monthlyBudget,
+  UnsupportedBudgetPeriodError,
+  type MonthlyBudget,
+  type BudgetRow,
+} from './budget.js';

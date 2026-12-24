@@ -169,7 +169,9 @@ restore the previous view without leaking journal details into URLs.
   now shows exact scoped differences with bounded pages and month/source drill-down.
   This is account-type-based income minus expenses, not cash movement or net worth.
   Cash movement is available in core. Explorer views for cash flow, recurring payments and reconciliation remain.
-- Budgets using explicit supported semantics, with actual-vs-plan comparisons.
+- [Monthly budgets](reporting.md#monthly-expense-budgets) compare planned
+  expense accounts with real spending and link to the selected month's register.
+  Unbudgeted spending and partial-month plans remain outside this comparison.
 - Dashboard filters shared across charts and register; share/export _configuration_
   without accidentally embedding personal data in URLs or published artifacts.
 - Read-only file watching and reload behavior for the CLI; clear stale-data indicators.

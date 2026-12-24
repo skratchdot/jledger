@@ -8,11 +8,17 @@ import {
   type StatementPage,
 } from './journal-engine';
 import type { useJournal } from './use-journal';
+import { MonthlyBudgetPanel } from './monthly-budget';
 import './finances.css';
 
 interface FinancesProps {
   engine: ReturnType<typeof useJournal>;
-  onAccount: (account: string, commodity: string, through: string) => void;
+  onAccount: (
+    account: string,
+    commodity: string,
+    through: string,
+    budgetMonth?: string,
+  ) => void;
 }
 
 const monthName = new Intl.DateTimeFormat('en', {
@@ -48,6 +54,7 @@ export function Finances({ engine, onAccount }: FinancesProps) {
   // Keep a common closing date when comparing different reporting units.
   const [month, setMonth] = useState(latestUnit ?? latestJournal);
   const [currentPricesOnly, setCurrentPricesOnly] = useState(false);
+  const [budgetOffset, setBudgetOffset] = useState(0);
   const [priceOffset, setPriceOffset] = useState(0);
   const [showPrices, setShowPrices] = useState(false);
   const [offset, setOffset] = useState(0);
@@ -64,6 +71,7 @@ export function Finances({ engine, onAccount }: FinancesProps) {
         offset,
         currentPricesOnly,
         priceOffset,
+        budgetOffset,
       });
   }, [
     requestStatement,
@@ -73,6 +81,7 @@ export function Finances({ engine, onAccount }: FinancesProps) {
     offset,
     currentPricesOnly,
     priceOffset,
+    budgetOffset,
   ]);
 
   if (!month)
@@ -88,6 +97,7 @@ export function Finances({ engine, onAccount }: FinancesProps) {
   function selectMonth(value: string) {
     setMonth(value);
     setOffset(0);
+    setBudgetOffset(0);
     setPriceOffset(0);
   }
   const amount = (quantity: string) => formatAmount({ quantity, commodity });
@@ -113,6 +123,7 @@ export function Finances({ engine, onAccount }: FinancesProps) {
             onChange={(e) => {
               setCommodity(e.target.value);
               setOffset(0);
+              setBudgetOffset(0);
               setPriceOffset(0);
             }}
           >
@@ -260,6 +271,16 @@ export function Finances({ engine, onAccount }: FinancesProps) {
               showPrices={showPrices}
               setShowPrices={setShowPrices}
               setPriceOffset={setPriceOffset}
+            />
+          )}
+          {statement.budget && (
+            <MonthlyBudgetPanel
+              budget={statement.budget}
+              commodity={commodity}
+              onPage={setBudgetOffset}
+              onAccount={(account) =>
+                onAccount(account, commodity, through, month)
+              }
             />
           )}
           {unit ? (

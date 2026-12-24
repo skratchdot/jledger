@@ -506,7 +506,7 @@ export function Explorer() {
               {valid && !!summary.templateCount && (
                 <p className="muted">
                   Scheduled templates ({summary.templateCount}) are excluded
-                  from recorded totals. No future transactions are generated.
+                  from recorded totals. Compare monthly spending in Finances.
                 </p>
               )}
               {valid && !!summary.roundedCostCount && (
@@ -581,15 +581,17 @@ export function Explorer() {
                 <Finances
                   key={journalRevision}
                   engine={engine}
-                  onAccount={(account, commodity, through) => {
+                  onAccount={(account, commodity, through, budgetMonth) => {
                     applyFilters({
                       account,
                       commodity,
-                      dateFrom: '',
+                      dateFrom: budgetMonth
+                        ? monthBounds(budgetMonth).dateFrom
+                        : '',
                       dateTo: through,
-                      month: '',
+                      month: budgetMonth ?? '',
                       status: 'all',
-                      realOnly: false,
+                      realOnly: !!budgetMonth,
                       query: '',
                     });
                     setView('overview');
