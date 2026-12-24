@@ -2174,5 +2174,6 @@
     "secondaryDates": true,
     "ledgerSecondaryDatesDiffer": true
   },
-  { "id": "comment-headings", "supported": true }
+  { "id": "comment-headings", "supported": true },
+  { "id": "format-compact", "supported": true }
 ]

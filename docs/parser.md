@@ -23,7 +23,7 @@ tested subset. Backlog entries need probes even where a line appears to parse.
 | Source and comments | BOM, LF/CRLF, line, inline and block comments, star headings                           | [Excluded delimiters and blocks](compatibility.md#comment-boundaries)       |
 | Headers             | Primary and secondary dates, explicit and fallback years, status, code, payee and note | Alternate calendars and extended years                                      |
 | Postings            | Account paths, status, date overrides, virtual groups, real-only filtering             | Empty transactions excluded                                                 |
-| Amounts             | Signed exact decimals, grouping, inferred and explicit punctuation, quoted names, D    | Escaping, ambiguous signs, precision and rounding rules                     |
+| Amounts             | Signed exact decimals, grouping, inferred and explicit punctuation, quoted names, D    | Sign and escape boundaries, precision and rounding rules                    |
 | Balancing           | One omitted posting, including mixed amounts                                           | Conversion postings, tolerance rules                                        |
 | Costs               | Unit and total costs, signed refunds, exact two-commodity exchanges                    | Rounding, wider groups and dated rates                                      |
 | Running balances    | Standalone zero checks, direct and inclusive assignments and checks                    | Child-only extra commodity divergence, ordering interactions                |

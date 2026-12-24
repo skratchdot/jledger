@@ -206,3 +206,37 @@ describe('explicit amount formats', () => {
     });
   });
 });
+
+describe('compact commodity amounts', () => {
+  it.each([
+    ['USD1', 'USD', '1'],
+    ['1USD', 'USD', '1'],
+    ['USD-1', 'USD', '-1'],
+    ['-USD 1', 'USD', '-1'],
+    ['+USD1', 'USD', '1'],
+    ['1€', '€', '1'],
+    ['-1£', '£', '-1'],
+    ['9007199254740993.01USD', 'USD', '9007199254740993.01'],
+    ['"USD-" 1', 'USD-', '1'],
+  ])(
+    'reads %s without losing signs or precision',
+    (input, commodity, quantity) => {
+      expect(parseAmount(input)).toEqual({ commodity, quantity });
+    },
+  );
+  it.each(['-USD-1', '+USD -1', 'USD- 1', 'USD--1', '1e3', '1USD2', '--1USD'])(
+    'blocks ambiguous %s',
+    (input) => {
+      expect(parseAmount(input)).toBeNull();
+      expect(() => balances(parse(tx(input)))).toThrow('reports are disabled');
+    },
+  );
+  it('uses compact formats in posting amounts and costs', () => {
+    const journal = parse('commodity USD1.00\n' + tx('2ABC @ USD1,234'));
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.transactions[0]?.postings[1]?.amount).toEqual({
+      commodity: 'USD',
+      quantity: '-2468',
+    });
+  });
+});
