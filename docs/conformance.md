@@ -403,3 +403,21 @@ the units' sign to the written cost before comparison. Ledger CSV checks the
 original units and counterpart amounts. The new examples cover fractional
 unit prices, total purchases, both kinds of refunds, malformed and unbalanced
 costs, and assigning a cash balance after earlier activity.
+
+## Assignment scopes and household regression
+
+Three promoted and five new cases bring the corpus to 250. The scoped cases
+compare direct and descendant balances with hledger. Ledger rejects these
+assignment operators. A total reset that requires two currencies on one
+posting remains blocked.
+
+For an unchanged inclusive assignment, hledger JSON gives an empty amount
+array. The exact CSV comparison must confirm the original posting identity
+and a unitless zero before accepting it. The household case opts into Ledger
+`csv --empty` so the zero-amount closing assertion and its counterpart remain
+in the ordered posting comparison. The browser imports the same two files.
+
+For marked cost examples Ledger's direct balance expression strips lot
+annotations before extracting the commodity and quantity. This lets a
+purchase and refund at different rates contribute to the same EUR balance.
+Posting comparisons retain original units and cash legs independently.

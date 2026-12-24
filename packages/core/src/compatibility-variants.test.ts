@@ -47,7 +47,7 @@ describe('financial syntax must not disappear among valid transactions', () => {
       '1 EUR @@ USD',
       '1 EUR {2 USD}',
       '(2 + 3) USD',
-      '== 3 USD',
+      '== 3 USD + 1',
       '1 USD ==* 2 USD',
     ].map((amount) => '2024-01-02 Gap\n  A  ' + amount + '\n  B'),
     ...['(Memo)', '[Memo]'].map(

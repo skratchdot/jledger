@@ -622,17 +622,6 @@ export function parseJournal(sources: Source[]): Journal {
           }
           balanceAssertionTotal = parts[2] === '==';
           postingAmountText = parts[1]!.trim();
-          if (
-            !postingAmountText &&
-            (balanceAssertionTotal || balanceAssertionInclusive)
-          ) {
-            error(
-              location,
-              'balance-assignment',
-              'Only direct = assignments are supported. Supply an explicit amount before ==, =* or ==*.',
-            );
-            continue;
-          }
           balanceAssertion = parseAmount(
             (balanceAssertionInclusive ? parts[3]!.slice(1) : parts[3]!).trim(),
             context,

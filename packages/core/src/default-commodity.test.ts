@@ -169,7 +169,7 @@ describe('explicit default commodity directives', () => {
     ).toBe(true);
     expect(() => balances(journal)).toThrow('reports are disabled');
   });
-  it.each(['1,23', '1 @@@ 2 EUR', '== 0.10'])(
+  it.each(['1,23', '1 @@@ 2 EUR', '== 0.10 + 1'])(
     'does not enable unsupported financial amount %s',
     (amount) => {
       const journal = parse('D 1.00 USD\n' + tx('Invalid', amount));
