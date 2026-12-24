@@ -28,6 +28,9 @@ absent in the parsed model.
   comment. Separate tags with a comma, as in `project:tea, date: 2/1, date2:2/2`.
   Without the comma a date token could be part of another tag's value, so
   jledger reports a diagnostic.
+- Leading colons are allowed before a tag. For example, `:date:2/1, ::date2:3/1`
+  sets both dates. Only a comma ends a preceding tag value, so
+  `project:tea :date:2/1` still disables reports as ambiguous.
 - A bracket can immediately follow a date tag. For example, `date:2/1[=3/1]`
   sets February 1 as primary and March 1 as secondary. The reverse form
   `date2:3/1[2/1]` gives the same dates. Use a space before a tag that

@@ -65,8 +65,15 @@ export function parsePostingDateComment(
   for (const marker of comment.matchAll(markers)) {
     // A previous tag's value continues until the next comma. In particular,
     // "project:tea date:2/1" must not silently change the reporting date.
-    if (marker[0] === ':' || marker[0] === ',') {
-      inTag = marker[0] === ':';
+    // Leading colons are separators. Only a colon after a name starts
+    // a value, and further colons cannot end that value.
+    const boundary = !marker.index || /[\s,:]/.test(comment[marker.index - 1]!);
+    if (marker[0] === ',') {
+      inTag = false;
+      continue;
+    }
+    if (marker[0] === ':') {
+      if (!boundary) inTag = true;
       continue;
     }
     const [, bracket, tag, value] = marker;
@@ -81,8 +88,7 @@ export function parsePostingDateComment(
       first = fields[0] || undefined;
       second = fields[1];
     } else {
-      if (inTag || (marker.index && !/[\s,]/.test(comment[marker.index - 1]!)))
-        return invalid;
+      if (inTag || !boundary) return invalid;
       inTag = true;
       // An adjacent bracket starts a separate date marker. Keep rejecting
       // arbitrary suffixes instead of truncating a malformed tag value.
