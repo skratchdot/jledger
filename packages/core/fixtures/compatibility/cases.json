@@ -2166,5 +2166,12 @@
     "id": "assertion-standalone-failed",
     "supported": false,
     "emptyPostings": true
+  },
+  {
+    "id": "posting-tag-brackets",
+    "supported": true,
+    "ledgerUsesTransactionDates": true,
+    "secondaryDates": true,
+    "ledgerSecondaryDatesDiffer": true
   }
 ]

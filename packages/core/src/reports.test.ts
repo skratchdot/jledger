@@ -217,3 +217,37 @@ it.each([
     });
   },
 );
+
+it('keeps the tag text while moving only the dated posting into February', async () => {
+  const source = parseJournal([
+    {
+      name: 'tagged.journal',
+      text: `2025-01-01=2025-01-05 Tea
+  expenses:tea  1.25 USD ; project:tea [2025-02-02=2025-02-05]
+  assets:cash`,
+    },
+  ]);
+  expect(source.transactions[0]!.postings[0]).toMatchObject({
+    date: '2025-02-02',
+    date2: '2025-02-05',
+    tags: [{ name: 'project', value: 'tea [2025-02-02=2025-02-05]' }],
+  });
+  const index = createReportIndex(source);
+  const filters = {
+    ...defaults,
+    tag: { name: 'project', value: 'tea [2025-02-02=2025-02-05]' },
+  };
+  expect(
+    (await index.query({ ...filters, month: '2025-01' }))!.matches,
+  ).toEqual([]);
+  expect(
+    (await index.query({ ...filters, month: '2025-02' }))!.report.spending,
+  ).toBe('1.25');
+  expect(
+    (await index.query({
+      ...defaults,
+      month: '2025-01',
+      account: 'assets:cash',
+    }))!.matches,
+  ).toEqual([0]);
+});

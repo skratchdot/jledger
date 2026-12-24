@@ -207,8 +207,8 @@ describe('compatibility corpus v1 (captured hledger 1.52 / Ledger 3.3.2)', () =>
                 ? expected.effectiveDates
                 : undefined;
             if (fixture.ledgerSecondaryDatesDiffer) {
-              // Ledger ignores the date2 tag and uses its default year in
-              // partial brackets. Both samples yield the header date2.
+              // These cases use the header date2 in Ledger, including
+              // brackets inside tag values and standalone date2 tags.
               expect(captured).not.toEqual(effective);
               expect(captured).toEqual(
                 journal.transactions.flatMap((t) =>
