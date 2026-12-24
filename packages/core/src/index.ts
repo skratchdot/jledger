@@ -128,7 +128,25 @@ export interface Transaction {
   postings: Posting[];
   source: Location;
 }
+/** hledger uses the full description for either field without a separator. */
+export function splitDescription(description: string) {
+  const separator = description.indexOf('|');
+  return separator === -1
+    ? { payee: description, note: description }
+    : {
+        payee: description.slice(0, separator).trimEnd(),
+        note: description.slice(separator + 1).trimStart(),
+      };
+}
+
+export interface MetadataDeclaration {
+  kind: 'payee' | 'tag';
+  name: string;
+  source: Location;
+}
+
 export interface Journal {
+  metadataDeclarations: MetadataDeclaration[];
   transactions: Transaction[];
   diagnostics: Diagnostic[];
   sources: Source[];
@@ -158,6 +176,7 @@ export function parseJournal(
     diagnostics: [],
     sources,
     accountDeclarations: [],
+    metadataDeclarations: [],
   };
   const error = (where: Location, code: string, message: string) =>
     journal.diagnostics.push({ ...where, code, message });
@@ -420,6 +439,26 @@ export function parseJournal(
         const child = includes.get(source.name)?.get(node.line);
         if (child !== undefined) {
           parseSource(byName.get(child)!, context);
+          continue;
+        }
+        if (/^(payee|tag)(?:\s|$)/.test(raw)) {
+          const kind = raw.startsWith('tag') ? 'tag' : 'payee';
+          // Payee names stop at the first semicolon. A tag is one token,
+          // including any attached semicolon. Comments follow whitespace.
+          const name =
+            kind === 'payee'
+              ? content.slice(kind.length).trim()
+              : /^tag\s+(\S+)(?:\s+;.*)?\s*$/.exec(raw)?.[1];
+          if (!name) {
+            error(
+              location,
+              'metadata-declaration',
+              kind === 'payee'
+                ? 'A payee declaration requires a name.'
+                : 'A tag declaration requires one name without spaces.',
+            );
+          } else
+            journal.metadataDeclarations.push({ kind, name, source: location });
           continue;
         }
         if (/^alias(?:\s|$)/.test(content)) {

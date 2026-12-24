@@ -59,6 +59,8 @@ the [streaming parser](parser.md). Extract fields as needed for each feature.
 7. **Implemented — [virtual postings](compatibility.md#virtual-postings).**
    Keep groups independent and identify their contributions to reports.
    Keep assignments in source order across groups. Follow up with real-only filtering.
+8. **Implemented — [payee and note fields and declarations](compatibility.md#payees-and-tags).**
+   Keep full descriptions searchable and track tag values and inheritance separately.
 
 For each batch, first capture valid, invalid and interacting examples with
 [both pinned tools](conformance.md). Compare acceptance separately from exact

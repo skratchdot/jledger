@@ -1844,5 +1844,52 @@
     "referenceAcceptance": {
       "ledger": false
     }
+  },
+  {
+    "id": "metadata-payee",
+    "supported": true,
+    "metadata": true
+  },
+  {
+    "id": "metadata-tag",
+    "supported": true,
+    "metadata": true
+  },
+  {
+    "id": "metadata-header",
+    "supported": true,
+    "metadata": true
+  },
+  {
+    "id": "metadata-comments",
+    "supported": true,
+    "metadata": true
+  },
+  {
+    "id": "metadata-empty-fields",
+    "supported": true,
+    "metadata": true
+  },
+  {
+    "id": "metadata-include",
+    "supported": true,
+    "metadata": true,
+    "sources": ["metadata-include.journal", "metadata-child.journal"]
+  },
+  {
+    "id": "metadata-empty-payee",
+    "supported": false,
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": false
+    }
+  },
+  {
+    "id": "metadata-empty-tag",
+    "supported": false,
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": false
+    }
   }
 ]

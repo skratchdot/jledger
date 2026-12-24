@@ -1145,7 +1145,16 @@ export function Explorer() {
             Close
           </Button>
           <div className="eyebrow">TRANSACTION DETAILS</div>
-          <h2>{selected.description || '(no description)'}</h2>
+          {selected.descriptionParts ? (
+            <>
+              <h2>{selected.descriptionParts.payee || '(no payee)'}</h2>
+              {selected.descriptionParts.note && (
+                <p>{selected.descriptionParts.note}</p>
+              )}
+            </>
+          ) : (
+            <h2>{selected.description || '(no description)'}</h2>
+          )}
           <p>
             Transaction date {selected.date} · {selected.source.file}:
             {selected.source.line}

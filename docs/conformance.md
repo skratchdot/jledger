@@ -473,3 +473,10 @@ Both engines include virtual postings in default balances. Ledger accepts
 cross-group cancellation and can infer a cash amount that absorbs a budget
 shortfall. hledger rejects both cases and accepts a separate omitted
 counterpart in each group. jledger follows hledger here.
+
+## Payee and tag declarations
+
+Metadata fixtures compare the distinct names from hledger’s `payees --declared`
+and `tags --declared` commands with the parsed declarations. The `payees --used`
+and `notes` commands independently check header fields, including empty values.
+Ledger coverage here checks acceptance, full descriptions, postings and balances.

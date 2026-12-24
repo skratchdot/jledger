@@ -484,6 +484,23 @@ for (const tool of tools) {
           .sort((a, b) => a.date.localeCompare(b.date));
       }
     }
+    if (entry.accepted && fixture.metadata && tool.name === 'hledger') {
+      const names = (...args) => {
+        const result = run(tool, [...prefix, ...args]);
+        assert.equal(result.status, 0, result.stderr);
+        // No results yield no bytes, while one empty payee or note yields
+        // a blank line. Remove only the final line terminator.
+        return result.stdout === ''
+          ? []
+          : result.stdout.replace(/\n$/, '').split('\n').sort();
+      };
+      entry.metadata = {
+        payees: names('payees', '--used'),
+        notes: names('notes'),
+        declaredPayees: names('payees', '--declared'),
+        declaredTags: names('tags', '--declared'),
+      };
+    }
     // Account classification is separate from posting/balance parity. Ledger's
     // tag system has no equivalent hledger type query, so do not imply parity.
     if (entry.accepted && fixture.accountTypes && tool.name === 'hledger') {

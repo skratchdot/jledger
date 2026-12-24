@@ -1,0 +1,5 @@
+payee Café Central  ; lunch counter
+tag monthly  ; expected spending
+2025-01-10 Café Central|Lunch
+  expenses:food  4.50 USD
+  assets:cash
