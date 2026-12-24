@@ -152,3 +152,20 @@ jledger follows hledger by applying aliases to the prefixed name. In the
 [alias example](../packages/core/fixtures/compatibility/account-scope-alias.journal),
 `alias home = household` changes `home:food` to `household:food`.
 Ledger 3.3.2 keeps `home:food`. The compatibility chart counts this difference.
+
+## Strict account checks
+
+Run `pnpm jledger -f example.journal check --strict-accounts` to catch
+undeclared accounts and spelling mistakes. In core, pass `{ strictAccounts: true }`
+to `parseJournal`. Ordinary imports continue to allow undeclared accounts.
+
+Every posted account needs its own exact declaration, including virtual and
+inferred postings. Declaring `expenses` gives children an inherited type but
+does not declare `expenses:food`. The check runs after successful validation,
+using the resolved names across all files, scopes and aliases. A missing name
+produces one diagnostic at its first posting and disables reports.
+
+The [comparison](compatibility-chart.md#optional-declaration-checks) uses
+hledger 1.52 `check accounts` and Ledger 3.3.2 `--pedantic print`. The examples
+declare USD to isolate account checks. jledger accepts later declarations
+like hledger. This option checks accounts only.

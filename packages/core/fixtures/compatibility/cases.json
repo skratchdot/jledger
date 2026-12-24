@@ -2209,5 +2209,17 @@
     "supported": true,
     "accountTypes": true,
     "ledgerParity": false
+  },
+  {
+    "id": "account-strict-declared",
+    "supported": true,
+    "strictAccounts": true
+  },
+  { "id": "account-strict-parent", "supported": true, "strictAccounts": true },
+  { "id": "account-strict-late", "supported": true, "strictAccounts": true },
+  {
+    "id": "account-strict-virtual",
+    "supported": true,
+    "strictAccounts": true
   }
 ]

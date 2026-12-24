@@ -173,11 +173,13 @@ type PendingTransaction = Omit<Transaction, 'postings'> & {
 export interface ParseJournalOptions {
   /** Four-digit year for month/day headers without a scoped Y or year directive. */
   defaultYear?: string;
+  /** Require an exact account declaration for every canonical posting name. */
+  strictAccounts?: boolean;
 }
 
 export function parseJournal(
   sources: Source[],
-  { defaultYear }: ParseJournalOptions = {},
+  { defaultYear, strictAccounts }: ParseJournalOptions = {},
 ): Journal {
   const journal: Journal = {
     transactions: [],
@@ -960,6 +962,22 @@ export function parseJournal(
     );
   if (hasAssertions && !journal.diagnostics.length)
     journal.diagnostics.push(...checkBalanceAssertions(journal.transactions));
+  if (strictAccounts && !journal.diagnostics.length) {
+    // Check after include expansion and alias resolution. Report each
+    // missing name once, even for split or repeated postings.
+    const seen = new Set(journal.accountDeclarations.map((d) => d.account));
+    for (const transaction of journal.transactions) {
+      for (const posting of transaction.postings) {
+        if (seen.has(posting.account)) continue;
+        seen.add(posting.account);
+        error(
+          posting.source,
+          'undeclared-account',
+          `Missing account declaration for ${posting.account}.`,
+        );
+      }
+    }
+  }
   return journal;
 }
 

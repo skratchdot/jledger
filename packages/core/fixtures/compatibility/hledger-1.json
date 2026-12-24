@@ -15358,5 +15358,146 @@
       "V": [],
       "G": []
     }
+  },
+  "account-strict-declared": {
+    "accepted": true,
+    "strictAccounts": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Meal",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Meal",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
+  },
+  "account-strict-parent": {
+    "accepted": true,
+    "strictAccounts": false,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Meal",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Meal",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
+  },
+  "account-strict-late": {
+    "accepted": true,
+    "strictAccounts": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Meal",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Meal",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
+  },
+  "account-strict-virtual": {
+    "accepted": true,
+    "strictAccounts": false,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Meal",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Meal",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Meal",
+        "account": "memo",
+        "virtual": "unbalanced",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "account": "memo",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
   }
 }

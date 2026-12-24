@@ -142,6 +142,26 @@ it('keeps the compatibility chart in sync with the tested corpus', async () => {
     }
   }
   expect(gaps).toHaveLength(Object.keys(decisions).length);
+  const strictRows = cases
+    .filter((f) => f.strictAccounts)
+    .map(({ id }) => {
+      const result = (entry: object) => {
+        if (!('strictAccounts' in entry))
+          throw new Error('Missing strict result for ' + id);
+        return entry.strictAccounts ? 'Pass' : 'Fail';
+      };
+      return (
+        '| [' +
+        id +
+        '](../packages/core/fixtures/compatibility/' +
+        id +
+        '.journal) | ' +
+        result(hledger[id as keyof typeof hledger]) +
+        ' | ' +
+        result(ledger[id as keyof typeof ledger]) +
+        ' |'
+      );
+    });
   await expect(`# Journal compatibility by feature
 
 [Supported syntax](compatibility.md) · [Test methodology](conformance.md) · [Roadmap](roadmap.md)
@@ -159,6 +179,17 @@ does not establish equal amounts or dates.
 | Feature | Cases | jledger | hledger 1.52 | Ledger 3.3.2 | Blocked | Ledger differences |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 ${rows.join('\n')}
+
+## Optional declaration checks
+
+All four examples pass ordinary import and count once above. The
+[strict account check](account-types.md#strict-account-checks) follows
+hledger, including declarations after the first posting. Ledger checks in source order.
+
+<!-- prettier-ignore -->
+| Example | jledger and hledger | Ledger pedantic |
+| --- | --- | --- |
+${strictRows.join('\n')}
 
 ## Blocked examples
 
