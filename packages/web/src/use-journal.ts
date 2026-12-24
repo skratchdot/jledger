@@ -1,6 +1,7 @@
 import type { AccountAction, AccountView, AccountWindow } from './account-view';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
+  ActivityRequest,
   Detail,
   Filters,
   Report,
@@ -52,7 +53,7 @@ export function useJournal(
   range: { start: number; end: number },
   accountRange: { start: number; end: number },
   includeSubaccounts: boolean,
-  activity = false,
+  activity: ActivityRequest = false,
 ) {
   const worker = useRef<JournalWorkers | null>(null),
     sequence = useRef(0),

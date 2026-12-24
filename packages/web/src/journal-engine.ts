@@ -14,6 +14,7 @@ import {
   type Position,
   createReportIndex,
   type Report,
+  type QueryControl,
   createPostingTagResolver,
   type Tag,
   type AccountClassification,
@@ -30,6 +31,7 @@ import {
   InvalidDateRangeError,
   type Filters,
 } from './report-filters';
+export type ActivityRequest = NonNullable<QueryControl['activity']>;
 export type { Filters } from './report-filters';
 export const STATEMENT_PAGE_SIZE = 20;
 export interface StatementRequest {
@@ -276,7 +278,7 @@ export class JournalEngine {
   async query(
     filters: Filters,
     cancelled = () => false,
-    activity = false,
+    activity: ActivityRequest = false,
   ): Promise<Report | null> {
     const revision = ++this.queryRevision;
     const invalidRange = dateRangeError(filters.dateFrom, filters.dateTo);

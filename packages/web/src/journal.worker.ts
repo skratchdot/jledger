@@ -2,6 +2,7 @@ import type { AccountAction, AccountMode } from './account-view';
 import {
   JournalEngine,
   type Filters,
+  type ActivityRequest,
   type StatementRequest,
 } from './journal-engine';
 import { InvalidDateRangeError } from './report-filters';
@@ -33,7 +34,7 @@ export type Request =
   | { type: 'cancel-source'; id: number; loadId: number }
   | { type: 'statement'; id: number; loadId: number; options: StatementRequest }
   | { type: 'cancel-statement'; id: number; loadId: number }
-  | { type: 'query'; id: number; filters: Filters; activity?: boolean }
+  | { type: 'query'; id: number; filters: Filters; activity?: ActivityRequest }
   | { type: 'rows'; id: number; start: number; end: number }
   | { type: 'detail'; id: number }
   | {

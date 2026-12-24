@@ -591,3 +591,27 @@ it('cancels superseded activity and only returns rankings on request', async () 
     'Coffee',
   ]);
 });
+
+it('drops superseded tag searches and resets the directory on replacement', async () => {
+  const engine = new JournalEngine();
+  engine.load([
+    {
+      name: 'demo',
+      text: '2025-01-01 Meal  ; team:home, project:lunch\n  food  1 USD\n  cash',
+    },
+  ]);
+  const stale = engine.query(filters, undefined, { search: 'team', offset: 0 });
+  const fresh = engine.query(filters, undefined, {
+    search: 'LUNCH',
+    offset: 0,
+  });
+  expect(await stale).toBeNull();
+  expect((await fresh)?.activity?.tags?.rows).toEqual([
+    { name: 'project', value: 'lunch', count: 1 },
+  ]);
+  engine.load([{ name: 'demo', text }]);
+  expect(
+    (await engine.query(filters, undefined, { search: '', offset: 0 }))
+      ?.activity?.tags?.total,
+  ).toBe(0);
+});

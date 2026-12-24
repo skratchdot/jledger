@@ -13,6 +13,7 @@ import { chartPercentages } from './chart-scale';
 import { JournalPeriods } from './components/journal-periods';
 import { JournalBrowser } from './components/journal-browser';
 import { ActivityCalendar } from './components/activity-calendar';
+import { TagDirectory } from './components/tag-directory';
 import { Activity } from './components/activity';
 import {
   destinations,
@@ -63,6 +64,12 @@ export function Explorer() {
     location: Location;
   }>();
   const [view, setView] = useState<Destination>('overview');
+  const [tagPage, setTagPage] = useState({ search: '', offset: 0 });
+  useEffect(() => {
+    setTagPage((previous) =>
+      previous.offset ? { ...previous, offset: 0 } : previous,
+    );
+  }, [filters]);
   const [spendingDisplay, setSpendingDisplay] = useState<'charts' | 'tables'>(
     'charts',
   );
@@ -97,7 +104,7 @@ export function Explorer() {
     range,
     accountRange,
     includeSubaccounts,
-    view === 'activity',
+    view === 'activity' ? tagPage : false,
   );
   const {
     summary,
@@ -239,6 +246,7 @@ export function Explorer() {
         status: status === before.status ? 'all' : status,
       };
       history.reset(nextFilters);
+      setTagPage({ search: '', offset: 0 });
       importFilters.current = nextFilters;
       setSelected(null);
       setSourceTarget(undefined);
@@ -1105,6 +1113,22 @@ export function Explorer() {
                             busy={busy}
                             onPayee={(payee) => history.change({ payee })}
                             onInspect={engine.inspect}
+                          />
+                          <TagDirectory
+                            directory={report.activity?.tags}
+                            busy={busy}
+                            search={tagPage.search}
+                            onSearch={(search) =>
+                              setTagPage({ search, offset: 0 })
+                            }
+                            onPage={(offset) =>
+                              setTagPage({ ...tagPage, offset })
+                            }
+                            onFilter={(tag) => {
+                              history.change({ tag });
+                              setSelected(null);
+                              setView('overview');
+                            }}
                           />
                         </>
                       ) : (
