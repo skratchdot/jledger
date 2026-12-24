@@ -27,13 +27,13 @@ tested subset. Backlog entries need probes even where a line appears to parse.
 | Balancing           | One omitted posting, including mixed amounts                                           | Conversions, [exact balancing](compatibility.md#exact-costs-and-rounding)   |
 | Costs               | Unit and total costs, signed refunds, exact two-commodity exchanges                    | Wider groups and dated rates                                                |
 | Running balances    | Standalone zero checks, direct and inclusive assignments and checks                    | Child-only extra commodity divergence, ordering interactions                |
-| Accounts            | Declarations, types, literal and anchored pattern aliases                              | General regex aliases, apply/end scopes, subdirectives, strict checks       |
+| Accounts            | Declarations, types, account scopes, literal and anchored pattern aliases              | General regex aliases, subdirectives, strict checks                         |
 | Files               | Repeated includes, component wildcards and independent roots                           | Recursive patterns, quoted paths and explicit roots                         |
 | Metadata            | Payees, tag declarations, attached values, inherited tags and exact tag filters        | Checks, notes and links                                                     |
 | Rules               | Rule headers, source recovery and default report comparisons                           | Exclude automatic execution and scheduled projections                       |
 | Markets             | Dated P directives, direct prices and closing net asset valuation                      | Price databases, conversion paths and return calculations                   |
 | Inventory           | No lot accounting                                                                      | Ledger lot costs, dates, labels, basis, gains and booking                   |
-| Ledger extensions   | Outside current subset                                                                 | Expressions, definitions, checks, buckets, apply blocks and time directives |
+| Ledger extensions   | Outside current subset                                                                 | Expressions, definitions, checks, buckets, scoped tags, and time directives |
 | External effects    | Read-only selected inputs                                                              | Exclude script execution, shell expansion and automatic network access      |
 | Other readers       | Journal input only                                                                     | CSV rules, timeclock and timedot belong to separate adapters                |
 
@@ -48,7 +48,7 @@ not claims that the input is invalid in every dialect.
   need a choice of execution mode or forecast period.
 - Inventory lots need cost basis, disposal and gain semantics. A brace cost,
   dated lot or label cannot be reduced to an ordinary exchange.
-- Expressions, definitions, checks, buckets, account and tag scopes and
+- Expressions, definitions, checks, buckets, tag scopes and
   indented account rules need an evaluator with explicit scope.
 - Timeclock, timedot and CSV rules require separate readers. Script blocks,
   shell expansion and remote sources never run during import.

@@ -78,7 +78,7 @@ Includes inherit the current alias rules. A child's added/cleared rules are loca
 and the parent's rules resume on return. Independent selected roots begin without
 aliases. Fresh imports also start without previous alias state.
 
-General regular expressions, captures, backreferences and apply blocks are
+General regular expressions, captures, backreferences and non-account apply blocks are
 unsupported. Alias names and replacements reject quotes, backslashes, slashes,
 control characters, empty names or interior segments, repeated spaces outside
 semicolon separators and extra `=` operators. Write `end aliases` on its own line.

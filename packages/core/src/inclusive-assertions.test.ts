@@ -201,7 +201,7 @@ describe('single-commodity inclusive balance assertions', () => {
   });
   it('keeps unrelated unsupported syntax from enabling partial reports', () => {
     rejects(
-      tx('assets:bank', '1 USD =* 1 USD') + 'apply account USD\n',
+      tx('assets:bank', '1 USD =* 1 USD') + 'apply tag project:home\n',
       'unsupported',
     );
   });

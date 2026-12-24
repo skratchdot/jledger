@@ -2202,5 +2202,12 @@
     "exactUnitCost": true,
     "supported": true,
     "costs": true
+  },
+  { "id": "account-scope", "supported": true, "accountTypes": true },
+  {
+    "id": "account-scope-alias",
+    "supported": true,
+    "accountTypes": true,
+    "ledgerParity": false
   }
 ]
