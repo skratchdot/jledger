@@ -1,0 +1,157 @@
+import { expect, it } from 'vitest';
+import {
+  add,
+  createReportIndex,
+  parseJournal,
+  type ReportQuery,
+} from './index.js';
+const defaults: ReportQuery = {
+  commodity: 'USD',
+  status: 'all',
+  query: '',
+  month: '',
+  dateFrom: '',
+  dateTo: '',
+  account: '',
+};
+const journal = parseJournal([
+  {
+    name: 'household',
+    text: `account expenses:food  ; team:home
+2024-01-12 * Store | staples
+  expenses:food  1.00 USD
+  assets:cash
+2024-01-31 * Store | dinner  ; trip:work
+  expenses:food:cafe  2.00 USD  ; date:2/1
+  ! expenses:tax  0.50 USD  ; date:2/1, receipt:
+  assets:cash
+  (expenses:food:budget)  3 USD  ; date:2/1
+2024-02-15 Salary
+  assets:cash  100 USD
+  income:wages
+2024-02-23 * Refund
+  expenses:food  -0.10 USD
+  assets:cash`,
+  },
+  {
+    name: 'travel',
+    text: `2024-02-29 Stores | dinner
+  expenses:food  4.00 EUR @ 2 USD
+  assets:cash
+`,
+  },
+]);
+const index = createReportIndex(journal);
+const query = async (extra: Partial<ReportQuery>) =>
+  (await index.query({ ...defaults, ...extra }))!;
+it('reconciles exact category, period and month results with a single matching transaction list', async () => {
+  const { report, matches } = await query({ month: '2024-02' });
+  expect(matches).toEqual([4, 3, 2, 1]);
+  expect(report).toMatchObject({
+    count: 4,
+    spending: '5.40',
+    income: '100',
+    comparison: {
+      spending: '1.00',
+      income: '0',
+      count: 2,
+      spendingChange: '4.40',
+      incomeChange: '100',
+      countChange: 2,
+    },
+    monthlySurplus: [{ month: '2024-02', value: '94.60' }],
+  });
+  expect(
+    report.categories.reduce((total, [, amount]) => add(total, amount), '0'),
+  ).toBe(report.spending);
+  expect(report.monthly[0]!.value).toBe(report.spending);
+  expect(report.monthlyIncome[0]!.value).toBe(report.income);
+});
+it('applies posting-scoped predicates to the same posting in both periods', async () => {
+  const scope = {
+    month: '2024-02',
+    realOnly: true,
+    payee: 'STORE',
+    tag: { name: 'team', value: 'home' },
+  };
+  expect((await query(scope)).report).toMatchObject({
+    count: 1,
+    spending: '2.00',
+    comparison: { count: 1, spending: '1.00' },
+  });
+  expect((await query({ ...scope, status: '!' })).matches).toEqual([]);
+  expect(
+    (await query({ ...scope, excludeAccount: 'expenses:food' })).matches,
+  ).toEqual([]);
+  expect(
+    (await query({ ...scope, tag: { name: 'receipt', value: '' } })).report
+      .spending,
+  ).toBe('0.50');
+  expect(
+    (await query({ ...scope, tag: { name: 'trip' }, description: 'DINNER' }))
+      .report.spending,
+  ).toBe('2.50');
+  expect((await query({ ...scope, source: 'travel' })).matches).toEqual([]);
+  expect(
+    (await query({ commodity: 'EUR', source: 'travel', description: 'dinner' }))
+      .report.spending,
+  ).toBe('4.00');
+});
+it('compares signed decimal strings without rounding and reports original units', async () => {
+  expect(
+    (
+      await query({
+        minimum: '1.999999999999999999',
+        maximum: '2.000000000000000001',
+      })
+    ).matches,
+  ).toEqual([1]);
+  expect(
+    (await query({ maximum: '-0.10', account: 'expenses' })).report.spending,
+  ).toBe('-0.10');
+  expect(
+    (
+      await query({
+        minimum: '2.000000000000000001',
+        account: 'expenses',
+        realOnly: true,
+      })
+    ).matches,
+  ).toEqual([]);
+  for (const invalid of [
+    { minimum: '1', maximum: '0' },
+    { maximum: 'NaN' },
+    { month: '2024-13' },
+    { dateFrom: '2024-02-30' },
+  ])
+    await expect(query(invalid)).rejects.toThrow();
+});
+it('isolates overlapping queries, cancellation and the request snapshot', async () => {
+  const filter = {
+    ...defaults,
+    tag: { name: 'team' },
+    account: 'expenses:food',
+  };
+  const pending = index.query(filter, {
+    yieldControl: async () => {
+      filter.tag.name = 'missing';
+      filter.account = 'other';
+    },
+  });
+  expect((await pending)!.matches).toEqual([3, 1, 0]);
+  let cancelled = false;
+  expect(
+    await index.query(defaults, {
+      yieldControl: async () => {
+        cancelled = true;
+      },
+      cancelled: () => cancelled,
+    }),
+  ).toBeNull();
+  expect((await query({ query: 'salary' })).matches).toEqual([2]);
+});
+it('refuses to index an incomplete journal', () => {
+  expect(() =>
+    createReportIndex(parseJournal([{ name: 'bad', text: 'include missing' }])),
+  ).toThrow('reports are disabled');
+});

@@ -108,9 +108,10 @@ as a way to verify imports, diagnostics and original entries.
 
 ## Query and reporting baseline
 
-Make the browser-safe library answer financial questions independently of the
-UI. Test period boundaries, hierarchy, structured search, income and expenses,
-cash flow, balance sheets, commodity holdings, valuation and comparisons.
+The [core report index](reporting.md) now handles structured search, account
+subtrees, date and amount ranges, income, spending and period comparisons
+independently of the UI. Next add cash flow, balance sheets, commodity
+holdings and valuation.
 Check that every aggregate reconciles to the matching postings. Keep indexing
 and reporting in the worker and return bounded pages.
 
