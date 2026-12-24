@@ -3,6 +3,7 @@ import { assertValid, type Journal, type Location, type Tag } from './index.js';
 export type AccountType = 'A' | 'L' | 'E' | 'R' | 'X' | 'C' | 'V' | 'G';
 export interface AccountDeclaration {
   tags?: Tag[];
+  notes?: { text: string; source: Location }[];
   account: string;
   source: Location;
   type?: AccountType;

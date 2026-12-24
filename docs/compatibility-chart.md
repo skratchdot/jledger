@@ -30,12 +30,12 @@ does not establish equal amounts or dates.
 | Amount formats | 21 | 21 | 21 | 18 | 0 | 6 |
 | Precision | 6 | 6 | 6 | 6 | 0 | 0 |
 | Includes | 17 | 12 | 12 | 10 | 0 | 1 |
-| Accounts and types | 29 | 27 | 27 | 29 | 2 | 1 |
+| Accounts and types | 33 | 29 | 31 | 32 | 4 | 1 |
 | Aliases | 19 | 16 | 18 | 16 | 2 | 6 |
 | Posting status | 7 | 7 | 7 | 7 | 0 | 0 |
 | Zero balances | 16 | 15 | 15 | 13 | 0 | 0 |
 | Basic transactions | 4 | 3 | 3 | 3 | 0 | 0 |
-| Total | 353 | 288 | 298 | 234 | 19 | 44 |
+| Total | 357 | 290 | 302 | 237 | 21 | 44 |
 
 ## Optional declaration checks
 
@@ -76,6 +76,8 @@ also tracks features outside this corpus.
 | Quoted commodities | [quoted-semicolon](../packages/core/fixtures/compatibility/quoted-semicolon.journal) | Ledger | Ledger extension. The semicolon belongs to the commodity name. |
 | Accounts and types | [account-type-invalid](../packages/core/fixtures/compatibility/account-type-invalid.journal) | Ledger | Invalid type. Guessing a classification could change spending totals. |
 | Accounts and types | [account-type-invalid-word](../packages/core/fixtures/compatibility/account-type-invalid-word.journal) | Ledger | Invalid type. The word gain has no supported account type. |
+| Accounts and types | [account-local-alias](../packages/core/fixtures/compatibility/account-local-alias.journal) | Both | Ledger rewrites food to expenses:food. hledger keeps food. Use a top-level alias. |
+| Accounts and types | [account-local-assert](../packages/core/fixtures/compatibility/account-local-assert.journal) | hledger | Ledger rejects the positive posting. hledger ignores the account assertion. |
 | Aliases | [alias-empty](../packages/core/fixtures/compatibility/alias-empty.journal) | Both | Hierarchy restriction. The replacement creates an unnamed account. |
 | Aliases | [alias-invalid](../packages/core/fixtures/compatibility/alias-invalid.journal) | Both | Hierarchy restriction. hledger preserves an empty component and Ledger removes it. |
 

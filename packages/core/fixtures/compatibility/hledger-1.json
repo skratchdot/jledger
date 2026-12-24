@@ -15499,5 +15499,149 @@
         "quantity": "1"
       }
     ]
+  },
+  "account-notes": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Market",
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Market",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ],
+    "accountTypes": {
+      "A": [],
+      "L": [],
+      "E": [],
+      "R": [],
+      "X": ["food"],
+      "C": [],
+      "V": [],
+      "G": []
+    }
+  },
+  "account-note-type": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Market",
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Market",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ],
+    "accountTypes": {
+      "A": [],
+      "L": [],
+      "E": [],
+      "R": [],
+      "X": [],
+      "C": [],
+      "V": [],
+      "G": []
+    }
+  },
+  "account-local-alias": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Market",
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Market",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
+  },
+  "account-local-assert": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Market",
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Market",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
   }
 }

@@ -1,0 +1,6 @@
+account food  ; type:X
+  note Weekly shopping
+  note Household
+2025-01-01 Market
+  food  1 USD
+  cash
