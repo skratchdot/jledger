@@ -162,3 +162,39 @@ describe('implicit two-commodity exchanges', () => {
     ).toEqual(['USD', 'CAD', undefined, undefined, undefined]);
   });
 });
+
+describe('exchange residuals', () => {
+  it('keeps neutral postings and their assertions out of price inference', () => {
+    const journal = parse(
+      'A  1 GBP = 1 GBP\nB  -1 GBP\nC  2 ABC\nD  -3 USD\nE  0 EUR',
+    );
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.transactions[0]!.postings.map((p) => p.cost)).toEqual([
+      undefined,
+      undefined,
+      {
+        kind: 'total',
+        inferred: true,
+        amount: { quantity: '3', commodity: 'USD' },
+      },
+      undefined,
+      undefined,
+    ]);
+  });
+  it('preserves a zero posting in the priced commodity when sharing an exact rate', () => {
+    const journal = parse('A  0 ABC\nB  -3 USD\nC  2 ABC');
+    expect(journal.diagnostics).toEqual([]);
+    expect(
+      journal.transactions[0]!.postings.map((p) => p.cost?.amount.quantity),
+    ).toEqual(['1.5', undefined, '1.5']);
+  });
+  it.each([
+    'A  3 ABC @ 0.3333 USD\nB  -1.00 USD',
+    'A  1 ABC\nB  -1 USD\nC  2047 ABC',
+    'A  2 ABC\nB  -1 USD\nC  -0.000000000000000001 GBP',
+  ])('never drops a small residual or rounds a rate: %s', (input) => {
+    const journal = parse(input);
+    expect(journal.diagnostics[0]?.code).toBe('unbalanced');
+    expect(() => balances(journal)).toThrow('reports are disabled');
+  });
+});

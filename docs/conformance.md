@@ -541,3 +541,14 @@ check underlying postings and direct account balances. A separate quote
 capture verifies the price used for the three shares. Unit tests cover
 date overrides, virtual transactions, unknown account types, future or
 stale prices and exact high-precision products.
+
+### Exchange precision
+
+The [fine unit price](../packages/core/fixtures/compatibility/explicit-fine-cost.journal)
+has one explicit cost. hledger 1.52 print JSON returns 0.0004882812 USD.
+The harness preserves that value in `jsonUnitCost` and uses `prices --infer-market-prices`
+for the eleven-place rate. It verifies the single price row against the posting
+date, units and cost commodity before comparing the exact rate with jledger.
+Ledger verifies original quantities and balances. The two rounded examples in
+the [chart](compatibility-chart.md) retain both reference reports while jledger
+requires a diagnostic and disables reports.

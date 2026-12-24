@@ -24,8 +24,8 @@ tested subset. Backlog entries need probes even where a line appears to parse.
 | Headers             | Primary and secondary dates, explicit and fallback years, status, code, payee and note | Alternate calendars and extended years                                      |
 | Postings            | Account paths, status, date overrides, virtual groups, real-only filtering             | Empty transactions excluded                                                 |
 | Amounts             | Signed exact decimals, grouping, inferred and explicit punctuation, quoted names, D    | Sign and escape boundaries, precision and rounding rules                    |
-| Balancing           | One omitted posting, including mixed amounts                                           | Conversion postings, tolerance rules                                        |
-| Costs               | Unit and total costs, signed refunds, exact two-commodity exchanges                    | Rounding, wider groups and dated rates                                      |
+| Balancing           | One omitted posting, including mixed amounts                                           | Conversions, [exact balancing](compatibility.md#exact-costs-and-rounding)   |
+| Costs               | Unit and total costs, signed refunds, exact two-commodity exchanges                    | Wider groups and dated rates                                                |
 | Running balances    | Standalone zero checks, direct and inclusive assignments and checks                    | Child-only extra commodity divergence, ordering interactions                |
 | Accounts            | Declarations, types, literal and anchored pattern aliases                              | General regex aliases, apply/end scopes, subdirectives, strict checks       |
 | Files               | Repeated includes, component wildcards and independent roots                           | Recursive patterns, quoted paths and explicit roots                         |

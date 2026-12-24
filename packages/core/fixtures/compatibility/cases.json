@@ -2175,5 +2175,32 @@
     "ledgerSecondaryDatesDiffer": true
   },
   { "id": "comment-headings", "supported": true },
-  { "id": "format-compact", "supported": true }
+  { "id": "format-compact", "supported": true },
+  {
+    "id": "implicit-neutral-cost",
+    "supported": true,
+    "costs": true,
+    "inferredCosts": true
+  },
+  {
+    "id": "implicit-rounded-cost",
+    "supported": false,
+    "costs": true,
+    "inferredCosts": true,
+    "captureReferenceReports": true,
+    "referenceAcceptance": { "hledger": true, "ledger": true }
+  },
+  {
+    "id": "rounded-unit-cost",
+    "supported": false,
+    "costs": true,
+    "captureReferenceReports": true,
+    "referenceAcceptance": { "hledger": true, "ledger": true }
+  },
+  {
+    "id": "explicit-fine-cost",
+    "exactUnitCost": true,
+    "supported": true,
+    "costs": true
+  }
 ]

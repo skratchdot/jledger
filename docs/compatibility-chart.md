@@ -20,7 +20,7 @@ does not establish equal amounts or dates.
 | Automatic and periodic rules | 4 | 0 | 3 | 2 | 3 | 0 |
 | Financial statements | 1 | 1 | 1 | 1 | 0 | 0 |
 | Market prices | 8 | 6 | 6 | 5 | 0 | 0 |
-| Costs | 18 | 13 | 14 | 14 | 1 | 1 |
+| Costs | 22 | 15 | 18 | 18 | 3 | 1 |
 | Balance assignments | 21 | 20 | 20 | 7 | 0 | 0 |
 | Assertions | 53 | 37 | 38 | 6 | 1 | 0 |
 | Posting dates | 35 | 29 | 29 | 24 | 1 | 11 |
@@ -35,7 +35,7 @@ does not establish equal amounts or dates.
 | Posting status | 7 | 7 | 7 | 7 | 0 | 0 |
 | Zero balances | 16 | 15 | 15 | 13 | 0 | 0 |
 | Basic transactions | 4 | 3 | 3 | 3 | 0 | 0 |
-| Total | 343 | 280 | 288 | 224 | 17 | 43 |
+| Total | 347 | 282 | 292 | 228 | 19 | 43 |
 
 ## Blocked examples
 
@@ -51,6 +51,8 @@ also tracks features outside this corpus.
 | Automatic and periodic rules | [rule-monthly](../packages/core/fixtures/compatibility/rule-monthly.journal) | Both | Scheduled rent requires an explicit projection period and separate reporting. |
 | Automatic and periodic rules | [rule-invalid-automatic](../packages/core/fixtures/compatibility/rule-invalid-automatic.journal) | hledger | Default hledger output omits a rule whose generated postings would be unbalanced. |
 | Costs | [implicit-repeating-cost](../packages/core/fixtures/compatibility/implicit-repeating-cost.journal) | Both | Rounding required. Specify an exact total cost for each priced posting. |
+| Costs | [implicit-rounded-cost](../packages/core/fixtures/compatibility/implicit-rounded-cost.journal) | Both | The inferred price needs eleven decimal places. Write the exact unit cost explicitly. |
+| Costs | [rounded-unit-cost](../packages/core/fixtures/compatibility/rounded-unit-cost.journal) | Both | Three units at 0.3333 leave a 0.0001 USD residual. Use the agreed total cost. |
 | Assertions | [inclusive-total-child-extra](../packages/core/fixtures/compatibility/inclusive-total-child-extra.journal) | hledger | Strict check. A child holds an extra currency that hledger overlooks. |
 | Posting dates | [posting-partial-invalid-leap](../packages/core/fixtures/compatibility/posting-partial-invalid-leap.journal) | Ledger | Invalid date. The transaction year has no February 29. |
 | Default years | [default-year-wide](../packages/core/fixtures/compatibility/default-year-wide.journal) | hledger | Missing support. Sorting, filters and display assume four-digit years. |

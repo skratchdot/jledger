@@ -251,20 +251,19 @@ export function parseJournal(
     defaultCommodityFormat?: CommodityFormat;
     commodityFormats: Map<string, CommodityFormat>;
   }
-  // Price the first commodity in source order. A single posting can carry
+  // Price the first nonzero net commodity in source order. A single posting can carry
   // the exact total even when the unit price would have to be rounded.
   function inferExchange(group: PendingPosting[], totals: Map<string, string>) {
-    if (totals.size !== 2 || group.some((p) => p.cost)) return false;
-    const [[units, net], [commodity, other]] = [...totals] as [
+    if (group.some((p) => p.cost)) return false;
+    // A transfer can cancel in a third commodity. Keep its postings and
+    // assertions intact, but only price commodities with a residual.
+    const residuals = [...totals].filter(([, quantity]) => !isZero(quantity));
+    if (residuals.length !== 2) return false;
+    const [[units, net], [commodity, other]] = residuals as [
       [string, string],
       [string, string],
     ];
-    if (
-      isZero(net) ||
-      isZero(other) ||
-      other.startsWith('-') === net.startsWith('-')
-    )
-      return false;
+    if (other.startsWith('-') === net.startsWith('-')) return false;
     const priced = group.filter((p) => p.amount?.commodity === units);
     const total = other.startsWith('-') ? negate(other) : other;
     const single = priced.length === 1;
@@ -337,7 +336,7 @@ export function parseJournal(
       error(
         current.source,
         'unbalanced',
-        'Balance real and bracketed postings separately. Use explicit costs for exchanges with multiple priced postings.',
+        'Balance real and bracketed postings separately. Costs must balance exactly. Write an explicit unit or total cost when the inferred price would require rounding.',
       );
       return false;
     }
