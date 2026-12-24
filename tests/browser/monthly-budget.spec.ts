@@ -19,7 +19,7 @@ test('Paisa November compares only planned expenses and drills into that month',
     ),
   });
   await page.getByLabel('Commodity', { exact: true }).selectOption('INR');
-  await page.getByRole('button', { name: 'Finances', exact: true }).click();
+  await page.getByRole('link', { name: 'Finances', exact: true }).click();
   const month = page.getByLabel('Statement month');
   await page.getByLabel('Reporting commodity').selectOption('INR');
   await month.selectOption('2024-10');
@@ -55,7 +55,7 @@ test('Paisa November compares only planned expenses and drills into that month',
     .getByRole('button', { name: 'View Expenses:Utilities', exact: true })
     .click();
   await expect(
-    page.getByRole('button', { name: 'Overview', exact: true }),
+    page.getByRole('link', { name: 'Overview', exact: true }),
   ).toHaveAttribute('aria-current', 'page');
   await expect(page.getByLabel('Month', { exact: true })).toHaveValue(
     '2024-11',
@@ -106,7 +106,7 @@ test('mobile budget pages exclude virtual spending and reset on replacement', as
     ].join('\n'),
   );
   await expect(page.getByRole('table')).toContainText('Receipt');
-  const finances = page.getByRole('button', { name: 'Finances', exact: true });
+  const finances = page.getByRole('link', { name: 'Finances', exact: true });
   await finances.click();
   const region = panel(page);
   const rows = table(page).locator('tbody tr');
@@ -167,7 +167,7 @@ test('parent targets exclude separately budgeted children until cleared', async 
   });
   const register = page.getByRole('table', { name: 'Transaction register' });
   await expect(register).toContainText('Coffee');
-  await page.getByRole('button', { name: 'Finances', exact: true }).click();
+  await page.getByRole('link', { name: 'Finances', exact: true }).click();
   await panel(page)
     .getByRole('button', { name: 'View expenses:food', exact: true })
     .click();

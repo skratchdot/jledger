@@ -262,9 +262,9 @@ test('new journals open on everyday spending and preserve manual unitless select
   const commodity = page.getByLabel('Commodity', { exact: true });
   await expect(commodity).toHaveValue('USD');
   await expect(page.getByLabel('Filtered totals')).toContainText('7.00 USD');
-  await page.getByRole('button', { name: 'Finances' }).click();
+  await page.getByRole('link', { name: 'Finances' }).click();
   await expect(page.getByLabel('Reporting commodity')).toHaveValue('USD');
-  await page.getByRole('button', { name: 'Overview' }).click();
+  await page.getByRole('link', { name: 'Overview' }).click();
   await commodity.selectOption('');
   await expect(page.getByRole('table')).toContainText('Points');
   await expect(page.getByRole('table')).not.toContainText('Cafe');

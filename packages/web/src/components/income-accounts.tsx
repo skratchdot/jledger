@@ -3,19 +3,21 @@ import { ReportDataTable } from './report-data-table';
 
 /** Disclosure mounts only a bounded table page; amounts/order already come from the worker. */
 export function IncomeAccounts({
+  initiallyOpen = false,
   rows,
   commodity,
   account,
   busy,
   onSelect,
 }: {
+  initiallyOpen?: boolean;
   rows: readonly [string, string][];
   commodity: string;
   account: string;
   busy: boolean;
   onSelect: (account: string) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initiallyOpen);
   return (
     <details
       className="panel income-accounts"

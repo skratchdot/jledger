@@ -40,7 +40,7 @@ test('mobile activity opens the latest matching month and drills into leap-day p
   await search.fill('Market');
   await status.selectOption('!');
   await expect(register).toHaveAttribute('aria-rowcount', '4');
-  await page.getByRole('button', { name: 'Activity', exact: true }).click();
+  await page.getByRole('link', { name: 'Activity', exact: true }).click();
   const calendar = page.getByRole('region', { name: 'Activity calendar' });
   const action = (name: string) =>
     calendar.getByRole('button', { name, exact: true });
@@ -108,7 +108,7 @@ test('navigation skips missing journal months and preserves an empty selected mo
 `),
   });
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '3');
-  await page.getByRole('button', { name: 'Activity', exact: true }).click();
+  await page.getByRole('link', { name: 'Activity', exact: true }).click();
   const calendar = page.getByRole('region', { name: 'Activity calendar' });
   const previous = calendar.getByRole('button', {
     name: 'Previous activity month',

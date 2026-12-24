@@ -82,7 +82,7 @@ test('mobile Activity and Accounts keep dates until a shortcut uses the new comm
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   const { choose, bounds, commodity, register } = await openJournal(page);
-  await page.getByRole('button', { name: 'Activity', exact: true }).click();
+  await page.getByRole('link', { name: 'Activity', exact: true }).click();
   await choose('Latest month');
   await bounds('2000-02-01', '2000-02-29', '2000-02');
   await expect(register).toContainText('posted 2000-02-29');
@@ -94,7 +94,7 @@ test('mobile Activity and Accounts keep dates until a shortcut uses the new comm
   ).toHaveAttribute('aria-pressed', 'false');
   await expect(register).toHaveAttribute('aria-rowcount', '1');
   await bounds('2000-02-01', '2000-02-29', '2000-02');
-  await page.getByRole('button', { name: /Accounts/ }).click();
+  await page.getByRole('link', { name: /Accounts/ }).click();
   await choose('Latest month');
   await bounds('2001-03-01', '2001-03-31', '2001-03');
   await expect(register).toContainText('Market abroad');

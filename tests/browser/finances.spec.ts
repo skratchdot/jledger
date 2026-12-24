@@ -18,7 +18,7 @@ test('monthly finances respect quote dates and drill into the bank register', as
   });
   await page.getByLabel('Commodity', { exact: true }).selectOption('USD');
   await expect(page.getByRole('table')).toContainText('Transfer');
-  await page.getByRole('button', { name: /Finances/ }).click();
+  await page.getByRole('link', { name: /Finances/ }).click();
   await expect(
     page.getByRole('heading', { name: 'Finances', exact: true }),
   ).toBeVisible();
@@ -42,7 +42,7 @@ test('monthly finances respect quote dates and drill into the bank register', as
     .getByRole('region', { name: 'Holdings' })
     .getByRole('button', { name: 'View assets:bank', exact: true })
     .click();
-  await expect(page.getByRole('button', { name: /Overview/ })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: /Overview/ })).toHaveAttribute(
     'aria-current',
     'page',
   );
@@ -71,7 +71,7 @@ test('mobile holdings page through accounts and clear on invalid replacement', a
     ['2025-02-04 Deposits', ...accounts, '  income:salary', ''].join('\n'),
   );
   await expect(page.getByRole('table')).toContainText('Deposits');
-  await page.getByRole('button', { name: /Finances/ }).click();
+  await page.getByRole('link', { name: /Finances/ }).click();
   const holdings = page.getByRole('region', { name: 'Holdings' });
   const rows = holdings.getByRole('listitem');
   const previous = holdings.getByRole('button', { name: 'Previous holdings' });
@@ -120,7 +120,7 @@ test('statement periods follow posting dates on open and keep a common close acr
   assets:fund  1 ABC
   equity`);
   await expect(page.getByRole('table')).toContainText('Lunch');
-  await page.getByRole('button', { name: 'Finances' }).click();
+  await page.getByRole('link', { name: 'Finances' }).click();
   const month = page.getByLabel('Statement month');
   const unit = page.getByLabel('Reporting commodity');
   const periods = page.getByRole('navigation', { name: 'Statement periods' });
@@ -184,7 +184,7 @@ test('price details warn about old quotes, explain exclusions and reset pages', 
     buffer: Buffer.from(text),
   });
   await expect(page.getByRole('table')).toContainText('Pay');
-  await page.getByRole('button', { name: 'Finances' }).click();
+  await page.getByRole('link', { name: 'Finances' }).click();
   const net = page.getByRole('region', { name: 'Priced net assets' });
   await expect(net).toContainText('32.22 USD');
   await expect(net).toContainText('11 prices predate 2025-02-01');

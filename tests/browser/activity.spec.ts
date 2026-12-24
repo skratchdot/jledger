@@ -11,7 +11,7 @@ async function upload(page: Page, text: string) {
 async function openActivity(page: Page) {
   await page
     .getByRole('navigation', { name: 'Workspace' })
-    .getByRole('button', { name: 'Activity', exact: true })
+    .getByRole('link', { name: 'Activity', exact: true })
     .click();
   await expect(
     page.getByRole('heading', { name: 'Activity', exact: true }),
@@ -80,10 +80,10 @@ test('net payees and individual purchases drill into the same filtered register 
   await expect(dialog.locator('pre')).toContainText('expenses:tools');
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 
-  await page.getByRole('button', { name: /Accounts/ }).click();
+  await page.getByRole('link', { name: /Accounts/ }).click();
   await expect(register).toHaveAttribute('aria-rowcount', '4');
   await expect(register).not.toContainText('Market');
-  await page.getByRole('button', { name: 'Overview', exact: true }).click();
+  await page.getByRole('link', { name: 'Overview', exact: true }).click();
   await expect(page.getByLabel('Filtered totals')).toContainText('65.00 USD');
   await page.getByRole('button', { name: 'Clear payee filter' }).click();
   await expect(page.getByLabel('Filtered totals')).toContainText('135.00 USD');

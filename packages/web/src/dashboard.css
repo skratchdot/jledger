@@ -1,0 +1,634 @@
+/* Workspace theme. Keep these roles local to the content and its dialog so
+   navigation and dense data views can evolve independently. */
+main,
+.detail {
+  --canvas: #f5f7fb;
+  --paper: #fff;
+  --ink: #18233c;
+  --muted: #52617a;
+  --line: #dce3ef;
+  --field-line: #b9c5d9;
+  --accent: #2459db;
+  --accent-hover: #1843ae;
+  --selected: #eaf0ff;
+  --tint: #f3f6fd;
+  --chart: #5683eb;
+  --radius: 14px;
+  --control-radius: 8px;
+  --label-size: 14px;
+  --caption-size: 13px;
+  /* Bridge component styles until individual views adopt the shared roles. */
+  --green: var(--accent);
+  --serif: system-ui, sans-serif;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+  color: var(--ink);
+  accent-color: var(--accent);
+}
+main {
+  background: var(--canvas);
+}
+main .topbar {
+  background: var(--paper);
+  color: var(--muted);
+  font-size: var(--label-size);
+  gap: 8px;
+  height: auto;
+  min-height: 58px;
+  flex-wrap: wrap;
+  padding-block: 10px;
+}
+main .private-badge,
+main .crumb {
+  color: var(--muted);
+  font-size: var(--caption-size);
+}
+main .privacy-dot {
+  background: var(--money-positive);
+}
+main h1,
+main .welcome h2,
+.detail h2 {
+  font-weight: 680;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+main h1 {
+  font-size: clamp(30px, 3vw, 40px);
+}
+main h2,
+main .section-title h2,
+main .finances h2 {
+  font-size: 20px;
+  line-height: 1.35;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+main .welcome h2 {
+  font-size: clamp(24px, 2.4vw, 32px);
+}
+main h3 {
+  font-size: 16px;
+}
+main .eyebrow,
+main .metric > span {
+  font-size: var(--caption-size);
+  font-weight: 650;
+  letter-spacing: 0.055em;
+  color: var(--muted);
+}
+main .panel,
+.detail.panel,
+main .finances section {
+  background: var(--paper);
+  border-color: var(--line);
+  border-radius: var(--radius);
+  box-shadow:
+    0 2px 6px #17274c06,
+    0 1px 2px #17274c04;
+}
+main .welcome-symbol {
+  color: var(--accent);
+  background: var(--selected);
+}
+main
+  :is(
+    .muted,
+    .welcome small,
+    .welcome .compat-note,
+    .metric small,
+    .section-title > span,
+    .journal-strip,
+    .empty,
+    .chart-hint,
+    .filter-history > span,
+    .account-view-count,
+    .comparison-summary dt,
+    .comparison-summary dd span,
+    .report-data-pages,
+    .date-range-help,
+    .saved-filters p,
+    .advanced-fields p,
+    .activity p,
+    .calendar-key,
+    .tag-directory p,
+    .finances p,
+    .finances-holdings small,
+    .finances-holdings dt,
+    .finances-holdings nav,
+    .monthly-budget dt,
+    .diagnostics p,
+    footer
+  ),
+.detail :is(p, dd small, .detail-tags small) {
+  color: var(--muted);
+  font-size: var(--label-size);
+}
+main .page-heading p,
+main .welcome p {
+  font-size: 16px;
+  line-height: 1.55;
+}
+main :is(footer, .journal-strip, .section-title) {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+main
+  :is(.register > .section-title > span, .chart-hint, .metric small, footer) {
+  font-size: var(--caption-size);
+}
+
+/* Form controls, disclosure headers and filter states. */
+:where(main, .detail) [data-slot='button'] {
+  --tw-ring-color: var(--accent);
+  font-size: var(--label-size);
+  max-width: 100%;
+}
+:is(main, .detail) .primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: white;
+  border-radius: var(--control-radius);
+  font-weight: 600;
+}
+:is(main, .detail) .primary:hover {
+  background: var(--accent-hover);
+}
+:is(main, .detail) :is(.secondary, .bg-white) {
+  background: var(--paper);
+  border-color: var(--field-line);
+  border-radius: var(--control-radius);
+  color: var(--ink);
+}
+:is(main, .detail) :is(.secondary, .bg-white, .bg-transparent, .bar-row):hover {
+  background: var(--tint);
+  color: var(--accent-hover);
+}
+:is(main, .detail)
+  :is(
+    button,
+    input:not(.search input),
+    select,
+    summary,
+    .journal-lines
+  ):focus-visible,
+main .search:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+main :is(.search, select, input:not([type='checkbox'], .file-input)) {
+  font-size: var(--label-size);
+  color: var(--ink);
+  min-width: 0;
+  border-radius: var(--control-radius);
+  border-color: var(--field-line);
+}
+main .search {
+  min-width: min(100%, 225px);
+}
+main
+  :is(
+    .filters select,
+    .search,
+    .date-range input,
+    .advanced-fields input,
+    .advanced-fields select
+  ) {
+  height: 42px;
+}
+main .search span,
+main input::placeholder {
+  color: var(--muted);
+}
+main .advanced-fields {
+  background: var(--paper);
+}
+main .advanced-fields input:disabled {
+  background: var(--canvas);
+  color: var(--muted);
+}
+main input[aria-invalid='true'] {
+  border-color: var(--money-negative);
+}
+main
+  :is(
+    .date-range label,
+    .real-only,
+    .saved-filters,
+    .advanced-filters,
+    .journal-periods,
+    .account-search-controls label,
+    .account-tree-controls,
+    .account-rollup-toggle,
+    .finances-controls label,
+    .price-policy,
+    .journal-actions label,
+    .tag-directory-head label,
+    .advanced-fields legend
+  ) {
+  color: var(--ink);
+  font-size: var(--label-size);
+}
+main :is(.advanced-filters, .saved-filters) summary,
+main :is(.text-button, .report-data-filter, .statement-periods strong) {
+  color: var(--accent-hover);
+  font-weight: 550;
+}
+main .journal-periods button,
+main .saved-filter-list li {
+  background: var(--paper);
+}
+main
+  :is(
+    .filter-chip,
+    .commodity-chip,
+    .count,
+    .saved-filter-apply[aria-pressed='true'],
+    .journal-periods button[aria-pressed='true'],
+    .journal-periods button:hover,
+    .spending-display [aria-pressed='true'],
+    .report-data-filter[aria-pressed='true'],
+    .report-data-filter[aria-current='true']
+  ) {
+  color: var(--accent-hover);
+  background: var(--selected);
+  border-color: #b9cdff;
+  font-size: var(--label-size);
+}
+
+/* Totals, series and tables share the same number metrics. */
+main .metrics {
+  gap: clamp(12px, 1.4vw, 22px);
+}
+main .metric strong {
+  font-size: clamp(22px, 2vw, 32px);
+  font-weight: 660;
+  line-height: 1.25;
+  letter-spacing: -0.032em;
+  margin-block: 10px 6px;
+  font-variant-numeric: tabular-nums;
+}
+main .bar-label {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: var(--label-size);
+  color: var(--ink);
+  white-space: normal;
+}
+main .bar-label strong,
+main .month-value {
+  font:
+    600 var(--label-size)/1.45 system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+main .bar-track,
+main .activity-track {
+  background: #edf1fb;
+  height: 8px;
+}
+main .monthly-chart {
+  height: 244px;
+  gap: 12px;
+}
+main .month-column {
+  min-width: 106px;
+  color: var(--muted);
+  font-size: var(--caption-size);
+}
+main .month-column:is(:hover, .chosen) {
+  background: var(--selected);
+}
+main .column-track > div,
+main .activity-track > span {
+  background: var(--chart);
+}
+main .month-column.chosen .column-track > div {
+  background: var(--accent);
+}
+main table,
+main .monthly-budget :is(th, td),
+main .report-data tbody th,
+main .diagnostics li,
+.detail :is(dl > div, .detail-tags, pre) {
+  font-size: var(--label-size);
+}
+main th,
+main .monthly-budget thead {
+  font-size: var(--caption-size);
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--tint);
+  border-color: var(--line);
+}
+main :is(.report-data caption, .report-data tbody th, .diagnostics strong) {
+  color: var(--ink);
+}
+main .virtual-register table {
+  min-width: 820px;
+}
+main .virtual-register tr {
+  grid-template-columns: 128px minmax(0, 1.15fr) minmax(0, 1fr) minmax(
+      195px,
+      0.95fr
+    );
+}
+main .virtual-register :is(td, th) {
+  padding-inline: 16px;
+  border-color: var(--line);
+  overflow-wrap: anywhere;
+}
+main .virtual-register tbody tr:hover,
+main .account-row:hover {
+  background: var(--tint);
+}
+main :is(.account-row, .date-cell, .transaction-link, .posting-amounts) {
+  font-family: system-ui, sans-serif;
+  font-size: var(--label-size);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+main :is(.transaction-link, .account-row strong, .posting-amounts) {
+  font-weight: 550;
+}
+main .account-chip {
+  color: var(--accent-hover);
+  background: var(--tint);
+  font-size: var(--caption-size);
+  border-radius: 5px;
+  padding: 4px 7px;
+}
+main .account-chip:hover {
+  background: var(--selected);
+}
+main :is(.source-ref, .status, .date-cell) {
+  color: var(--muted);
+  font-size: var(--caption-size);
+}
+main .status-cleared {
+  color: var(--money-positive);
+}
+main .status-pending {
+  color: var(--accent);
+}
+
+/* Activity, statements and source views. */
+main
+  :is(
+    .activity-name,
+    .activity-details strong,
+    .tag-directory-pair,
+    .finances-summary dl div,
+    .finances-holdings dl,
+    .price-coverage li,
+    .price-coverage nav,
+    .journal-page,
+    .journal-issues,
+    .journal-hint
+  ) {
+  font-size: var(--label-size);
+  color: var(--ink);
+}
+main
+  :is(
+    .activity-details,
+    .tag-directory-row,
+    .tag-directory-pair em,
+    .calendar-inactive,
+    .calendar-week,
+    .calendar-amounts,
+    .calendar-count
+  ) {
+  font-size: var(--caption-size);
+  color: var(--muted);
+}
+main .calendar-grid .calendar-count {
+  color: var(--paper);
+}
+main .calendar-grid li {
+  background: var(--canvas);
+}
+main
+  :is(
+    .activity-rank,
+    .calendar-grid .calendar-active,
+    .journal-lines li[aria-current]
+  ) {
+  border-color: var(--line);
+  color: var(--accent-hover);
+  background: var(--selected);
+}
+main .calendar-grid .calendar-active:hover {
+  background: #dce7ff;
+  border-color: var(--accent);
+}
+main .calendar-amounts span::before,
+main .calendar-in::before {
+  background: var(--accent);
+}
+main .calendar-amounts span:last-child::before,
+main .calendar-out::before {
+  background: #6c54ce;
+}
+main .finances .finances-valuation {
+  background: #192c54;
+  border-color: #192c54;
+  color: white;
+}
+main .finances .finances-valuation :is(h2, p) {
+  color: #e3ebff;
+}
+main .finances .finances-valuation .finances-alert {
+  color: #ffe4b8;
+}
+main .finances-valuation strong {
+  font-weight: 650;
+}
+main .price-policy input {
+  accent-color: var(--accent);
+}
+main .monthly-budget dl,
+main .journal-page,
+.detail pre {
+  background: var(--tint);
+  color: var(--ink);
+}
+main .monthly-budget dl .budget-remaining {
+  background: #e0f6ef;
+}
+main .monthly-budget dl .budget-over {
+  background: #fff0f3;
+}
+main
+  :is(
+    .monthly-budget .budget-over,
+    .monthly-budget p[role='alert'],
+    .diagnostics code,
+    .journal-input-error
+  ) {
+  color: var(--money-negative);
+}
+main .journal-lines {
+  font-size: var(--label-size);
+  color: var(--ink);
+}
+main .journal-lines li > span {
+  color: var(--muted);
+}
+.detail::backdrop {
+  background: #101e3a66;
+}
+.detail :is(dd, dt, h2) {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+@media (max-width: 700px) {
+  main .metric strong {
+    font-size: clamp(18px, 4.75vw, 24px);
+  }
+  main .metric > span,
+  main .metric small {
+    letter-spacing: normal;
+    font-size: var(--caption-size);
+  }
+  main .page-heading > .primary {
+    width: 100%;
+  }
+  main .accounts-panel,
+  main .diagnostics {
+    padding: 16px;
+  }
+  main .filters select {
+    max-width: 100%;
+  }
+  main .journal-strip {
+    gap: 8px;
+  }
+  main .section-title > span {
+    text-align: left;
+  }
+  main .register .section-title > span {
+    max-width: 100%;
+  }
+  main .register-navigation {
+    padding-inline: 14px;
+  }
+  main .register-navigation button {
+    flex: 1 1 auto;
+    white-space: normal;
+  }
+  main :is(.search, .filters, .advanced-fields) :is(input, select) {
+    font-size: 16px;
+  }
+  main
+    :is(
+      .report-data-pages,
+      .filter-history,
+      .spending-display,
+      .price-coverage nav
+    ) {
+    flex-wrap: wrap;
+  }
+  main .comparison-panel {
+    padding: 16px;
+  }
+  .detail dd {
+    white-space: pre-wrap;
+  }
+}
+main .workspace-directory {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+}
+main .workspace-page {
+  display: grid;
+  gap: 14px;
+  padding: 28px;
+  align-content: start;
+}
+main .workspace-page a,
+main a.workspace-page strong,
+main .report-link a,
+main .report-link summary {
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+main .workspace-page span,
+main .report-link p {
+  color: var(--muted);
+  font-size: 14px;
+}
+main .report-link {
+  margin: 16px 0;
+  font-size: 14px;
+}
+main .report-link[open] {
+  background: white;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+main .report-link input {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--field-line);
+  margin-top: 10px;
+}
+main .report-link p {
+  margin: 10px 0;
+}
+main .finances-summary:has(> section:only-child) {
+  grid-template-columns: 1fr;
+}
+main h1:focus {
+  outline: none;
+}
+main .metric.surplus-total {
+  background: var(--selected);
+  border-color: #c6d6fd;
+}
+main .report-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px 20px;
+  flex-wrap: wrap;
+  margin: 8px 0 20px;
+}
+main .report-tools > * {
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+main .report-tools > details[open] {
+  flex-basis: 100%;
+}
+main .report-tools .date-range-help {
+  margin: 10px 0;
+}
+main .report-tools summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+}
+main .report-tools .filter-history {
+  order: 1;
+  margin-left: auto;
+}
+main .report-tools .report-link[open] {
+  margin: 0;
+}
+/* Only measure the container when its fields are open. A closed inline-size
+   container otherwise collapses to zero width in the toolbar. */
+main .report-tools .advanced-filters:not([open]) {
+  container-type: normal;
+}
+main .report-tools details:not([open]) {
+  flex-shrink: 0;
+}

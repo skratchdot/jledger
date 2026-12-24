@@ -16,7 +16,7 @@ const lines = (page: Page) =>
 async function openJournal(page: Page) {
   await page
     .getByRole('navigation', { name: 'Workspace' })
-    .getByRole('button', { name: 'Journal', exact: true })
+    .getByRole('link', { name: 'Journal', exact: true })
     .click();
   await expect(
     page.getByRole('heading', { name: 'Journal', exact: true }),
@@ -120,7 +120,7 @@ test('transaction detail opens its source and file drill-down keeps other filter
   await expect(filterButton).toHaveCSS('color', 'rgb(255, 255, 255)');
   await filterButton.click();
   await expect(
-    page.getByRole('button', { name: 'Overview', exact: true }),
+    page.getByRole('link', { name: 'Overview', exact: true }),
   ).toHaveAttribute('aria-current', 'page');
   await expect(search).toHaveValue('Lunch');
   await page.getByText('More filters', { exact: true }).click();

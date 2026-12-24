@@ -74,7 +74,7 @@ test('demo, account drill-down, month filters and drag-and-drop work', async ({
   await expect(page.getByLabel('Filtered totals')).toContainText('10');
   await page.getByRole('button', { name: 'Filter month 2026-02' }).click();
   await expect(page.getByRole('table')).not.toContainText('2026-01');
-  await page.getByRole('button', { name: /Accounts/ }).click();
+  await page.getByRole('link', { name: /Accounts/ }).click();
   await expect(
     page.getByRole('button', { name: 'assets:bank:checking 7,139.80 USD' }),
   ).toBeVisible();
@@ -488,12 +488,12 @@ test('posting dates drive month totals while register rows retain transaction co
   await expect(page.getByLabel('Filtered totals')).toContainText('0.00 USD');
   await expect(page.getByRole('table')).toContainText('assets:cash');
   await expect(page.getByRole('table')).not.toContainText('expenses:food');
-  await page.getByRole('button', { name: /Accounts/ }).click();
+  await page.getByRole('link', { name: /Accounts/ }).click();
   await page
     .getByRole('button', { name: 'expenses:food 2.00 USD', exact: true })
     .click();
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '1');
-  await page.getByRole('button', { name: /Overview/ }).click();
+  await page.getByRole('link', { name: /Overview/ }).click();
   await page.getByLabel('Month', { exact: true }).selectOption('2026-02');
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '2');
   await expect(page.getByLabel('Filtered totals')).toContainText('2.00 USD');
@@ -702,7 +702,7 @@ test('inclusive account balances include descendants once and keep their full-jo
     mimeType: 'text/plain',
     buffer,
   });
-  await page.getByRole('button', { name: /Accounts/ }).click();
+  await page.getByRole('link', { name: /Accounts/ }).click();
   await expect(
     page.getByLabel('Include subaccounts', { exact: true }),
   ).toBeChecked();
@@ -766,7 +766,7 @@ test('account hierarchy remains virtualized and reaches the final account', asyn
     mimeType: 'text/plain',
     buffer: Buffer.from(text),
   });
-  await page.getByRole('button', { name: /Accounts/ }).click();
+  await page.getByRole('link', { name: /Accounts/ }).click();
   await expect(
     page.getByRole('button', { name: 'expenses 10.00 USD', exact: true }),
   ).toBeVisible();
