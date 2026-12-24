@@ -1891,5 +1891,40 @@
       "hledger": false,
       "ledger": false
     }
+  },
+  {
+    "id": "metadata-tags-inline",
+    "supported": true,
+    "attachedTags": true
+  },
+  {
+    "id": "metadata-tags-continuation",
+    "supported": true,
+    "attachedTags": true
+  },
+  {
+    "id": "metadata-tags-duplicate",
+    "supported": true,
+    "attachedTags": true
+  },
+  {
+    "id": "metadata-tags-empty",
+    "supported": true,
+    "attachedTags": true
+  },
+  {
+    "id": "metadata-tags-nested",
+    "supported": true,
+    "attachedTags": true
+  },
+  {
+    "id": "metadata-tags-repeated",
+    "supported": true,
+    "attachedTags": true
+  },
+  {
+    "id": "metadata-tags-account-continuation",
+    "supported": true,
+    "attachedTags": true
   }
 ]

@@ -11,6 +11,8 @@ import {
   effectivePostingDate,
   accountHierarchy,
   createAccountTypeResolver,
+  createPostingTagResolver,
+  type Tag,
   matchesAccountType,
   type AccountClassification,
   parseJournal,
@@ -70,11 +72,35 @@ export interface Report {
 export interface Row extends Transaction {
   id: number;
 }
+interface DetailTag extends Tag {
+  postingIndex?: number;
+  inherited?: boolean;
+}
 export interface Detail extends Row {
+  detailTags: DetailTag[];
+  tagsTruncated: boolean;
   descriptionParts?: ReturnType<typeof splitDescription>;
   excerpt: string;
   postingTypes: AccountClassification[];
 }
+const MAX_DETAIL_TAGS = 50;
+
+// Keep both explicit and inherited tags out of register windows. Never strip
+// tags from the worker's underlying journal when preparing a message.
+function registerRow(transaction: Transaction, id: number): Row {
+  const row = { ...transaction, id };
+  delete row.tags;
+  if (row.postings.some((p) => p.tags)) {
+    row.postings = row.postings.map((p) => {
+      if (!p.tags) return p;
+      const copy = { ...p };
+      delete copy.tags;
+      return copy;
+    });
+  }
+  return row;
+}
+
 const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 /** Lives exclusively in the worker in production; the UI receives summaries and visible rows. */
@@ -88,6 +114,7 @@ export class JournalEngine {
   };
   private accounts = new AccountExplorer({ direct: [], inclusive: [] });
   private classify: ((account: string) => AccountClassification) | undefined;
+  private resolveTags: ReturnType<typeof createPostingTagResolver> | undefined;
   private index: { id: number; text: string }[] = [];
   private matches: number[] = [];
   private excerpts = new Map<string, SourceExcerptIndex>();
@@ -153,6 +180,7 @@ export class JournalEngine {
     this.excerpts.clear();
     this.accounts = accounts;
     this.classify = classify;
+    this.resolveTags = undefined;
     this.index = index;
     this.matches = [];
     this.summary = summary;
@@ -301,7 +329,7 @@ export class JournalEngine {
   rows(start: number, end: number): Row[] {
     return this.matches
       .slice(Math.max(0, start), Math.max(0, end))
-      .map((id) => ({ ...this.journal.transactions[id]!, id }));
+      .map((id) => registerRow(this.journal.transactions[id]!, id));
   }
   detail(id: number): Detail | null {
     const t = this.journal.transactions[id];
@@ -314,9 +342,33 @@ export class JournalEngine {
         this.excerpts.set(t.source.file, excerptIndex);
       }
     }
+    // A single declaration may contribute many tags to many postings. Keep a
+    // single budget across transaction, explicit posting and account tags.
+    const detailTags: DetailTag[] = t.tags?.slice(0, MAX_DETAIL_TAGS) ?? [];
+    let tagsTruncated = (t.tags?.length ?? 0) > MAX_DETAIL_TAGS;
+    this.resolveTags ??= createPostingTagResolver(this.journal);
+    for (let i = 0; !tagsTruncated && i < t.postings.length; i++) {
+      const posting = t.postings[i]!;
+      const tags = this.resolveTags(
+        posting,
+        MAX_DETAIL_TAGS - detailTags.length + 1,
+      );
+      for (const tag of tags) {
+        if (detailTags.length === MAX_DETAIL_TAGS) {
+          tagsTruncated = true;
+          break;
+        }
+        detailTags.push({
+          ...tag,
+          postingIndex: i,
+          inherited: !posting.tags?.includes(tag),
+        });
+      }
+    }
     return {
-      ...t,
-      id,
+      ...registerRow(t, id),
+      detailTags,
+      tagsTruncated,
       ...(t.description.includes('|')
         ? { descriptionParts: splitDescription(t.description) }
         : {}),
@@ -333,6 +385,7 @@ export class JournalEngine {
                   posting.source.line,
                   posting.dateSource?.line ?? 0,
                   posting.date2Source?.line ?? 0,
+                  posting.tags?.at(-1)?.source.line ?? 0,
                 ),
               t.source.line,
             ),

@@ -1,7 +1,8 @@
-import { assertValid, type Journal, type Location } from './index.js';
+import { assertValid, type Journal, type Location, type Tag } from './index.js';
 
 export type AccountType = 'A' | 'L' | 'E' | 'R' | 'X' | 'C' | 'V' | 'G';
 export interface AccountDeclaration {
+  tags?: Tag[];
   account: string;
   source: Location;
   type?: AccountType;

@@ -480,3 +480,10 @@ Metadata fixtures compare the distinct names from hledger’s `payees --declared
 and `tags --declared` commands with the parsed declarations. The `payees --used`
 and `notes` commands independently check header fields, including empty values.
 Ledger coverage here checks acceptance, full descriptions, postings and balances.
+
+## Attached tags
+
+Seven journals compare ordered transaction and posting pairs against hledger
+JSON, including repeated declarations, empty values, duplicates, indented
+continuations and descendant accounts. These fixtures also compare postings
+and balances against Ledger. They make no claim about Ledger tag queries.

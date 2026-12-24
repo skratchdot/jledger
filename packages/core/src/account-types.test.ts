@@ -30,6 +30,13 @@ describe('journal account types', () => {
         source: { file: 'types.journal', line: 5 },
         type: 'X',
         typeSource: { file: 'types.journal', line: 7 },
+        tags: [
+          {
+            name: 'type',
+            value: 'Expense',
+            source: { file: 'types.journal', line: 7 },
+          },
+        ],
       },
     ]);
     expect(createAccountTypeResolver(journal)('dépenses:repas')).toEqual({

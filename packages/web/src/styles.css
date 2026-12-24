@@ -984,6 +984,26 @@ footer {
   font-family: ui-sans-serif, sans-serif;
   color: #9aa48e;
 }
+.detail-tags {
+  margin: 6px 0 16px;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+.detail-tags li {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.detail-tags small {
+  color: #596653;
+  font-size: 11px;
+}
 .detail pre {
   padding: 15px;
   background: #f6f7f2;

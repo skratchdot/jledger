@@ -20,7 +20,7 @@ tested subset. Backlog entries need probes even where a line appears to parse.
 
 | Family              | Current evidence                                                                       | Remaining work or boundary                                                  |
 | ------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Source and comments | BOM, LF/CRLF, line, inline and block comments                                          | More delimiters, metadata attachment, malformed recovery                    |
+| Source and comments | BOM, LF/CRLF, line, inline and block comments                                          | More delimiters and malformed recovery                                      |
 | Headers             | Primary and secondary dates, explicit and fallback years, status, code, payee and note | Alternate calendars and extended years                                      |
 | Postings            | Account paths, status, date overrides, virtual and balanced virtual groups             | Empty balancing groups, real-only filtering                                 |
 | Amounts             | Signed exact decimals, grouping, inferred and explicit punctuation, quoted names, D    | Escaping, ambiguous signs, precision and rounding rules                     |
@@ -29,7 +29,7 @@ tested subset. Backlog entries need probes even where a line appears to parse.
 | Running balances    | Direct and inclusive assignments and checks                                            | Child-only extra commodity divergence, ordering interactions                |
 | Accounts            | Declarations, types, literal and anchored pattern aliases                              | General regex aliases, apply/end scopes, subdirectives, strict checks       |
 | Files               | Repeated selected includes, independent roots                                          | Globs, quoted paths, explicit roots, nested state isolation                 |
-| Metadata            | Payee and tag declarations, type and date tags                                         | Tag inheritance, values, checks, notes and links                            |
+| Metadata            | Payees, tag declarations, attached values and inherited account tags                   | Tag queries, checks, notes and links                                        |
 | Rules               | Rejection samples                                                                      | Automatic postings, periodic templates, modifiers and query matching        |
 | Markets             | No valuation                                                                           | P prices, price databases, commodity conversions, dated valuation           |
 | Inventory           | No lot accounting                                                                      | Ledger lot costs, dates, labels, basis, gains and booking                   |
