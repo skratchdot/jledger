@@ -1,0 +1,10 @@
+2026-04-01 Exchange
+  A  = 2 EUR
+  B  -2 EUR @ 3 USD
+  C
+
+2026-04-02 Clear intermediary
+  C  2 EUR
+  assets:eur  -2 EUR
+  C  -6 USD
+  assets:usd  6 USD

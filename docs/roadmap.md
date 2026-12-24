@@ -65,6 +65,26 @@ the [streaming parser](parser.md). Extract fields as needed for each feature.
    Resolve inherited pairs in the worker. Preserve duplicate local tags and
    exact source locations. Add tag filters during structured query work.
 
+10. **Implemented — assignments with priced counterparts.** Keep the original
+    foreign units for account balances and infer the cash residual at cost.
+
+### Next parser work
+
+1. **Implicit conversions.** Compare two-commodity exchanges against both
+   tools. Check sign, precision, multiple candidate postings and later
+   assertions before accepting a conversion. Keep ambiguous trades blocked.
+2. **Selected-file includes.** Test quoted paths and glob order, collisions
+   and cycles against a supplied file set. Keep expansion bounded and offline.
+3. **Rules and prices.** Capture automatic posting and periodic template
+   examples separately from ordinary transactions. Distinguish recorded
+   activity from projections. Preserve dates and units on journal prices
+   before adding valuation to reports.
+
+Keep the [blocked examples](compatibility-chart.md#blocked-examples) visible
+when adding new families. Four-digit dates remain a boundary until sorting,
+range comparisons and month filters support wider years together. Review
+dialect differences separately from missing syntax.
+
 For each batch, first capture valid, invalid and interacting examples with
 [both pinned tools](conformance.md). Compare acceptance separately from exact
 postings and balances. Require file/line errors and disabled reports for remaining

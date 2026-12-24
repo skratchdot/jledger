@@ -404,8 +404,8 @@ costs, and assigning a cash balance after earlier activity.
 
 Three promoted and five new cases bring the corpus to 250. The scoped cases
 compare direct and descendant balances with hledger. Ledger rejects these
-assignment operators. A total reset that requires two currencies on one
-posting remains blocked.
+assignment operators. The later [mixed amounts](#mixed-amounts) cases cover
+resets that require several currencies on one posting.
 
 For an unchanged inclusive assignment, hledger JSON gives an empty amount
 array. The exact CSV comparison must confirm the original posting identity
@@ -487,3 +487,12 @@ Seven journals compare ordered transaction and posting pairs against hledger
 JSON, including repeated declarations, empty values, duplicates, indented
 continuations and descendant accounts. These fixtures also compare postings
 and balances against Ledger. They make no claim about Ledger tag queries.
+
+## Assignments with priced counterparts
+
+Five examples combine a balance target with a separate priced posting.
+Both tools accept unit and total costs, a residual in the price commodity
+and a mixed residual. The mixed example settles the counterpart the next
+day to isolate the final balances in Ledger. Both tools reject the shortfall
+when every amount is specified. The inspector regression checks a 4 USD
+cash reduction, 3 EUR lunch at 1.25 USD per EUR and a 0.25 USD fee.

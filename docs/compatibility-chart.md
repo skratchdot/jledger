@@ -17,7 +17,7 @@ does not establish equal amounts or dates.
 | Virtual postings | 15 | 11 | 11 | 10 | 2 | 0 |
 | Payees and tags | 15 | 13 | 13 | 13 | 0 | 0 |
 | Costs | 10 | 8 | 8 | 8 | 0 | 1 |
-| Balance assignments | 16 | 16 | 16 | 3 | 0 | 0 |
+| Balance assignments | 21 | 20 | 20 | 7 | 0 | 0 |
 | Assertions | 51 | 36 | 37 | 5 | 1 | 0 |
 | Posting dates | 34 | 28 | 28 | 23 | 1 | 10 |
 | Default years | 19 | 16 | 17 | 12 | 1 | 0 |
@@ -31,7 +31,7 @@ does not establish equal amounts or dates.
 | Posting status | 7 | 7 | 7 | 7 | 0 | 0 |
 | Zero balances | 16 | 15 | 15 | 13 | 0 | 0 |
 | Basic transactions | 4 | 3 | 3 | 3 | 0 | 0 |
-| Total | 307 | 257 | 261 | 200 | 13 | 42 |
+| Total | 312 | 261 | 265 | 204 | 13 | 42 |
 
 ## Blocked examples
 

@@ -1926,5 +1926,33 @@
     "id": "metadata-tags-account-continuation",
     "supported": true,
     "attachedTags": true
+  },
+  {
+    "id": "cost-unit-assignment",
+    "supported": true,
+    "costs": true
+  },
+  {
+    "id": "cost-total-assignment",
+    "supported": true,
+    "costs": true
+  },
+  {
+    "id": "cost-inferred-assignment",
+    "supported": true,
+    "costs": true
+  },
+  {
+    "id": "cost-mixed-assignment",
+    "supported": true,
+    "costs": true
+  },
+  {
+    "id": "cost-imbalance-assignment",
+    "supported": false,
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": false
+    }
   }
 ]

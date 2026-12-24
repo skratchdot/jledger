@@ -13741,5 +13741,228 @@
         "quantity": "4"
       }
     ]
+  },
+  "cost-unit-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "6"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "-2"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 1,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "3"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "6"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "-2"
+      }
+    ]
+  },
+  "cost-total-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "6"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "-2"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 1,
+        "kind": "total",
+        "commodity": "USD",
+        "quantity": "-6"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "6"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "-2"
+      }
+    ]
+  },
+  "cost-inferred-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "-2"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "C",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 1,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "3"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "-2"
+      },
+      {
+        "account": "C",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
+  },
+  "cost-mixed-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "2"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "-2"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "C",
+        "commodity": "EUR",
+        "quantity": "-2"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "C",
+        "commodity": "USD",
+        "quantity": "6"
+      },
+      {
+        "date": "2026-04-02",
+        "description": "Clear intermediary",
+        "account": "C",
+        "commodity": "EUR",
+        "quantity": "2"
+      },
+      {
+        "date": "2026-04-02",
+        "description": "Clear intermediary",
+        "account": "assets:eur",
+        "commodity": "EUR",
+        "quantity": "-2"
+      },
+      {
+        "date": "2026-04-02",
+        "description": "Clear intermediary",
+        "account": "C",
+        "commodity": "USD",
+        "quantity": "-6"
+      },
+      {
+        "date": "2026-04-02",
+        "description": "Clear intermediary",
+        "account": "assets:usd",
+        "commodity": "USD",
+        "quantity": "6"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 1,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "3"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "2"
+      },
+      {
+        "account": "assets:eur",
+        "commodity": "EUR",
+        "quantity": "-2"
+      },
+      {
+        "account": "assets:usd",
+        "commodity": "USD",
+        "quantity": "6"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "-2"
+      }
+    ]
+  },
+  "cost-imbalance-assignment": {
+    "accepted": false
   }
 }
