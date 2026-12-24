@@ -119,7 +119,13 @@ subset. No current-year or automatic rollover rule is applied.
 The pinned corpus checks acceptance, exact posting quantities with effective dates,
 and full direct balances against hledger 1.52 and Ledger 3.3.2.
 
-- Both tools agree on the sampled full primary bracket dates and included sources.
+- Both tools agree on standalone full primary brackets in the sampled journals.
+- Inside a tag value, brackets can change the reporting month. In the
+  [tagged dates fixture](../packages/core/fixtures/compatibility/posting-tag-brackets.journal),
+  `project:tea [2025-02-02=2025-02-05]` sets both posting dates in hledger
+  and jledger. The cash counterpart stays in January. jledger keeps the
+  entire tag value for searching. Ledger 3.3.2 keeps the January transaction
+  dates on every posting. Put the bracket first when sharing journals.
 - hledger uses the transaction year for month/day posting dates. Ledger 3.3.2 uses
   its active default year for partial brackets, which can produce a different year
   or leap-day acceptance. The corpus explicitly captures this difference while

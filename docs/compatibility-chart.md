@@ -22,7 +22,7 @@ does not establish equal amounts or dates.
 | Costs | 18 | 13 | 14 | 14 | 1 | 1 |
 | Balance assignments | 21 | 20 | 20 | 7 | 0 | 0 |
 | Assertions | 53 | 37 | 38 | 6 | 1 | 0 |
-| Posting dates | 34 | 28 | 28 | 23 | 1 | 10 |
+| Posting dates | 35 | 29 | 29 | 24 | 1 | 11 |
 | Default years | 19 | 16 | 17 | 12 | 1 | 0 |
 | Default commodities | 21 | 17 | 17 | 18 | 2 | 14 |
 | Quoted commodities | 19 | 15 | 15 | 15 | 2 | 4 |
@@ -34,7 +34,7 @@ does not establish equal amounts or dates.
 | Posting status | 7 | 7 | 7 | 7 | 0 | 0 |
 | Zero balances | 16 | 15 | 15 | 13 | 0 | 0 |
 | Basic transactions | 4 | 3 | 3 | 3 | 0 | 0 |
-| Total | 340 | 277 | 285 | 221 | 17 | 42 |
+| Total | 341 | 278 | 286 | 222 | 17 | 43 |
 
 ## Blocked examples
 

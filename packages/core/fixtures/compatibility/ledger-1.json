@@ -9819,5 +9819,79 @@
   },
   "assertion-standalone-failed": {
     "accepted": false
+  },
+  "posting-tag-brackets": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Tagged dates",
+        "account": "expenses:tea",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Tagged dates",
+        "account": "expenses:bus",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Tagged dates",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "3"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Tagged dates",
+        "account": "expenses:rent",
+        "commodity": "USD",
+        "quantity": "4"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Tagged dates",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ],
+    "effectiveDates": [
+      "2025-01-05",
+      "2025-01-05",
+      "2025-01-05",
+      "2025-01-05",
+      "2025-01-05"
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "account": "expenses:bus",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "3"
+      },
+      {
+        "account": "expenses:rent",
+        "commodity": "USD",
+        "quantity": "4"
+      },
+      {
+        "account": "expenses:tea",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
   }
 }
