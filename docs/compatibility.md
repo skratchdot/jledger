@@ -69,6 +69,18 @@ the register stays grouped by transaction date. A secondary date is retained
 separately and never shifts the default reporting period. Ledger ignores hledger `date:` tags;
 see [date interoperability](posting-dates.md).
 
+A single real posting with an explicit zero and no cost can check a running
+balance without a counterpart. For example, this entry verifies the existing
+cash balance and leaves it unchanged.
+
+```journal
+2025-01-02 Reconcile
+  assets:cash  0 USD = 20 USD
+```
+
+A mismatch disables reports. Empty transactions and solitary real postings
+with omitted amounts, nonzero quantities or costs remain unsupported.
+
 Plain assertions follow hledger effective posting-date ordering and commodity-specific semantics.
 Ledger 3.3.2 differs on the sampled out-of-order and mixed-commodity cases; see the
 [assertion interoperability notes](assertions.md). No broad assertion parity is implied.

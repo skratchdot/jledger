@@ -9778,5 +9778,46 @@
         "quantity": "-5"
       }
     ]
+  },
+  "assertion-standalone": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Open",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Open",
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-20"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "Reconcile",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "0"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-20"
+      }
+    ]
+  },
+  "assertion-standalone-failed": {
+    "accepted": false
   }
 }
