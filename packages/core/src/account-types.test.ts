@@ -265,3 +265,41 @@ describe('journal account types', () => {
       expect(classify(account).type).toBe(type);
   });
 });
+
+it('retains ordered notes and their source without reinterpreting note content as tags', () => {
+  const journal = parse(
+    'account expenses  ; type:A\n  note Weekly  budget ; type:X\n  note Second\n  ; type:R, project:work',
+  );
+  expect(journal.diagnostics).toEqual([]);
+  expect(journal.accountDeclarations[0]).toMatchObject({
+    type: 'A',
+    notes: [
+      {
+        text: 'Weekly  budget ; type:X',
+        source: { file: 'types.journal', line: 2 },
+      },
+      { text: 'Second', source: { file: 'types.journal', line: 3 } },
+    ],
+  });
+  expect(
+    journal.accountDeclarations[0]?.tags?.some((tag) => tag.name === 'project'),
+  ).toBeFalsy();
+});
+
+it.each([
+  'note',
+  'alias meals',
+  'assert amount < 0',
+  'check amount > 0',
+  'payee Market',
+  'default',
+  'bucket cash',
+  'type X',
+])('blocks unsupported account metadata %s on the actual line', (sub) => {
+  const journal = parse('account expenses\n  note Weekly shopping\n  ' + sub);
+  expect(journal.diagnostics[0]).toMatchObject({
+    line: 3,
+    code: 'account-subdirective',
+  });
+  expect(() => balances(journal)).toThrow('reports are disabled');
+});

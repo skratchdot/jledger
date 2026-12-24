@@ -2221,5 +2221,19 @@
     "id": "account-strict-virtual",
     "supported": true,
     "strictAccounts": true
+  },
+  { "id": "account-notes", "supported": true, "accountTypes": true },
+  { "id": "account-note-type", "supported": true, "accountTypes": true },
+  {
+    "id": "account-local-alias",
+    "supported": false,
+    "captureReferenceReports": true,
+    "referenceAcceptance": { "hledger": true, "ledger": true }
+  },
+  {
+    "id": "account-local-assert",
+    "supported": false,
+    "captureReferenceReports": true,
+    "referenceAcceptance": { "hledger": true, "ledger": false }
   }
 ]

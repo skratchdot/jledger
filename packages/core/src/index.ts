@@ -483,7 +483,7 @@ export function parseJournal(
           commodityBlock = undefined;
           finish();
         }
-        if (accountBlock && /^\s/.test(raw)) {
+        if (accountBlock && !accountBlock.notes && /^\s/.test(raw)) {
           if (/^\s+;/.test(raw))
             readAccountType(accountBlock, raw.slice(semicolon + 1), location);
           else {
@@ -814,6 +814,24 @@ export function parseJournal(
               'A format subdirective must contain a supported numeric example of the declared commodity.',
             );
           else context.commodityFormats.set(commodity, declaration.format);
+          continue;
+        }
+        if (accountBlock && !tx) {
+          // Note text is literal, including semicolons. The first note
+          // ends the declaration's contiguous type/tag comments.
+          const note = /^note[ \t]+(.+)$/u.exec(raw.trim());
+          if (note) {
+            (accountBlock.notes ??= []).push({
+              text: note[1]!,
+              source: location,
+            });
+          } else {
+            error(
+              location,
+              'account-subdirective',
+              'Only note TEXT is supported here. Account aliases, rules and checks can change posting results.',
+            );
+          }
           continue;
         }
         if (!tx) {

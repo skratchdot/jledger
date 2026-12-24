@@ -169,3 +169,27 @@ The [comparison](compatibility-chart.md#optional-declaration-checks) uses
 hledger 1.52 `check accounts` and Ledger 3.3.2 `--pedantic print`. The examples
 declare USD to isolate account checks. jledger accepts later declarations
 like hledger. This option checks accounts only.
+
+## Account notes and rules
+
+An indented `note TEXT` after an account declaration adds a literal note.
+Core keeps each note in `AccountDeclaration.notes` with its file and line.
+These notes describe the account and do not affect totals or transaction
+search. Put type and tag comments before the first note.
+
+```journal
+account food  ; type:X
+  note Weekly shopping
+  note Shared household purchases
+```
+
+Semicolons inside a note remain literal. A subsequent comment such as
+`; type:A` cannot change the classification. Blank lines end the block.
+
+Other indented account directives disable reports. In the
+[local alias example](../packages/core/fixtures/compatibility/account-local-alias.journal),
+Ledger redirects `food` to `expenses:food` while hledger keeps `food`.
+Use a [top-level alias](account-aliases.md) for a deliberate rewrite.
+The [local assertion](../packages/core/fixtures/compatibility/account-local-assert.journal)
+fails in Ledger and passes in hledger. jledger reports the directive's
+location because it cannot enforce that expression.

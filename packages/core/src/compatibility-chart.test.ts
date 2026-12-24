@@ -32,6 +32,10 @@ const families: [string, RegExp][] = [
 ];
 
 const decisions: Record<string, string> = {
+  'account-local-alias':
+    'Ledger rewrites food to expenses:food. hledger keeps food. Use a top-level alias.',
+  'account-local-assert':
+    'Ledger rejects the positive posting. hledger ignores the account assertion.',
   'rule-automatic':
     'Ledger applies the fee by default. hledger requires automatic postings to be enabled.',
   'rule-monthly':
