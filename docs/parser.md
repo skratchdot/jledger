@@ -30,9 +30,33 @@ tested subset. Backlog entries need probes even where a line appears to parse.
 | Accounts            | Declarations, types, literal and anchored pattern aliases                              | General regex aliases, apply/end scopes, subdirectives, strict checks       |
 | Files               | Repeated includes, component wildcards and independent roots                           | Recursive patterns, quoted paths and explicit roots                         |
 | Metadata            | Payees, tag declarations, attached values and inherited account tags                   | Tag queries, checks, notes and links                                        |
-| Rules               | Rejection samples                                                                      | Automatic postings, periodic templates, modifiers and query matching        |
+| Rules               | Rule headers, source recovery and default report comparisons                           | Exclude automatic execution and scheduled projections                       |
 | Markets             | Dated P directives and exact direct price lookup                                       | Price databases, conversion paths and valuation reports                     |
 | Inventory           | No lot accounting                                                                      | Ledger lot costs, dates, labels, basis, gains and booking                   |
 | Ledger extensions   | Outside current subset                                                                 | Expressions, definitions, checks, buckets, apply blocks and time directives |
 | External effects    | Read-only selected inputs                                                              | Exclude script execution, shell expansion and automatic network access      |
 | Other readers       | Journal input only                                                                     | CSV rules, timeclock and timedot belong to separate adapters                |
+
+## Recorded-journal scope
+
+The first explorer milestone reads explicit journal activity. The following
+features remain excluded from reported results. Each exclusion produces
+a source diagnostic and disables reporting. These are product boundaries,
+not claims that the input is invalid in every dialect.
+
+- [Automatic and periodic rules](compatibility.md#automatic-and-periodic-rules)
+  need a choice of execution mode or forecast period.
+- Inventory lots need cost basis, disposal and gain semantics. A brace cost,
+  dated lot or label cannot be reduced to an ordinary exchange.
+- Expressions, definitions, checks, buckets, account and tag scopes and
+  indented account rules need an evaluator with explicit scope.
+- Timeclock, timedot and CSV rules require separate readers. Script blocks,
+  shell expansion and remote sources never run during import.
+- Dates outside the four-digit Gregorian subset and recursive wildcard
+  expansion remain unsupported.
+
+[Exclusion tests](../packages/core/src/exclusions.test.ts) put each example
+between valid transactions and verify source preservation and report refusal.
+[Rule tests](../packages/core/src/rules.test.ts) check included files, error
+locations and recovery. The [compatibility chart](compatibility-chart.md)
+separately measures the pinned reference examples.

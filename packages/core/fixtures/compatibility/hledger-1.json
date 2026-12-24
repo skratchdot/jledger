@@ -14611,5 +14611,101 @@
   },
   "price-invalid-amount": {
     "accepted": false
+  },
+  "rule-automatic": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-10",
+        "description": "Market",
+        "account": "Expenses:Food",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "date": "2025-01-10",
+        "description": "Market",
+        "account": "Assets:Cash",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ],
+    "balances": [
+      {
+        "account": "Assets:Cash",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "account": "Expenses:Food",
+        "commodity": "USD",
+        "quantity": "10"
+      }
+    ]
+  },
+  "rule-monthly": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-10",
+        "description": "Market",
+        "account": "Expenses:Food",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "date": "2025-01-10",
+        "description": "Market",
+        "account": "Assets:Cash",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ],
+    "balances": [
+      {
+        "account": "Assets:Cash",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "account": "Expenses:Food",
+        "commodity": "USD",
+        "quantity": "10"
+      }
+    ]
+  },
+  "rule-invalid-automatic": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-10",
+        "description": "Market",
+        "account": "Expenses:Food",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "date": "2025-01-10",
+        "description": "Market",
+        "account": "Assets:Cash",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ],
+    "balances": [
+      {
+        "account": "Assets:Cash",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "account": "Expenses:Food",
+        "commodity": "USD",
+        "quantity": "10"
+      }
+    ]
+  },
+  "rule-invalid-period": {
+    "accepted": false
   }
 }

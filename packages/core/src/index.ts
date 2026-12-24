@@ -354,6 +354,7 @@ export function parseJournal(
     let txErrors = 0;
     let continuationPosting: PendingPosting | undefined;
     let blockComment = false;
+    let inUnsupportedRule = false;
     const finish = () => {
       continuationPosting = undefined;
       if (!tx) return;
@@ -398,6 +399,10 @@ export function parseJournal(
       lastLine = node.line;
       const raw = source.text.slice(node.bodyStart, node.bodyEnd);
       const location = { file: source.name, line: node.line };
+      // One diagnostic on the rule header covers its indented body. A new
+      // top-level line resumes validation even without a blank separator.
+      if (inUnsupportedRule && /^\s/.test(raw)) continue;
+      inUnsupportedRule = false;
       const postingComment = node.kind === 'comment' && /^\s+;/.test(raw);
       // Only an uninterrupted chain of indented semicolon comments belongs to a posting.
       if (!postingComment) continuationPosting = undefined;
@@ -484,6 +489,17 @@ export function parseJournal(
         accountBlock = undefined;
         commodityBlock = undefined;
         finish();
+        if (node.kind === 'automatic-rule' || node.kind === 'periodic-rule') {
+          inUnsupportedRule = true;
+          error(
+            location,
+            node.kind,
+            node.kind === 'automatic-rule'
+              ? 'Automatic posting rules can change recorded amounts. Import a journal with the intended postings written explicitly.'
+              : 'Periodic templates describe scheduled activity. Import recorded transactions separately from projections.',
+          );
+          continue;
+        }
         const children = includes.get(source.name)?.get(node.line);
         if (children) {
           for (const child of children)

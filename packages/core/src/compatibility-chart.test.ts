@@ -7,6 +7,7 @@ import ledger from '../fixtures/compatibility/ledger-1.json';
 const families: [string, RegExp][] = [
   ['Virtual postings', /^virtual-/],
   ['Payees and tags', /^metadata-/],
+  ['Automatic and periodic rules', /^rule-/],
   ['Market prices', /^price-/],
   ['Costs', /(^|-)cost$/],
   ['Balance assignments', /-assignment$/],
@@ -29,6 +30,12 @@ const families: [string, RegExp][] = [
 ];
 
 const decisions: Record<string, string> = {
+  'rule-automatic':
+    'Ledger applies the fee by default. hledger requires automatic postings to be enabled.',
+  'rule-monthly':
+    'Scheduled rent requires an explicit projection period and separate reporting.',
+  'rule-invalid-automatic':
+    'Default hledger output omits a rule whose generated postings would be unbalanced.',
   'implicit-repeating-cost':
     'Rounding required. Specify an exact total cost for each priced posting.',
   'virtual-cross-group':

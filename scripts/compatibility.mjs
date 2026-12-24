@@ -253,7 +253,12 @@ for (const tool of tools) {
         expectedAcceptance,
         `${tool.name}: ${fixture.id}: ${parsed.stderr}`,
       );
-    if (entry.accepted && fixture.supported) {
+    // Rules can produce different postings even when both tools accept
+    // the same input. Capture these reports without enabling them in core.
+    if (
+      entry.accepted &&
+      (fixture.supported || fixture.captureReferenceReports)
+    ) {
       // hledger print JSON distinguishes total and unit costs while Ledger
       // CSV supplies the original units and inferred counterpart only.
       const costs = [];

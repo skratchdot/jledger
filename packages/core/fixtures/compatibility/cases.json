@@ -2118,5 +2118,41 @@
       "hledger": false,
       "ledger": false
     }
+  },
+  {
+    "id": "rule-automatic",
+    "supported": false,
+    "captureReferenceReports": true,
+    "referenceAcceptance": {
+      "hledger": true,
+      "ledger": true
+    }
+  },
+  {
+    "id": "rule-monthly",
+    "supported": false,
+    "captureReferenceReports": true,
+    "referenceAcceptance": {
+      "hledger": true,
+      "ledger": true
+    }
+  },
+  {
+    "id": "rule-invalid-automatic",
+    "supported": false,
+    "captureReferenceReports": true,
+    "referenceAcceptance": {
+      "hledger": true,
+      "ledger": false
+    }
+  },
+  {
+    "id": "rule-invalid-period",
+    "supported": false,
+    "captureReferenceReports": true,
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": false
+    }
   }
 ]

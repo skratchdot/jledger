@@ -527,3 +527,47 @@ it('captures repeated include years in both tools and the Ledger default commodi
     { account: 'expenses:fees', commodity: '', quantity: '5' },
   ]);
 });
+
+describe('default reference reports for excluded rules', () => {
+  const posting = (account: string, quantity: string) => ({
+    date: '2025-01-10',
+    description: 'Market',
+    account,
+    commodity: 'USD',
+    quantity,
+  });
+  const market = [
+    posting('Expenses:Food', '10'),
+    posting('Assets:Cash', '-10'),
+  ];
+
+  const balancesWithoutRules = [
+    { account: 'Assets:Cash', commodity: 'USD', quantity: '-10' },
+    { account: 'Expenses:Food', commodity: 'USD', quantity: '10' },
+  ];
+
+  it('captures the automatic fee applied by Ledger alone', () => {
+    expect(hledger['rule-automatic'].postings).toEqual(market);
+    expect(hledger['rule-automatic'].balances).toEqual(balancesWithoutRules);
+    expect(ledger['rule-automatic'].postings).toEqual([
+      ...market,
+      posting('Expenses:Fee', '1'),
+      posting('Assets:Cash', '-1'),
+    ]);
+    expect(ledger['rule-automatic'].balances).toEqual([
+      { account: 'Assets:Cash', commodity: 'USD', quantity: '-11' },
+      { account: 'Expenses:Fee', commodity: 'USD', quantity: '1' },
+      { account: 'Expenses:Food', commodity: 'USD', quantity: '10' },
+    ]);
+    expect(hledger['rule-invalid-automatic'].postings).toEqual(market);
+    expect(ledger['rule-invalid-automatic'].accepted).toBe(false);
+  });
+
+  it('omits monthly rent in both default reports', () => {
+    for (const reference of [hledger, ledger]) {
+      expect(reference['rule-monthly'].postings).toEqual(market);
+      expect(reference['rule-monthly'].balances).toEqual(balancesWithoutRules);
+      expect(reference['rule-invalid-period'].accepted).toBe(false);
+    }
+  });
+});
