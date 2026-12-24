@@ -1,4 +1,5 @@
-import { formatAmount, monthBounds } from '@jledger/core';
+import { Money } from './components/money';
+import { monthBounds } from '@jledger/core';
 import { useLayoutEffect, useState } from 'react';
 import { commodityLabel } from './commodity-label';
 import { Button } from './components/ui/button';
@@ -100,7 +101,9 @@ export function Finances({ engine, onAccount }: FinancesProps) {
     setBudgetOffset(0);
     setPriceOffset(0);
   }
-  const amount = (quantity: string) => formatAmount({ quantity, commodity });
+  const amount = (quantity: string) => (
+    <Money quantity={quantity} commodity={commodity} />
+  );
   const unit = statement?.unit;
   const pageEnd = statement ? statement.offset + statement.positions.length : 0;
   return (
@@ -426,7 +429,7 @@ function PriceDetails({
 }: {
   statement: StatementPage;
   from: string;
-  amount: (value: string) => string;
+  amount: (value: string) => React.ReactNode;
   showPrices: boolean;
   setShowPrices: (value: boolean) => void;
   setPriceOffset: (offset: number) => void;
@@ -450,15 +453,12 @@ function PriceDetails({
                   {line.issue !== 'unclassified' && (
                     <p>
                       Net balance ·{' '}
-                      {formatAmount({
-                        quantity: line.net,
-                        commodity: line.commodity,
-                      })}
+                      <Money quantity={line.net} commodity={line.commodity} />
                     </p>
                   )}
                   {line.price && (
                     <p>
-                      1 unit = {formatAmount(line.price.amount)} ·{' '}
+                      1 unit = <Money {...line.price.amount} /> ·{' '}
                       {line.price.date} {line.price.time}
                     </p>
                   )}

@@ -23,7 +23,7 @@ const result = await index.query({
 });
 ```
 
-The result has a `report` and `matches`. Each ID in `matches` indexes one
+The result has a `report`, `matches` and `runningTotals`. Each ID in `matches` indexes one
 original transaction, newest header date first with source order for ties.
 A transaction can appear in adjacent periods when its postings have different
 dates. Only matching postings contribute to the amounts in each period.
@@ -63,6 +63,34 @@ index, including pending results. The [More filters panel](explorer-filters.md#m
 uses the same posting criteria as the worker’s register preview. Each row
 contains up to three matching postings. Inspect a transaction to see all
 of its postings, including those outside the selected scope.
+
+### Spending by year
+
+Overview shows a chart when the selected dates cover multiple years with journal
+activity. Each bar sums the filtered monthly expenses, including refunds, in
+one commodity. Years without journal months are omitted. The first and last
+years can be partial. These are nominal amounts without inflation adjustment.
+Hover or focus a bar for the amount. Select it to narrow the date range, then
+use Undo to go back. Each page covers up to 20 years on a common scale.
+
+Displayed amounts use shared positive, negative and neutral colors. The colors
+follow the numeric sign. A purchase can be positive in an expense account
+and negative in the bank account.
+
+### Account running totals
+
+For an account query, `runningTotals` aligns with `matches`. Otherwise it is empty.
+Select an account to see cumulative signed movement in the selected commodity.
+The total starts at zero for the current filters. It includes all matching splits
+and descendants, even when a preview is truncated. Posting dates determine
+eligibility. Totals advance by transaction date, then source order within each
+date. The register displays the newest date first. Use the balance sheet for
+closing balances that include earlier activity.
+
+An unrestricted register omits the total because both sides of a balanced
+entry would usually cancel. Any account name works for browsing and totals.
+For category reports, declare custom roots with e.g. `account Outgoings  ; type:X`
+or `account Earnings  ; type:R`. The standard `revenue` root is inferred as income.
 
 ## Balance sheet, cash movement and net assets
 

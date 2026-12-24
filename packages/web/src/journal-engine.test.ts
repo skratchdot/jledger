@@ -667,3 +667,49 @@ it('resolves ties by commodity order and distinguishes unitless activity from no
   expect(load(spending)).toBe('EUR');
   expect(load(spending + '\n2025-01-02 Lunch\n  expenses  1\n  cash')).toBe('');
 });
+
+it('keeps exact filtered totals across pages and same-day splits under renamed accounts', async () => {
+  const engine = new JournalEngine();
+  const journal = `account Outgoings  ; type:X
+2025-02-02 Refund
+  Outgoings:Books  -0.11 USD
+  Wallet
+2025-02-01 Split
+  Outgoings:Books  0.10 USD
+  Outgoings:Music  0.20 USD
+  Outgoings:Games  0.30 USD
+  Outgoings:Travel  0.40 USD
+  Wallet
+2025-02-01 Later
+  Outgoings:Books  0.01 USD
+  Wallet
+2025-01-01 Earlier
+  Outgoings  9007199254740993.10 USD
+  Wallet
+2025-01-01 Pay
+  Wallet  400 USD
+  revenue:salary
+`;
+  expect(engine.load([{ name: 'custom', text: journal }]).diagnosticCount).toBe(
+    0,
+  );
+  expect(await engine.query(filters)).toMatchObject({
+    income: '400',
+    spending: '9007199254740994.00',
+  });
+  expect(engine.rows(0, 1)[0]?.runningTotal).toBeUndefined();
+  const account = 'Outgoings';
+  await engine.query({ ...filters, account });
+  expect(engine.rows(1, 3).map((row) => row.runningTotal)).toEqual([
+    '9007199254740994.10',
+    '9007199254740994.11',
+  ]);
+  await engine.query({ ...filters, account, month: '2025-02' });
+  expect(engine.rows(0, 3).map((row) => row.runningTotal)).toEqual([
+    '0.90',
+    '1.00',
+    '1.01',
+  ]);
+  await engine.query({ ...filters, account: 'Outgoings:Books' });
+  expect(engine.rows(0, 1)[0]?.runningTotal).toBe('0.00');
+});

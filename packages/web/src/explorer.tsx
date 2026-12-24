@@ -1,10 +1,11 @@
+import { AnnualSpending } from './components/annual-spending';
+import { Money } from './components/money';
 import { commodityLabel } from './commodity-label';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   amountRangeError,
   ACCOUNT_TYPE_LABELS,
   effectivePostingStatus,
-  formatAmount,
   type Source,
   type Location,
 } from '@jledger/core';
@@ -46,7 +47,7 @@ const LIMIT = 256 * 1024 * 1024;
 const BASE = import.meta.env.BASE_URL;
 const palette = ['#c58a4b', '#758b64', '#a0798e', '#6f929e', '#c1ab66'];
 function metric(value: string, commodity: string) {
-  return formatAmount({ quantity: value, commodity });
+  return <Money quantity={value} commodity={commodity} />;
 }
 
 export function Explorer() {
@@ -144,8 +145,9 @@ export function Explorer() {
     (comparison
       ? `${comparison.previousDateFrom} through ${comparison.previousDateTo}`
       : '');
-  const signedAmount = (value: string) =>
-    `${value.startsWith('-') ? '' : '+'}${metric(value, reportCurrency)}`;
+  const signedAmount = (value: string) => (
+    <Money quantity={value} commodity={reportCurrency} showPlus />
+  );
   const categoryWidths = chartPercentages(
     categories.map(([, value]) => value),
     1,
@@ -866,6 +868,24 @@ export function Explorer() {
                               </small>
                             </div>
                           </section>
+                          <AnnualSpending
+                            rows={report.annual}
+                            commodity={reportCurrency}
+                            busy={busy}
+                            onSelect={(year) => {
+                              history.change({
+                                month: '',
+                                dateFrom: dateFrom.startsWith(year)
+                                  ? dateFrom
+                                  : year + '-01-01',
+                                dateTo: dateTo.startsWith(year)
+                                  ? dateTo
+                                  : year + '-12-31',
+                              });
+                              setSelected(null);
+                              fromDateInput.current?.focus();
+                            }}
+                          />
                           <IncomeAccounts
                             key={journalRevision}
                             rows={report.incomeAccounts}
@@ -1408,7 +1428,7 @@ export function Explorer() {
                 <div key={i}>
                   <dt>{p.account}</dt>
                   <dd>
-                    {formatAmount(p.amount)}
+                    <Money {...p.amount} />
                     {p.virtual && (
                       <small>
                         {p.virtual === 'balanced'
@@ -1423,7 +1443,7 @@ export function Explorer() {
                         {p.cost.kind === 'unit'
                           ? 'unit cost'
                           : 'total cost'}{' '}
-                        {formatAmount(p.cost.amount)}
+                        <Money {...p.cost.amount} />
                       </small>
                     )}
                     {p.inferred && (
@@ -1509,7 +1529,7 @@ export function Explorer() {
                           : p.balanceAssertionTotal
                             ? ' (direct account, all commodities)'
                             : ''}
-                        : {formatAmount(p.balanceAssertion)}
+                        : <Money {...p.balanceAssertion} />
                       </small>
                     )}
                   </dd>

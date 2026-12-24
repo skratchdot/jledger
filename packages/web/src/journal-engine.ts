@@ -99,6 +99,7 @@ interface IdentifiedTransaction extends Transaction {
   id: number;
 }
 export interface Row extends IdentifiedTransaction {
+  runningTotal?: string | undefined;
   /** Original source indices of the three matching postings shown in the register. */
   matchingPostingIndices: number[];
   matchingPostingCount: number;
@@ -153,6 +154,7 @@ export class JournalEngine {
   private resolveTags: ReturnType<typeof createPostingTagResolver> | undefined;
   private index: ReturnType<typeof createReportIndex> | undefined;
   private matches: number[] = [];
+  private runningTotals: string[] = [];
   private matchFilters: Filters | undefined;
   private queryRevision = 0;
   // Retain one selected unit and its price coverage in the worker so paging does not rescan the journal.
@@ -232,6 +234,7 @@ export class JournalEngine {
     this.resolveTags = undefined;
     this.index = index;
     this.matches = [];
+    this.runningTotals = [];
     this.matchFilters = undefined;
     this.summary = summary;
     return summary;
@@ -407,6 +410,7 @@ export class JournalEngine {
     const invalidAmount = amountRangeError(filters.minimum, filters.maximum);
     if (invalidRange || invalidAmount) {
       this.matches = [];
+      this.runningTotals = [];
       this.matchFilters = undefined;
       if (invalidRange) throw new InvalidDateRangeError(invalidRange);
       throw new InvalidAmountRangeError(invalidAmount);
@@ -422,6 +426,7 @@ export class JournalEngine {
         categories: [],
         incomeAccounts: [],
         monthly: [],
+        annual: [],
         monthlyIncome: [],
         monthlySurplus: [],
       };
@@ -436,6 +441,7 @@ export class JournalEngine {
     if (!result || stale()) return null;
     this.matchFilters = snapshot;
     this.matches = result.matches;
+    this.runningTotals = result.runningTotals;
     return result.report;
   }
 
@@ -445,7 +451,7 @@ export class JournalEngine {
     if (!filters || !index) return [];
     return this.matches
       .slice(Math.max(0, start), Math.max(0, end))
-      .map((id) => {
+      .map((id, offset) => {
         const tx = this.journal.transactions[id]!;
         const { indices, count } = index.postingPreview(id, filters, 3);
         return {
@@ -454,6 +460,7 @@ export class JournalEngine {
             id,
             indices.map((i) => tx.postings[i]!),
           ),
+          runningTotal: this.runningTotals[Math.max(0, start) + offset],
           matchingPostingIndices: indices,
           matchingPostingCount: count,
         };

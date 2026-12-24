@@ -1,3 +1,4 @@
+import { annualSpending } from './annual.js';
 import {
   budgetTargets,
   collectBudgetTargets,
@@ -99,6 +100,7 @@ export interface Report {
   surplus: string;
   categories: [string, string][];
   incomeAccounts: [string, string][];
+  annual: { year: string; value: string }[];
   monthly: { month: string; value: string }[];
   monthlyIncome: { month: string; value: string }[];
   monthlySurplus: { month: string; value: string }[];
@@ -297,7 +299,11 @@ export function createReportIndex(journal: Journal) {
   async function query(
     request: ReportQuery,
     control: QueryControl = {},
-  ): Promise<{ report: Report; matches: number[] } | null> {
+  ): Promise<{
+    report: Report;
+    matches: number[];
+    runningTotals: string[];
+  } | null> {
     // A caller may reuse and edit a query object while a worker yields.
     const filters = { ...request };
     const tag = request.tag ? { ...request.tag } : undefined;
@@ -327,6 +333,7 @@ export function createReportIndex(journal: Journal) {
         targets,
       };
     }
+    const runningTotals: string[] = [];
     const matches: number[] = [],
       categories = new Map<string, string>(),
       incomeAccounts = new Map<string, string>(),
@@ -371,6 +378,7 @@ export function createReportIndex(journal: Journal) {
         continue;
       const requiredTag = tag && !hasTag(t.tags, tag) ? tag : undefined;
       let transactionSpend: string | undefined;
+      let change = '0';
       let currentMatches = false;
       let previousMatches = false;
       for (const p of t.postings) {
@@ -388,6 +396,7 @@ export function createReportIndex(journal: Journal) {
             previousIncome = add(previousIncome, p.amount.quantity);
         }
         if (!inCurrent) continue;
+        if (filters.account) change = add(change, p.amount.quantity);
         if (counts) {
           resolveTags ??= createPostingTagResolver(journal);
           counts.record(resolveTags(p), entry.id);
@@ -463,11 +472,34 @@ export function createReportIndex(journal: Journal) {
       }
       if (currentMatches) {
         matches.push(entry.id);
+        if (filters.account) runningTotals.push(change);
         if (t.tags) counts?.record(t.tags, entry.id);
       }
       if (previousMatches) previousCount++;
     }
     if (control.cancelled?.()) return null;
+
+    // The register is newest first, but keeps source order within each date.
+    // Reuse the per-transaction deltas for the final cumulative values.
+    let cumulative = '0';
+    for (let end = runningTotals.length; end > 0;) {
+      let start = end - 1;
+      const date = journal.transactions[matches[start]!]!.date;
+      while (
+        start > 0 &&
+        journal.transactions[matches[start - 1]!]!.date === date
+      )
+        start--;
+      for (let i = start; i < end; i++) {
+        if (i % 8192 === 0) {
+          if (control.yieldControl) await control.yieldControl();
+          if (control.cancelled?.()) return null;
+        }
+        cumulative = add(cumulative, runningTotals[i]!);
+        runningTotals[i] = cumulative;
+      }
+      end = start;
+    }
 
     if (activity && payees && days) {
       if (counts) {
@@ -503,6 +535,10 @@ export function createReportIndex(journal: Journal) {
         (!filters.dateFrom || month >= filters.dateFrom.slice(0, 7)) &&
         (!filters.dateTo || month <= filters.dateTo.slice(0, 7)),
     );
+    const monthlyRows = scopedMonths.map((month) => ({
+      month,
+      value: monthly.get(month) ?? '0',
+    }));
     const report: Report = {
       ...(activity ? { activity } : {}),
       commodity: filters.commodity,
@@ -537,10 +573,8 @@ export function createReportIndex(journal: Journal) {
           negate(quantity),
         ])
         .sort((a, b) => compare(b[1], a[1])),
-      monthly: scopedMonths.map((month) => ({
-        month,
-        value: monthly.get(month) ?? '0',
-      })),
+      monthly: monthlyRows,
+      annual: annualSpending(monthlyRows),
       monthlySurplus: scopedMonths.map((month) => ({
         month,
         value: negate(
@@ -552,7 +586,7 @@ export function createReportIndex(journal: Journal) {
         value: negate(monthlyIncome.get(month) ?? '0'),
       })),
     };
-    return { report, matches };
+    return { report, matches, runningTotals };
   }
   return {
     query,

@@ -1,3 +1,4 @@
+import { Money } from './money';
 import { useId } from 'react';
 import { formatAmount, monthBounds } from '@jledger/core';
 import type { Report } from '../journal-engine';
@@ -151,8 +152,18 @@ export function ActivityCalendar({
                   <time dateTime={date}>{day}</time>
                   <span className="calendar-count">{count}</span>
                   <span className="calendar-amounts" aria-hidden="true">
-                    <span>{income}</span>
-                    <span>{spending}</span>
+                    <span>
+                      <Money
+                        quantity={row.income}
+                        commodity={report.commodity}
+                      />
+                    </span>
+                    <span>
+                      <Money
+                        quantity={row.spending}
+                        commodity={report.commodity}
+                      />
+                    </span>
                   </span>
                   <span className="sr-only" id={detail}>
                     {summary}
@@ -175,7 +186,9 @@ export function ActivityCalendar({
       {selectedDay && (
         <p className="calendar-selection">
           <time dateTime={selected}>{selected}</time> · Income{' '}
-          {format(selectedDay.income)} · Spending {format(selectedDay.spending)}
+          <Money quantity={selectedDay.income} commodity={report.commodity} /> ·
+          Spending{' '}
+          <Money quantity={selectedDay.spending} commodity={report.commodity} />
         </p>
       )}
     </section>
