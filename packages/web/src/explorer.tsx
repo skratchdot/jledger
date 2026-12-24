@@ -1157,7 +1157,20 @@ export function Explorer() {
                   <dt>{p.account}</dt>
                   <dd>
                     {formatAmount(p.amount)}
-                    {p.inferred && <small> inferred</small>}
+                    {p.cost && (
+                      <small>
+                        {' '}
+                        · {p.cost.kind === 'unit'
+                          ? 'unit cost'
+                          : 'total cost'}{' '}
+                        {formatAmount(p.cost.amount)}
+                      </small>
+                    )}
+                    {p.inferred && (
+                      <small>
+                        {p.balanceAssertion ? ' assigned' : ' inferred'}
+                      </small>
+                    )}
                     <small>
                       {' '}
                       ·{' '}

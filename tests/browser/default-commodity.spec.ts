@@ -71,7 +71,7 @@ test('unsupported default directives and financial syntax in children disable ev
     ['D 1 USD', '1', 'default-commodity'],
     ['D 1.00', '1', 'default-commodity'],
     ['decimal-mark ,\nD 1.00 USD', '1', 'default-commodity'],
-    ['D 1.00 USD', '1 @ 2 EUR', 'amount'],
+    ['D 1.00 USD', '1 @@@ 2 EUR', 'amount'],
   ]) {
     await page
       .getByLabel('Import journal files')

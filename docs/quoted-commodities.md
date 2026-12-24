@@ -13,8 +13,7 @@ commodity "Meal Credits"
 
 Amounts, plain assertions, commodity declarations and numeric format examples use
 the same decoded name. Reports retain exact quantities and separate commodities.
-This enables everyday voucher/credit names without adding prices, costs, conversion
-or investment accounting.
+Quoted names can also appear on either side of a [posting cost](compatibility.md#costs-and-assignments).
 
 ## Supported subset
 
@@ -37,7 +36,7 @@ or investment accounting.
 Escaped quotes, backslashes, control/format characters, empty or whitespace-only
 names, and names containing `;` or `=` remain errors. Comment/assertion delimiters
 are not reinterpreted inside these unsupported quoted forms. A malformed name,
-invalid format/assertion, or cost/other unsupported syntax outside the quotes
+invalid format/assertion, or unsupported syntax outside the quotes
 disables every report. The subset does not add quoted account/include syntax,
 expressions or general string-escape compatibility.
 

@@ -49,7 +49,7 @@ describe('literal quoted commodity names', () => {
     '1 "A\nB"',
     '1 "A\u0000B"',
     '-"USD"-1',
-    '1 "USD" @ 2 EUR',
+    '1 "USD" @@@ 2 EUR',
     '1 "USD" + 2 "USD"',
   ])(
     'fails closed for malformed, escaped or unsupported syntax: %s',

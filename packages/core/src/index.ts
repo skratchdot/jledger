@@ -1,4 +1,8 @@
 import {
+  resolveAssignments,
+  type AssignmentTransaction,
+} from './assignments.js';
+import {
   AccountAliases,
   parseAccountAlias,
   type AccountAliasInfo,
@@ -29,6 +33,8 @@ export { MAX_ACCOUNT_DEPTH, MAX_ACCOUNT_NODES } from './accounts.js';
 export type { AccountHierarchy, AccountRollup } from './accounts.js';
 import {
   parseAmount,
+  parsePostingAmount,
+  balancingAmount,
   parseCommodityFormat,
   formatCommodityName,
   type CommodityFormat,
@@ -84,7 +90,10 @@ export interface Posting {
   date?: string;
   /** Source of a date on a separate continuation line; the posting source is unchanged. */
   dateSource?: Location;
+  /** Original units used for reports and balance assertions. */
   amount: Amount;
+  /** Explicit @ or @@ annotation, used only for transaction balancing. */
+  cost?: { kind: 'unit' | 'total'; amount: Amount };
   inferred: boolean;
   /** The asserted commodity balance; consult scope flags and diagnostics for validity. */
   balanceAssertion?: Amount;
@@ -141,6 +150,7 @@ export function parseJournal(sources: Source[]): Journal {
     includes.set(edge.from, lines);
   }
   let hasAssertions = false;
+  const assignments: AssignmentTransaction[] = [];
   const typedDeclarations = new Map<string, AccountDeclaration>();
   const readAccountType = (
     declaration: AccountDeclaration,
@@ -207,6 +217,13 @@ export function parseJournal(sources: Source[]): Journal {
         );
         return;
       }
+      if (current.postings.some((p) => !p.amount && p.balanceAssertion)) {
+        // Reserve the source-order slot until chronological replay resolves
+        // the assignment or removes the invalid transaction.
+        assignments.push(current);
+        journal.transactions.push(current as Transaction);
+        return;
+      }
       const missing = current.postings.filter((p) => !p.amount);
       if (missing.length > 1) {
         error(
@@ -217,12 +234,13 @@ export function parseJournal(sources: Source[]): Journal {
         return;
       }
       const totals = new Map<string, string>();
-      for (const { amount } of current.postings) {
-        if (amount)
-          totals.set(
-            amount.commodity,
-            add(totals.get(amount.commodity) ?? '0', amount.quantity),
-          );
+      for (const posting of current.postings) {
+        if (!posting.amount) continue;
+        const amount = balancingAmount(posting.amount, posting.cost);
+        totals.set(
+          amount.commodity,
+          add(totals.get(amount.commodity) ?? '0', amount.quantity),
+        );
       }
       if (missing.length) {
         if (totals.size !== 1) {
@@ -239,7 +257,7 @@ export function parseJournal(sources: Source[]): Journal {
         error(
           current.source,
           'unbalanced',
-          'Posting amounts must sum to zero in each commodity. Costs and conversions are not supported yet.',
+          'Posting amounts must sum to zero in each commodity after applying explicit costs.',
         );
         return;
       }
@@ -604,11 +622,14 @@ export function parseJournal(sources: Source[]): Journal {
           }
           balanceAssertionTotal = parts[2] === '==';
           postingAmountText = parts[1]!.trim();
-          if (!postingAmountText) {
+          if (
+            !postingAmountText &&
+            (balanceAssertionTotal || balanceAssertionInclusive)
+          ) {
             error(
               location,
               'balance-assignment',
-              'Balance assignments are not supported yet. Supply an explicit posting amount before =, ==, =* or ==*.',
+              'Only direct = assignments are supported. Supply an explicit amount before ==, =* or ==*.',
             );
             continue;
           }
@@ -625,14 +646,14 @@ export function parseJournal(sources: Source[]): Journal {
             continue;
           }
         }
-        const amount = postingAmountText
-          ? parseAmount(postingAmountText, context)
+        const parsed = postingAmountText
+          ? parsePostingAmount(postingAmountText, context)
           : null;
-        if (amountText && !amount) {
+        if (postingAmountText && !parsed) {
           error(
             location,
             'amount',
-            'Unsupported amount or grouping. Use exact decimals with a supported prefix/suffix commodity. Grouping and comma decimals require a compatible explicit directive; costs and expressions are not supported.',
+            'Unsupported amount or grouping. Use an exact amount and optionally @ unit cost or @@ total cost. Grouping and comma decimals require a compatible explicit directive.',
           );
           continue;
         }
@@ -646,9 +667,10 @@ export function parseJournal(sources: Source[]): Journal {
           ...(postingDate ? { date: postingDate } : {}),
           account,
           ...(accountAlias ? { accountAlias } : {}),
-          amount,
+          amount: parsed?.amount ?? null,
+          ...(parsed?.cost ? { cost: parsed.cost } : {}),
           status,
-          inferred: !amount,
+          inferred: !parsed,
           source: location,
         };
         tx.postings.push(posting);
@@ -665,6 +687,10 @@ export function parseJournal(sources: Source[]): Journal {
   }
   for (const name of graph.entryPoints)
     parseSource(byName.get(name)!, { commodityFormats: new Map() });
+  if (assignments.length)
+    journal.diagnostics.push(
+      ...resolveAssignments(journal.transactions, assignments),
+    );
   if (hasAssertions && !journal.diagnostics.length)
     journal.diagnostics.push(...checkBalanceAssertions(journal.transactions));
   return journal;

@@ -24,7 +24,7 @@ Three separate questions are tested:
 | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ------------ | ------------------------------ |
 | Salary, refunds, exact quantities, currencies, simple/nested includes, common plain assertions; bracket posting dates; compatible explicit formats | Posting and direct-balance parity                         | Accepted     | Accepted                       |
 | Direct total / partial inclusive assertions; out-of-source-date or single-commodity assertion differences                                          | hledger semantics                                         | Accepted     | Rejected                       |
-| Costs, repeated includes, balance assignment; secondary/header/duplicate date samples                                                              | Reports disabled                                          | Accepted     | Accepted                       |
+| Repeated includes; secondary/header/duplicate date samples                                                                                         | Reports disabled                                          | Accepted     | Accepted                       |
 | Month/day brackets with differing default/transaction years                                                                                        | hledger dates; exact quantities and direct balances agree | Accepted     | Accepted, different year       |
 | Hledger `date:` posting tag                                                                                                                        | hledger dates; explicit Ledger difference                 | Accepted     | Accepted, tag ignored          |
 | Some inline commodity examples and decimal-mark cases                                                                                              | hledger quantities; explicit Ledger difference            | Accepted     | Accepted, different quantities |
@@ -90,7 +90,7 @@ are evidence from the tools, never generated from jledger's own expected results
 ## Selected-source includes and remaining scope
 
 The [source-preserving syntax layer](syntax.md) and [selected-source include graph](includes.md)
-are implemented. The corpus now contains 238 cases, including posting and direct
+are implemented. The [current corpus](compatibility-chart.md) contains synthetic cases, including posting and direct
 balance parity for simple and nested includes, plus acceptance-only captures for
 missing and repeated includes. Included sources are supplied explicitly in fixture
 metadata; references read the root journal and follow its real relative paths.
@@ -191,7 +191,7 @@ identities, explicit format/quote aliases, significant spaces and exact assertio
 Ledger's CSV transport escaping and rendered commodity quotes are normalized before
 comparison; the original 96 captures remain unchanged. Inline-style and include-reset
 quantity differences use the existing explicit `ledgerParity: false` contract.
-Unsupported empty, malformed, escaped, delimiter-containing names and costs retain
+Unsupported empty, malformed, escaped, delimiter-containing names and cost cases initially retained
 acceptance-only evidence and disable every jledger report.
 
 ## Literal account aliases
@@ -359,7 +359,7 @@ survives a bare commodity declaration; dedicated cases protect those semantics.
 Supported complete projections compare against hledger. Ledger bare-quantity/style
 differences use explicit `ledgerParity: false`; its bare-assertion rejection is
 separate. The explicit-currency case compares fully against both tools. Unsupported
-integer/empty/unitless/conflicting directives and costs retain acceptance-only
+integer/empty/unitless/conflicting directives and cost cases initially retained acceptance-only
 captures. Directive provenance is jledger metadata checked in core/worker/browser
 cases, separately from reference arithmetic. No valuation or currency conversion is added.
 
@@ -387,5 +387,19 @@ entire parsed model including diagnostics and provenance, allowing only the
 source text to change. It also checks balance equality or report refusal.
 Twelve mixed journals surround invalid or unsupported constructs with valid
 salary entries to guard against publishing plausible partial totals.
-These are local invariants. The pinned reference corpus remains at 238 cases.
+These are local invariants. They do not increase the reference case count.
 The [compatibility chart](compatibility-chart.md) groups the original cases once per feature.
+
+## Explicit costs and direct assignments
+
+Seven new cases bring the corpus to 245. Four existing cases now compare
+postings and balances, covering simple, quoted and default-commodity costs
+plus a direct assignment. Ledger omits the default commodity in the sampled
+cost, so its distinct posting projection is recorded separately.
+
+Marked cost cases additionally compare the posting index, unit or total kind,
+commodity and signed quantity against hledger JSON. For total costs we apply
+the units' sign to the written cost before comparison. Ledger CSV checks the
+original units and counterpart amounts. The new examples cover fractional
+unit prices, total purchases, both kinds of refunds, malformed and unbalanced
+costs, and assigning a cash balance after earlier activity.

@@ -116,7 +116,7 @@ test('literal commodity spacing and numeric names remain distinct, while malform
   ).toBe(true);
   await upload(
     text +
-      '\n2024-01-04 Cost\n  expenses:food  1 "US Dollar" @ 2 USD\n  assets:cash\n',
+      '\n2024-01-04 Cost\n  expenses:food  1 "US Dollar" @@@ 2 USD\n  assets:cash\n',
   );
   await expect(page.getByRole('alert')).toContainText('Reports paused');
   await expect(page.getByRole('table')).toHaveCount(0);
