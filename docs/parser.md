@@ -22,16 +22,16 @@ tested subset. Backlog entries need probes even where a line appears to parse.
 | ------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | Source and comments | BOM, LF/CRLF, line, inline and block comments                                          | More delimiters and malformed recovery                                      |
 | Headers             | Primary and secondary dates, explicit and fallback years, status, code, payee and note | Alternate calendars and extended years                                      |
-| Postings            | Account paths, status, date overrides, virtual and balanced virtual groups             | Empty balancing groups, real-only filtering                                 |
+| Postings            | Account paths, status, date overrides, virtual groups, real-only core filters          | Empty balancing groups, real-only explorer controls                         |
 | Amounts             | Signed exact decimals, grouping, inferred and explicit punctuation, quoted names, D    | Escaping, ambiguous signs, precision and rounding rules                     |
 | Balancing           | One omitted posting, including mixed amounts                                           | Conversion postings, tolerance rules                                        |
 | Costs               | Unit and total costs, signed refunds, exact two-commodity exchanges                    | Rounding, wider groups and dated rates                                      |
 | Running balances    | Direct and inclusive assignments and checks                                            | Child-only extra commodity divergence, ordering interactions                |
 | Accounts            | Declarations, types, literal and anchored pattern aliases                              | General regex aliases, apply/end scopes, subdirectives, strict checks       |
 | Files               | Repeated includes, component wildcards and independent roots                           | Recursive patterns, quoted paths and explicit roots                         |
-| Metadata            | Payees, tag declarations, attached values and inherited account tags                   | Tag queries, checks, notes and links                                        |
+| Metadata            | Payees, tag declarations, attached values and inherited tags and core tag queries      | Explorer tag filters, checks, notes and links                               |
 | Rules               | Rule headers, source recovery and default report comparisons                           | Exclude automatic execution and scheduled projections                       |
-| Markets             | Dated P directives and exact direct price lookup                                       | Price databases, conversion paths and valuation reports                     |
+| Markets             | Dated P directives, direct prices and closing net asset valuation                      | Price databases, conversion paths and return calculations                   |
 | Inventory           | No lot accounting                                                                      | Ledger lot costs, dates, labels, basis, gains and booking                   |
 | Ledger extensions   | Outside current subset                                                                 | Expressions, definitions, checks, buckets, apply blocks and time directives |
 | External effects    | Read-only selected inputs                                                              | Exclude script execution, shell expansion and automatic network access      |

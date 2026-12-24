@@ -1,0 +1,263 @@
+import { formatAmount, monthBounds } from '@jledger/core';
+import { useLayoutEffect, useState } from 'react';
+import { commodityLabel } from './commodity-label';
+import { Button } from './components/ui/button';
+import { STATEMENT_PAGE_SIZE } from './journal-engine';
+import type { useJournal } from './use-journal';
+import './finances.css';
+
+interface FinancesProps {
+  engine: ReturnType<typeof useJournal>;
+  onAccount: (account: string, commodity: string, through: string) => void;
+}
+
+const monthName = new Intl.DateTimeFormat('en', {
+  month: 'long',
+  timeZone: 'UTC',
+});
+function labelMonth(month: string) {
+  return (
+    monthName.format(new Date(month + '-01T00:00:00Z')) +
+    ' ' +
+    month.slice(0, 4)
+  );
+}
+
+export function Finances({ engine, onAccount }: FinancesProps) {
+  const { summary, requestStatement, statement, statementError } = engine;
+  const { months, statementCommodities: commodities = summary.commodities } =
+    summary;
+  const [month, setMonth] = useState(months.at(-1) ?? '');
+  const [commodity, setCommodity] = useState(() => {
+    const currencies = new Set(Intl.supportedValuesOf('currency'));
+    return (
+      commodities.find(
+        (name) => currencies.has(name) || /^[$€£]$/.test(name),
+      ) ??
+      commodities[0] ??
+      ''
+    );
+  });
+  const [offset, setOffset] = useState(0);
+  const { dateFrom: from, dateTo: through } = month
+    ? monthBounds(month)
+    : { dateFrom: '', dateTo: '' };
+
+  useLayoutEffect(() => {
+    if (from && through)
+      return requestStatement({ from, through, commodity, offset });
+  }, [requestStatement, from, through, commodity, offset]);
+
+  if (!month)
+    return (
+      <p className="muted">
+        Add dated postings to your journal to see a statement.
+      </p>
+    );
+
+  const amount = (quantity: string) => formatAmount({ quantity, commodity });
+  const unit = statement?.unit;
+  const pageEnd = statement ? statement.offset + statement.positions.length : 0;
+  return (
+    <div className="finances">
+      <div className="finances-controls">
+        <label>
+          Statement month
+          <select
+            value={month}
+            onChange={(e) => {
+              setMonth(e.target.value);
+              setOffset(0);
+            }}
+          >
+            {months.map((m) => (
+              <option key={m} value={m}>
+                {labelMonth(m)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Reporting commodity
+          <select
+            value={commodity}
+            onChange={(e) => {
+              setCommodity(e.target.value);
+              setOffset(0);
+            }}
+          >
+            {commodities.map((c) => (
+              <option key={c} value={c}>
+                {commodityLabel(c)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p>
+          Full journal through <time dateTime={through}>{through}</time>
+        </p>
+      </div>
+
+      {statementError ? (
+        <p role="alert">{statementError}</p>
+      ) : !statement ? (
+        <p role="status">Preparing statement…</p>
+      ) : (
+        <>
+          <section
+            className="finances-valuation"
+            aria-label="Priced net assets"
+            aria-live="polite"
+          >
+            <div>
+              <h2>Priced net assets</h2>
+              <strong>
+                {statement.total === null
+                  ? 'Valuation unavailable'
+                  : amount(statement.total)}
+              </strong>
+            </div>
+            <div>
+              {statement.total === null && (
+                <p className="finances-alert">
+                  {statement.unpriced}{' '}
+                  {statement.unpriced === 1
+                    ? 'commodity has'
+                    : 'commodities have'}{' '}
+                  missing prices or unclassified accounts. No combined total is
+                  shown.
+                </p>
+              )}
+              <p>
+                Across all commodities, using the latest direct prices in your
+                journal on or before {through}. Prices may be out of date.
+              </p>
+            </div>
+          </section>
+          {unit ? (
+            <>
+              <div className="finances-summary">
+                <section aria-label="Cash movement">
+                  <h2>Cash movement</h2>
+                  <p>
+                    {labelMonth(month)} · {commodityLabel(commodity)}
+                  </p>
+                  <dl>
+                    <div>
+                      <dt>Opening cash</dt>
+                      <dd>{amount(unit.cash.opening)}</dd>
+                    </div>
+                    <div>
+                      <dt>Net movement</dt>
+                      <dd>{amount(unit.cash.movement)}</dd>
+                    </div>
+                    <div>
+                      <dt>Closing cash</dt>
+                      <dd>{amount(unit.cash.closing)}</dd>
+                    </div>
+                  </dl>
+                </section>
+                <section aria-label="Balance sheet">
+                  <h2>Balance sheet</h2>
+                  <p>
+                    As of {through} · {commodityLabel(commodity)}
+                  </p>
+                  <dl>
+                    <div>
+                      <dt>Assets including cash</dt>
+                      <dd>{amount(unit.assets)}</dd>
+                    </div>
+                    <div>
+                      <dt>Liabilities owed</dt>
+                      <dd>{amount(unit.liabilities)}</dd>
+                    </div>
+                    <div>
+                      <dt>Net assets</dt>
+                      <dd>{amount(unit.net)}</dd>
+                    </div>
+                  </dl>
+                </section>
+              </div>
+              <section aria-label="Holdings" className="finances-holdings">
+                <h2>Holdings</h2>
+                <p>
+                  Direct balances in {commodityLabel(commodity)}. Open an
+                  account to see its transactions and subaccounts through{' '}
+                  {through}.
+                </p>
+                <ul>
+                  {statement.positions.map((position) => (
+                    <li key={position.account}>
+                      <div>
+                        <Button
+                          variant="ghost"
+                          aria-label={'View ' + position.account}
+                          onClick={() =>
+                            onAccount(position.account, commodity, through)
+                          }
+                        >
+                          {position.account} <span aria-hidden="true" />
+                        </Button>
+                        <small>
+                          {position.kind === 'unclassified'
+                            ? 'Unclassified · excluded from totals'
+                            : position.kind}
+                        </small>
+                      </div>
+                      <dl>
+                        <div>
+                          <dt>Opening</dt>
+                          <dd>{amount(position.opening)}</dd>
+                        </div>
+                        <div>
+                          <dt>Movement</dt>
+                          <dd>{amount(position.movement)}</dd>
+                        </div>
+                        <div>
+                          <dt>Closing</dt>
+                          <dd>{amount(position.closing)}</dd>
+                        </div>
+                      </dl>
+                    </li>
+                  ))}
+                </ul>
+                {statement.count > STATEMENT_PAGE_SIZE && (
+                  <nav aria-label="Holdings pages">
+                    <Button
+                      variant="outline"
+                      aria-label="Previous holdings"
+                      disabled={!statement.offset}
+                      onClick={() =>
+                        setOffset(
+                          Math.max(0, statement.offset - STATEMENT_PAGE_SIZE),
+                        )
+                      }
+                    >
+                      Previous
+                    </Button>
+                    <span>
+                      {statement.offset + 1}–{pageEnd} of {statement.count}
+                    </span>
+                    <Button
+                      variant="outline"
+                      aria-label="Next holdings"
+                      disabled={pageEnd >= statement.count}
+                      onClick={() => setOffset(pageEnd)}
+                    >
+                      Next
+                    </Button>
+                  </nav>
+                )}
+              </section>
+            </>
+          ) : (
+            <p role="status">
+              No holdings in {commodityLabel(commodity)} through {through}.
+              Choose another commodity or month to see account balances.
+            </p>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

@@ -99,3 +99,18 @@ held since January add 630 USD at the February 4 price. Net assets are
 - Like the report index, statements accept cooperative cancellation via
   a final control argument. This core API returns position data to its
   caller. Browser integrations should page it in the worker.
+
+## Finances in the explorer
+
+Finances opens at the latest month with a posting, even in an older journal.
+It uses the full journal independently of Overview filters. Pick a reporting
+commodity to see that unit’s cash flow and closing balances. Net assets
+combine all units using the latest available direct journal prices through
+month end. Check how recently you updated your prices before relying on the
+result. The explorer applies no age limit and fetches no quotes.
+
+Each row shows one account’s direct balance. Select it to open Overview with
+the reporting commodity and all transactions for the account **and its
+descendants** through the closing date. Earlier months contribute to the
+opening balance. Use filter history to restore the previous Overview scope.
+The worker sends at most 20 positions per page.

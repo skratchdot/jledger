@@ -6,6 +6,9 @@ import {
 } from './account-view';
 import {
   accountHierarchy,
+  financialStatements,
+  type StatementUnit,
+  type Position,
   createReportIndex,
   type Report,
   createPostingTagResolver,
@@ -25,6 +28,21 @@ import {
   type Filters,
 } from './report-filters';
 export type { Filters } from './report-filters';
+export const STATEMENT_PAGE_SIZE = 20;
+export interface StatementRequest {
+  from: string;
+  through: string;
+  commodity: string;
+  offset: number;
+}
+export interface StatementPage {
+  unit?: Omit<StatementUnit, 'positions'>;
+  positions: Position[];
+  count: number;
+  offset: number;
+  total: string | null;
+  unpriced: number;
+}
 export interface Summary {
   fallbackYear?: string;
   names: string[];
@@ -37,6 +55,8 @@ export interface Summary {
   accountCount: number;
   accountRollupCount: number;
   commodities: string[];
+  /** Valuation can also target currencies which only appear in P directives. */
+  statementCommodities?: string[];
   months: string[];
 }
 export type { Report, PeriodComparison } from '@jledger/core';
@@ -89,6 +109,15 @@ export class JournalEngine {
   private resolveTags: ReturnType<typeof createPostingTagResolver> | undefined;
   private index: ReturnType<typeof createReportIndex> | undefined;
   private matches: number[] = [];
+  // Retain one selected unit in the worker so paging does not rescan the journal.
+  private statementCache:
+    | {
+        key: string;
+        unit: StatementUnit | undefined;
+        total: string | null;
+        unpriced: number;
+      }
+    | undefined;
   private excerpts = new Map<string, SourceExcerptIndex>();
   summary: Summary = {
     names: [],
@@ -113,6 +142,10 @@ export class JournalEngine {
       : { direct: [], inclusive: [] };
     const accounts = new AccountExplorer(hierarchy);
     const index = valid ? createReportIndex(journal) : undefined;
+    const statementCommodities = new Set(index?.commodities);
+    if (valid)
+      for (const price of journal.prices)
+        statementCommodities.add(price.amount.commodity);
     const summary: Summary = {
       ...(journal.transactions.some((t) => t.fallbackYear) ||
       journal.prices.some((p) => p.fallbackYear)
@@ -128,9 +161,11 @@ export class JournalEngine {
       accountCount: hierarchy.direct.length,
       accountRollupCount: hierarchy.inclusive.length,
       commodities: index?.commodities ?? [],
+      statementCommodities: [...statementCommodities],
       months: index?.months ?? [],
     };
     this.journal = journal;
+    this.statementCache = undefined;
     this.excerpts.clear();
     this.accounts = accounts;
     this.classify = index?.classify;
@@ -139,6 +174,58 @@ export class JournalEngine {
     this.matches = [];
     this.summary = summary;
     return summary;
+  }
+
+  async statement(
+    { from, through, commodity, offset }: StatementRequest,
+    cancelled = () => false,
+  ): Promise<StatementPage | null> {
+    if (!Number.isSafeInteger(offset) || offset < 0)
+      throw new RangeError('Choose a valid position offset.');
+    if (cancelled()) return null;
+    const key = JSON.stringify([from, through, commodity]);
+    let cached = this.statementCache;
+    if (cached?.key !== key) {
+      const journal = this.journal;
+      const stale = () => journal !== this.journal || cancelled();
+      const result = await financialStatements(
+        journal,
+        { from, through, valuation: { commodity } },
+        {
+          cancelled: stale,
+          yieldControl: pause,
+        },
+      );
+      if (!result || stale()) return null;
+      const valuation = result.valuation!;
+      cached = {
+        key,
+        unit: result.units.find((unit) => unit.commodity === commodity),
+        total: valuation.total,
+        unpriced: valuation.lines.reduce(
+          (count, line) => count + (line.issue ? 1 : 0),
+          0,
+        ),
+      };
+      this.statementCache = cached;
+    }
+    const { total, unpriced } = cached;
+    if (!cached.unit)
+      return { positions: [], count: 0, offset: 0, total, unpriced };
+    const { positions, ...unit } = cached.unit;
+    const count = positions.length;
+    const lastPage =
+      Math.floor(Math.max(0, count - 1) / STATEMENT_PAGE_SIZE) *
+      STATEMENT_PAGE_SIZE;
+    const start = offset >= count ? lastPage : offset;
+    return {
+      unit,
+      positions: positions.slice(start, start + STATEMENT_PAGE_SIZE),
+      count,
+      offset: start,
+      total,
+      unpriced,
+    };
   }
 
   configureAccounts(mode: AccountMode, action?: AccountAction) {

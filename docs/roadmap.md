@@ -112,7 +112,8 @@ The [core report index](reporting.md) now handles structured search, account
 subtrees, date and amount ranges, income, spending and period comparisons
 independently of the UI. [Financial statements](reporting.md#balance-sheet-cash-movement-and-net-assets)
 cover cash movement, balance sheets, commodity positions and optional direct
-valuation in core. Next expose bounded views and drill-down in the explorer.
+valuation in core. Finances pages direct balances in the worker and links each
+account to its register through the closing date.
 Check that every aggregate reconciles to the matching postings. Keep indexing
 and reporting in the worker and return bounded pages.
 

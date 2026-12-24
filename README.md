@@ -122,7 +122,8 @@ installation is a later milestone.
   support direct and inclusive targets, unit prices and total prices. Mixed
   assignments and omitted counterparts show each currency separately.
 - [Market prices](docs/compatibility.md#market-prices) support direct, dated
-  lookup in core. The explorer keeps income and spending in original units.
+  lookup in core. [Finances](docs/reporting.md#finances-in-the-explorer) shows monthly cash flow, closing balances and
+  net assets. Income and spending stay in original units.
 - Interactive expense categories and monthly charts, plus inclusive [date ranges](docs/explorer-filters.md), status, commodity,
   account, and text filters. [Posting status](docs/posting-status.md) overrides
   transaction status, with inheritance explained in details. Income/spending follows [journal account types](docs/account-types.md),

@@ -8,6 +8,7 @@ import {
 } from '@jledger/core';
 import demo from '@jledger/examples/demo.journal?raw';
 import { chartPercentages } from './chart-scale';
+import { Finances } from './finances';
 import { useJournal } from './use-journal';
 import { useFilterHistory } from './filter-history';
 import { dateRangeError, monthBounds, type Filters } from './report-filters';
@@ -38,7 +39,9 @@ export function Explorer() {
   const setAccount = (value: string) => history.change({ account: value });
   const setCommodity = (value: string) => history.change({ commodity: value });
   const setStatus = (value: string) => history.change({ status: value });
-  const [view, setView] = useState<'overview' | 'accounts'>('overview');
+  const [view, setView] = useState<'overview' | 'accounts' | 'finances'>(
+    'overview',
+  );
   const [spendingDisplay, setSpendingDisplay] = useState<'charts' | 'tables'>(
     'charts',
   );
@@ -241,18 +244,25 @@ export function Explorer() {
           <span className="alpha">alpha</span>
         </a>
         <p className="nav-label">YOUR WORKSPACE</p>
-        <Button
-          className={`nav-item ${view === 'overview' ? 'active' : ''}`}
-          onClick={() => setView('overview')}
-        >
-          <span>◫</span> Overview
-        </Button>
-        <Button
-          className={`nav-item ${view === 'accounts' ? 'active' : ''}`}
-          onClick={() => setView('accounts')}
-        >
-          <span>≡</span> Accounts <small>{accountCount}</small>
-        </Button>
+        <nav className="workspace-nav" aria-label="Workspace">
+          {(
+            [
+              ['overview', '◫', 'Overview'],
+              ['finances', '◩', 'Finances'],
+              ['accounts', '≡', 'Accounts'],
+            ] as const
+          ).map(([id, icon, label]) => (
+            <Button
+              key={id}
+              className={`nav-item ${view === id ? 'active' : ''}`}
+              aria-current={view === id ? 'page' : undefined}
+              onClick={() => setView(id)}
+            >
+              <span aria-hidden="true">{icon}</span> {label}
+              {id === 'accounts' && <small>{accountCount}</small>}
+            </Button>
+          ))}
+        </nav>
         <div className="sidebar-divider" />
         <p className="nav-label">
           OPEN JOURNALS <span>{sources.length}</span>
@@ -307,7 +317,11 @@ export function Explorer() {
         <header className="topbar">
           <span>
             Workspace <span className="crumb">/</span>{' '}
-            {view === 'overview' ? 'Overview' : 'Accounts'}
+            {view === 'overview'
+              ? 'Overview'
+              : view === 'finances'
+                ? 'Finances'
+                : 'Accounts'}
           </span>
           <span className="private-badge">
             <span className="privacy-dot" />{' '}
@@ -321,10 +335,14 @@ export function Explorer() {
               <h1>
                 {view === 'overview'
                   ? 'Your money, in focus.'
-                  : 'Every account, accounted for.'}
+                  : view === 'finances'
+                    ? 'Finances'
+                    : 'Every account, accounted for.'}
               </h1>
               <p className="muted">
-                Explore the story in your journals. It stays yours.
+                {view === 'finances'
+                  ? 'Review monthly cash flow and closing balances across all open journals.'
+                  : 'Explore the story in your journals. It stays yours.'}
               </p>
             </div>
             <Button
@@ -446,7 +464,7 @@ export function Explorer() {
                   Close journals
                 </Button>
               </div>
-              {valid && !!summary.priceCount && (
+              {valid && view !== 'finances' && !!summary.priceCount && (
                 <p className="muted">
                   Journal prices loaded ({summary.priceCount}). Reports show
                   original units without market conversion.
@@ -493,6 +511,23 @@ export function Explorer() {
                     ))}
                   </ul>
                 </section>
+              ) : view === 'finances' ? (
+                <Finances
+                  key={journalRevision}
+                  engine={engine}
+                  onAccount={(account, commodity, through) => {
+                    applyFilters({
+                      account,
+                      commodity,
+                      dateFrom: '',
+                      dateTo: through,
+                      month: '',
+                      status: 'all',
+                      query: '',
+                    });
+                    setView('overview');
+                  }}
+                />
               ) : (
                 <>
                   <section className="filters" aria-label="Report filters">
