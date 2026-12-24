@@ -94,3 +94,66 @@ test('mobile holdings page through accounts and clear on invalid replacement', a
     0,
   );
 });
+
+test('statement periods follow posting dates on open and keep a common close across units', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('./');
+  const open = (text: string) =>
+    page.getByLabel('Import journal files').setInputFiles({
+      name: 'periods.journal',
+      mimeType: 'text/plain',
+      buffer: Buffer.from(text),
+    });
+  await open(`P 2026-01-01 USD 1.5 CAD
+2024-01-01 Open
+  assets:cash  20 USD
+  equity
+2024-05-01 Lunch
+  expenses:food  5 USD ; [2/29]
+  assets:cash  -5 USD ; [2/29]
+2024-04-01 Shares
+  assets:fund  2 ABC
+  equity
+2024-07-01 Shares
+  assets:fund  1 ABC
+  equity`);
+  await expect(page.getByRole('table')).toContainText('Lunch');
+  await page.getByRole('button', { name: 'Finances' }).click();
+  const month = page.getByLabel('Statement month');
+  const unit = page.getByLabel('Reporting commodity');
+  const periods = page.getByRole('navigation', { name: 'Statement periods' });
+  const previous = periods.getByRole('button', {
+    name: 'Previous posting month',
+  });
+  const next = periods.getByRole('button', { name: 'Next posting month' });
+  await expect(month).toHaveValue('2024-02');
+  await expect(periods).toContainText('Latest posting in USD · February 2024');
+  await expect(
+    page.getByRole('region', { name: 'Cash movement' }),
+  ).toContainText('15.00 USD');
+  await previous.click();
+  await expect(month).toHaveValue('2024-01');
+  await expect(previous).toBeDisabled();
+  await periods.getByText('Latest for commodity').click();
+  await next.click();
+  await expect(month).toHaveValue('2024-04');
+  await periods.getByText('Latest in journal').click();
+  await expect(month).toHaveValue('2024-07');
+  await expect(next).toBeDisabled();
+  await previous.click();
+  await unit.selectOption('CAD');
+  await expect(month).toHaveValue('2024-04');
+  await expect(periods).toContainText('only in prices');
+  await expect(periods.getByText('Latest for commodity')).toHaveCount(0);
+  await unit.selectOption('USD');
+  await expect(month).toHaveValue('2024-04');
+  await periods.getByText('Latest for commodity').click();
+  await expect(month).toHaveValue('2024-02');
+  await expect(page.locator('body')).toHaveJSProperty('scrollWidth', 375);
+  await open('2022-03-01 Deposit\n  assets:bank  5 EUR\n  income');
+  await expect(month).toHaveValue('2022-03');
+  await expect(unit).toHaveValue('EUR');
+  await expect(periods.getByRole('button')).toHaveCount(0);
+});

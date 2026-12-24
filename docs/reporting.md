@@ -106,7 +106,17 @@ held since January add 630 USD at the February 4 price. Net assets are
 
 ## Finances in the explorer
 
-Finances opens at the latest month with a posting, even in an older journal.
+Finances opens on the latest effective posting month for the
+[starting commodity](explorer-filters.md#starting-commodity). If the commodity
+appears only in prices, Finances uses the latest posting month in the journal.
+Price dates alone never create a statement month.
+
+The arrows move between months with postings in any commodity, skipping empty
+months. **Latest in journal** goes to the last of these months. When the
+selected commodity's latest posting is earlier, **Latest for commodity**
+returns to that month. Switching commodities keeps the closing date fixed
+for comparison. Changing the month returns holdings to the first page.
+
 It uses the full journal independently of Overview filters. Pick a reporting
 commodity to see that unit’s cash flow and closing balances. Net assets
 combine all units using the latest available direct journal prices through

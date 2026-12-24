@@ -27,7 +27,6 @@ export function Finances({ engine, onAccount }: FinancesProps) {
   const { summary, requestStatement, statement, statementError } = engine;
   const { months, statementCommodities: commodities = summary.commodities } =
     summary;
-  const [month, setMonth] = useState(months.at(-1) ?? '');
   const [commodity, setCommodity] = useState(() => {
     if (summary.everydayCommodity !== undefined)
       return summary.everydayCommodity;
@@ -40,6 +39,10 @@ export function Finances({ engine, onAccount }: FinancesProps) {
       ''
     );
   });
+  const latestJournal = months.at(-1) ?? '';
+  const latestUnit = summary.latestPostingDates?.get(commodity)?.slice(0, 7);
+  // Keep a common closing date when comparing different reporting units.
+  const [month, setMonth] = useState(latestUnit ?? latestJournal);
   const [offset, setOffset] = useState(0);
   const { dateFrom: from, dateTo: through } = month
     ? monthBounds(month)
@@ -57,6 +60,13 @@ export function Finances({ engine, onAccount }: FinancesProps) {
       </p>
     );
 
+  const monthIndex = months.indexOf(month);
+  const previous = months[monthIndex - 1];
+  const next = months[monthIndex + 1];
+  function selectMonth(value: string) {
+    setMonth(value);
+    setOffset(0);
+  }
   const amount = (quantity: string) => formatAmount({ quantity, commodity });
   const unit = statement?.unit;
   const pageEnd = statement ? statement.offset + statement.positions.length : 0;
@@ -65,13 +75,7 @@ export function Finances({ engine, onAccount }: FinancesProps) {
       <div className="finances-controls">
         <label>
           Statement month
-          <select
-            value={month}
-            onChange={(e) => {
-              setMonth(e.target.value);
-              setOffset(0);
-            }}
-          >
+          <select value={month} onChange={(e) => selectMonth(e.target.value)}>
             {months.map((m) => (
               <option key={m} value={m}>
                 {labelMonth(m)}
@@ -99,6 +103,70 @@ export function Finances({ engine, onAccount }: FinancesProps) {
           Full journal through <time dateTime={through}>{through}</time>
         </p>
       </div>
+
+      <nav className="statement-periods" aria-label="Statement periods">
+        <p>
+          {latestUnit ? (
+            <>
+              Latest posting in <strong>{commodityLabel(commodity)}</strong> ·{' '}
+              {labelMonth(latestUnit)}
+            </>
+          ) : (
+            'This commodity appears only in prices.'
+          )}
+          {latestUnit !== latestJournal && (
+            <> · Latest journal month is {labelMonth(latestJournal)}</>
+          )}
+        </p>
+        {months.length > 1 && (
+          <div>
+            <Button
+              variant="outline"
+              size="sm"
+              aria-label={
+                previous
+                  ? `Previous posting month, ${labelMonth(previous)}`
+                  : 'Previous posting month'
+              }
+              disabled={!previous}
+              onClick={() => previous && selectMonth(previous)}
+            >
+              ← {previous ? labelMonth(previous) : 'Earlier'}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              aria-label={
+                next
+                  ? `Next posting month, ${labelMonth(next)}`
+                  : 'Next posting month'
+              }
+              disabled={!next}
+              onClick={() => next && selectMonth(next)}
+            >
+              {next ? labelMonth(next) : 'Later'} →
+            </Button>
+            {latestUnit && latestUnit !== latestJournal && (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={month === latestUnit}
+                onClick={() => selectMonth(latestUnit)}
+              >
+                Latest for commodity
+              </Button>
+            )}
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={month === latestJournal}
+              onClick={() => selectMonth(latestJournal)}
+            >
+              Latest in journal
+            </Button>
+          </div>
+        )}
+      </nav>
 
       {statementError ? (
         <p role="alert">{statementError}</p>
