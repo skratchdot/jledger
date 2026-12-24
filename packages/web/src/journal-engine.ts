@@ -60,6 +60,7 @@ export interface Summary {
   accountCount: number;
   accountRollupCount: number;
   commodities: string[];
+  everydayCommodity?: string;
   /** Valuation can also target currencies which only appear in P directives. */
   statementCommodities?: string[];
   months: string[];
@@ -178,6 +179,9 @@ export class JournalEngine {
       accountCount: hierarchy.direct.length,
       accountRollupCount: hierarchy.inclusive.length,
       commodities: index?.commodities ?? [],
+      ...(index?.everydayCommodity !== undefined && {
+        everydayCommodity: index.everydayCommodity,
+      }),
       statementCommodities: [...statementCommodities],
       months: index?.months ?? [],
       ...(index && { latestPostingDates: index.latestPostingDates }),

@@ -13,7 +13,7 @@ const redo = (page: Page) =>
 async function open(page: Page) {
   await page.goto('./');
   await page.getByLabel('Import journal files').setInputFiles(file);
-  await expect(page.getByLabel('Filtered totals')).toContainText('0.30 EUR');
+  await expect(page.getByLabel('Filtered totals')).toContainText('0.30 USD');
   await expect(undo(page)).toBeDisabled();
   await expect(redo(page)).toBeDisabled();
 }
@@ -22,6 +22,7 @@ test('filter undo/redo restores complete month and preset scopes with keyboard c
   page,
 }) => {
   await open(page);
+  await page.getByLabel('Commodity', { exact: true }).selectOption('EUR');
   await page.getByLabel('Commodity', { exact: true }).selectOption('USD');
   await page.getByLabel('Month', { exact: true }).selectOption('2024-03');
   await expect(
@@ -141,6 +142,7 @@ test.describe('import lifecycle', () => {
       await route.continue().catch(() => {});
     });
     await open(page);
+    await page.getByLabel('Commodity', { exact: true }).selectOption('EUR');
     await page.getByLabel('Commodity', { exact: true }).selectOption('USD');
     await page.getByLabel('Search transactions').fill('Coffee');
     await undo(page).click();

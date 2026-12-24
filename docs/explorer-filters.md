@@ -60,6 +60,20 @@ chip clears both bounds together. The tag chip clears both name and value.
 Invalid decimal inputs or a minimum above the maximum hide reports until corrected
 or cleared.
 
+## Starting commodity
+
+On import, Overview and Finances start with the commodity used in the most
+transactions with real, nonzero expense or revenue postings. A split counts
+once per commodity. The worker uses account types, including inherited
+declarations. Transfers alone, virtual postings, gains and price quotes
+do not influence the count. No exchange rates are applied.
+
+Ties follow the commodity menu order, including **No commodity** for
+unitless amounts. With no qualifying activity, Overview uses the first
+commodity and Finances first looks for a recognized currency. Change the
+commodity at any time. Reloading local files keeps a selection that still
+exists. Importing a replacement journal calculates a fresh default.
+
 ## Journal periods
 
 Overview, Activity and Accounts open with **All dates**. The shortcuts use

@@ -321,13 +321,21 @@ export function useJournal(
             ...filters,
             commodity: summary.commodities.includes(filters.commodity)
               ? filters.commodity
-              : (summary.commodities[0] ?? ''),
+              : (summary.everydayCommodity ?? summary.commodities[0] ?? ''),
           },
         }),
       100,
     );
     return () => clearTimeout(timer);
-  }, [revision, loading, filters, activity, post, summary.commodities]);
+  }, [
+    revision,
+    loading,
+    filters,
+    activity,
+    post,
+    summary.commodities,
+    summary.everydayCommodity,
+  ]);
   useEffect(() => {
     if (reportId && reportId === latestQuery.current)
       post({ type: 'rows', id: reportId, start: range.start, end: range.end });
