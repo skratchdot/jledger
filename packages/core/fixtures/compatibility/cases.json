@@ -2068,5 +2068,55 @@
       "hledger": false,
       "ledger": false
     }
+  },
+  {
+    "id": "price-standard",
+    "supported": true,
+    "prices": true
+  },
+  {
+    "id": "price-timed",
+    "supported": true,
+    "prices": true
+  },
+  {
+    "id": "price-short",
+    "supported": true,
+    "prices": true,
+    "referenceAcceptance": {
+      "ledger": false
+    }
+  },
+  {
+    "id": "price-quoted",
+    "supported": true,
+    "prices": true
+  },
+  {
+    "id": "price-comma",
+    "supported": true,
+    "prices": true,
+    "priceDecimalMark": ","
+  },
+  {
+    "id": "price-order",
+    "supported": true,
+    "prices": true
+  },
+  {
+    "id": "price-invalid-date",
+    "supported": false,
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": false
+    }
+  },
+  {
+    "id": "price-invalid-amount",
+    "supported": false,
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": false
+    }
   }
 ]

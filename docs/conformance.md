@@ -506,3 +506,17 @@ whether a price was written. Both references accept a repeated first commodity
 whose unit price is two thirds. jledger requires exact prices and rejects that
 example. The ten-place cap follows the precision available in the pinned JSON
 capture. A reference may compute more digits internally.
+
+## Market prices
+
+Eight examples check price syntax, including an 18-place quantity, decimal
+commas, quoted names, optional times and out-of-order dates. The harness
+compares the full hledger `prices` output and checks source order and time
+separately because the report sorts by date and omits time. Ledger rejects
+the short time form in this set. Its comparisons cover journal acceptance
+and original postings and balances. Both tools reject the invalid date
+and malformed price examples.
+
+A daily hledger valuation probe with 5 EUR and two same-day quotes of
+2 USD at 21:30 and 3 USD at 09:00 in that source order yields 15 USD.
+The corresponding unit test checks that the second quote wins.

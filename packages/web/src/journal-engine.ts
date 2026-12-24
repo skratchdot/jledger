@@ -37,6 +37,7 @@ export interface Summary {
   diagnostics: Diagnostic[];
   diagnosticCount: number;
   transactionCount: number;
+  priceCount?: number;
   hasWildcardIncludes?: boolean;
   hasVirtualPostings: boolean;
   accountCount: number;
@@ -111,6 +112,7 @@ export class JournalEngine {
     sources: [],
     diagnostics: [],
     accountDeclarations: [],
+    prices: [],
     metadataDeclarations: [],
   };
   private accounts = new AccountExplorer({ direct: [], inclusive: [] });
@@ -164,13 +166,15 @@ export class JournalEngine {
         months.add(effectivePostingDate(posting, transaction.date).slice(0, 7));
       }
     const summary: Summary = {
-      ...(journal.transactions.some((t) => t.fallbackYear)
+      ...(journal.transactions.some((t) => t.fallbackYear) ||
+      journal.prices.some((p) => p.fallbackYear)
         ? { fallbackYear: defaultYear }
         : {}),
       names: sources.map((s) => s.name),
       diagnostics: journal.diagnostics.slice(0, 200),
       diagnosticCount: journal.diagnostics.length,
       transactionCount: journal.transactions.length,
+      priceCount: journal.prices.length,
       hasWildcardIncludes: !!journal.hasWildcardIncludes,
       hasVirtualPostings,
       accountCount: hierarchy.direct.length,

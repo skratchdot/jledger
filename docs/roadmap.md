@@ -79,8 +79,9 @@ the [streaming parser](parser.md). Extract fields as needed for each feature.
    tools. Review recursive patterns and explicit entry points separately.
 3. **Rules and prices.** Capture automatic posting and periodic template
    examples separately from ordinary transactions. Distinguish recorded
-   activity from projections. Preserve dates and units on journal prices
-   before adding valuation to reports.
+   activity from projections. Direct [journal prices](compatibility.md#market-prices)
+   now retain dates and original units. Test missing prices and direct quote
+   selection before building valuation reports.
 
 Keep the [blocked examples](compatibility-chart.md#blocked-examples) visible
 when adding new families. Four-digit dates remain a boundary until sorting,

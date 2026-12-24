@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { formatCommodityName } from './amounts.js';
 import cases from '../fixtures/compatibility/cases.json';
 import hledger from '../fixtures/compatibility/hledger-1.json';
 import ledger from '../fixtures/compatibility/ledger-1.json';
@@ -56,6 +57,39 @@ describe('compatibility corpus v1 (captured hledger 1.52 / Ledger 3.3.2)', () =>
         return;
       }
       expect(journal.diagnostics).toEqual([]);
+      if (fixture.prices) {
+        const expected = hledger[fixture.id as keyof typeof hledger];
+        // Single-file P samples use ISO dates. hledger prices sorts the
+        // report and omits time, so check source order and time independently.
+        const lines = journal.sources[0]!.text.split(/\r?\n/);
+        const directives = lines.flatMap((line, i) => {
+          const match = /^P (\S+)(?: (\d{2}:\d{2}(?::\d{2})?))? /.exec(line);
+          return match ? [[match[1], match[2], name, i + 1]] : [];
+        });
+        expect(
+          journal.prices.map(({ date, time, source }) => [
+            date,
+            time,
+            source.file,
+            source.line,
+          ]),
+        ).toEqual(directives);
+        const report = [...journal.prices]
+          .sort((a, b) => a.date.localeCompare(b.date))
+          .map(({ date, commodity, amount }) => {
+            const quantity = amount.quantity.replace(
+              '.',
+              fixture.priceDecimalMark ?? '.',
+            );
+            const base = formatCommodityName(commodity);
+            const quote = formatCommodityName(amount.commodity);
+            return `P ${date} ${base} ${quantity} ${quote}\n`;
+          })
+          .join('');
+        expect(report).toEqual(
+          'prices' in expected ? expected.prices : undefined,
+        );
+      }
       if (fixture.attachedTags) {
         const expected = hledger[fixture.id as keyof typeof hledger];
         const tagsFor = createPostingTagResolver(journal);

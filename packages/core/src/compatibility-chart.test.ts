@@ -7,6 +7,7 @@ import ledger from '../fixtures/compatibility/ledger-1.json';
 const families: [string, RegExp][] = [
   ['Virtual postings', /^virtual-/],
   ['Payees and tags', /^metadata-/],
+  ['Market prices', /^price-/],
   ['Costs', /(^|-)cost$/],
   ['Balance assignments', /-assignment$/],
   ['Assertions', /^(assertion|inclusive|total)/],
