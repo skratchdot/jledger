@@ -86,6 +86,8 @@ export interface Amount {
 }
 export type Status = '' | '*' | '!';
 export interface Posting {
+  /** Parentheses exempt this posting from balancing. Brackets balance separately. */
+  virtual?: 'unbalanced' | 'balanced';
   account: string;
   /** Present when source-ordered literal aliases matched this posting. */
   accountAlias?: AccountAliasInfo;
@@ -217,6 +219,68 @@ export function parseJournal(
     defaultCommodityFormat?: CommodityFormat;
     commodityFormats: Map<string, CommodityFormat>;
   }
+  // Keep the source array intact while solving independent groups. Insert
+  // split residuals next to the original posting even when groups interleave.
+  function balanceGroup(current: PendingTransaction, group: PendingPosting[]) {
+    if (!group.length) return true;
+    const missing = group.filter((p) => !p.amount);
+    if (missing.length === 1 && group.length === 1) {
+      error(
+        missing[0]!.source,
+        'inference',
+        'An omitted amount needs an explicit amount in its balancing group.',
+      );
+      return false;
+    }
+    if (missing.length > 1) {
+      error(
+        current.source,
+        'inference',
+        'Only one amount may be omitted per balancing group.',
+      );
+      return false;
+    }
+    const totals = new Map<string, string>();
+    for (const posting of group) {
+      if (!posting.amount) continue;
+      const amount = balancingAmount(posting.amount, posting.cost);
+      totals.set(
+        amount.commodity,
+        add(totals.get(amount.commodity) ?? '0', amount.quantity),
+      );
+    }
+    if (missing.length) {
+      const omitted = missing[0]!;
+      if (totals.size === 1) {
+        const [commodity, quantity] = [...totals][0]!;
+        omitted.amount = { commodity, quantity: negate(quantity) };
+      } else {
+        // Each residual has an explicit input, so expansion is at most linear.
+        const amounts = inferAmounts(totals);
+        if (amounts.length > 4096) {
+          error(
+            omitted.source,
+            'inference',
+            'An omitted posting may infer at most 4096 amounts.',
+          );
+          return false;
+        }
+        current.postings.splice(
+          current.postings.indexOf(omitted),
+          1,
+          ...amounts.map((amount) => ({ ...omitted, amount })),
+        );
+      }
+    } else if ([...totals.values()].some((total) => !isZero(total))) {
+      error(
+        current.source,
+        'unbalanced',
+        'Real and bracketed postings must each sum to zero per commodity after applying explicit costs.',
+      );
+      return false;
+    }
+    return true;
+  }
   function parseSource(source: Source, inherited: ParsingContext) {
     // Years, decimal marks and alias scopes are file-local/inherited; commodity formats flow through includes.
     const context = { ...inherited };
@@ -234,7 +298,8 @@ export function parseJournal(
       const current = tx;
       tx = null;
       if (journal.diagnostics.length > txErrors) return;
-      if (current.postings.length < 2) {
+      const hasVirtual = current.postings.some((p) => p.virtual);
+      if (current.postings.length < 2 && !hasVirtual) {
         error(
           current.source,
           'postings',
@@ -249,54 +314,18 @@ export function parseJournal(
         journal.transactions.push(current as Transaction);
         return;
       }
-      const missing = current.postings.filter((p) => !p.amount);
-      if (missing.length > 1) {
-        error(
-          current.source,
-          'inference',
-          'Only one posting amount may be omitted.',
-        );
-        return;
-      }
-      const totals = new Map<string, string>();
-      for (const posting of current.postings) {
-        if (!posting.amount) continue;
-        const amount = balancingAmount(posting.amount, posting.cost);
-        totals.set(
-          amount.commodity,
-          add(totals.get(amount.commodity) ?? '0', amount.quantity),
-        );
-      }
-      if (missing.length) {
-        const omitted = missing[0]!;
-        if (totals.size === 1) {
-          const [commodity, quantity] = [...totals][0]!;
-          omitted.amount = { commodity, quantity: negate(quantity) };
-        } else {
-          // Each residual has an explicit input, so expansion is at most linear.
-          const amounts = inferAmounts(totals);
-          if (amounts.length > 4096) {
-            error(
-              omitted.source,
-              'inference',
-              'An omitted posting may infer at most 4096 amounts.',
-            );
-            return;
-          }
-          current.postings.splice(
-            current.postings.indexOf(omitted),
-            1,
-            ...amounts.map((amount) => ({ ...omitted, amount })),
-          );
+      if (hasVirtual) {
+        const real: PendingPosting[] = [];
+        const balanced: PendingPosting[] = [];
+        for (const posting of current.postings) {
+          if (posting.virtual === 'unbalanced') {
+            posting.amount ??= { commodity: '', quantity: '0' };
+          } else if (posting.virtual === 'balanced') balanced.push(posting);
+          else real.push(posting);
         }
-      } else if ([...totals.values()].some((total) => !isZero(total))) {
-        error(
-          current.source,
-          'unbalanced',
-          'Posting amounts must sum to zero in each commodity after applying explicit costs.',
-        );
-        return;
-      }
+        if (!balanceGroup(current, real) || !balanceGroup(current, balanced))
+          return;
+      } else if (!balanceGroup(current, current.postings)) return;
       journal.transactions.push({
         ...current,
         postings: current.postings as Posting[],
@@ -638,15 +667,22 @@ export function parseJournal(
         // Split only the first separator; spacing inside quoted commodities is literal.
         const separator = /\t+| {2,}/.exec(body);
         let account = separator ? body.slice(0, separator.index) : body;
+        let virtual: Posting['virtual'];
+        if (account.startsWith('(') && account.endsWith(')'))
+          virtual = 'unbalanced';
+        if (account.startsWith('[') && account.endsWith(']'))
+          virtual = 'balanced';
+        if (virtual) account = account.slice(1, -1);
         if (
           !account ||
+          account.trim() !== account ||
           /[[\]()=]/.test(account) ||
           account.split(':').some((p) => !p.trim())
         ) {
           error(
             location,
             'account',
-            'Invalid or unsupported account name. Virtual postings are not supported yet.',
+            'Invalid account name or mismatched virtual posting delimiters.',
           );
           continue;
         }
@@ -718,6 +754,7 @@ export function parseJournal(
         }
         if (balanceAssertion) hasAssertions = true;
         const posting: PendingPosting = {
+          ...(virtual ? { virtual } : {}),
           ...(balanceAssertion ? { balanceAssertion } : {}),
           ...(balanceAssertionTotal ? { balanceAssertionTotal: true } : {}),
           ...(balanceAssertionInclusive

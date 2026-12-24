@@ -176,31 +176,44 @@ export function resolveAssignments(
       continue;
     }
     const tx = event.transaction;
-    const totals = new Map<string, string>();
+    // Running balances are shared. Only transaction balancing is partitioned.
+    const real = new Map<string, string>();
+    const bracketed = new Map<string, string>();
     const expanded: Posting[] = [];
-    let omitted: PendingPosting | undefined;
-    let omittedAt = 0;
+    const omissions: {
+      posting: PendingPosting;
+      at: number;
+      totals: Map<string, string>;
+    }[] = [];
     for (const posting of tx.postings) {
       if (posting.date || posting.cost)
         return fail(
           posting.source,
           'Use explicit posting amounts when combining assignments with costs or posting dates.',
         );
+      const totals = posting.virtual === 'balanced' ? bracketed : real;
+      if (
+        posting.virtual === 'unbalanced' &&
+        !posting.amount &&
+        !posting.balanceAssertion
+      )
+        posting.amount = { commodity: '', quantity: '0' };
       let parts: Amount[];
       if (!posting.amount) {
         const target = posting.balanceAssertion;
         if (!target) {
-          if (omitted)
+          if (omissions.some((o) => o.totals === totals))
             return fail(
               posting.source,
-              'Only one balancing posting may omit its amount alongside assignments.',
+              'Only one balancing posting per group may omit its amount alongside assignments.',
             );
-          omitted = posting;
-          omittedAt = expanded.length;
+          omissions.push({ posting, at: expanded.length, totals });
           continue;
         }
         const scope = scopesFor(posting).get(posting.account)!;
-        if (omitted && targetsFor(omitted.account).includes(scope))
+        if (
+          omissions.some((o) => targetsFor(o.posting.account).includes(scope))
+        )
           return fail(
             posting.source,
             'An earlier omitted amount in the assigned scope makes its prior balance ambiguous.',
@@ -244,13 +257,30 @@ export function resolveAssignments(
         }
         expanded.push(part);
         apply(posting.account, amount);
+        if (posting.virtual === 'unbalanced') continue;
         totals.set(
           amount.commodity,
           add(totals.get(amount.commodity) ?? '0', amount.quantity),
         );
       }
     }
-    if (omitted) {
+    for (const totals of [real, bracketed]) {
+      if (
+        !omissions.some((o) => o.totals === totals) &&
+        [...totals.values()].some((quantity) => !isZero(quantity))
+      )
+        return fail(
+          tx.source,
+          'Assigned and explicit posting amounts must balance exactly in each commodity and group.',
+        );
+    }
+    // Insert from the end so earlier positions stay valid, including adjacent omissions.
+    for (const { posting: omitted, at, totals } of omissions.reverse()) {
+      if (!totals.size)
+        return fail(
+          omitted.source,
+          'An omitted amount needs a counterpart in its balancing group.',
+        );
       const amounts = inferAmounts(totals);
       if (exceedsLimit(amounts.length))
         return fail(omitted.source, limitMessage);
@@ -259,12 +289,8 @@ export function resolveAssignments(
         apply(omitted.account, amount);
         counterpart.push({ ...omitted, amount });
       }
-      expanded.splice(omittedAt, 0, ...counterpart);
-    } else if ([...totals.values()].some((quantity) => !isZero(quantity)))
-      return fail(
-        tx.source,
-        'Assigned and explicit posting amounts must balance exactly in each commodity.',
-      );
+      expanded.splice(at, 0, ...counterpart);
+    }
     tx.postings = expanded;
   }
   return [];

@@ -1758,5 +1758,91 @@
   {
     "id": "commodities-inference",
     "supported": true
+  },
+  {
+    "id": "virtual-memo",
+    "supported": true
+  },
+  {
+    "id": "virtual-only",
+    "supported": true
+  },
+  {
+    "id": "virtual-only-balanced",
+    "supported": true
+  },
+  {
+    "id": "virtual-shared",
+    "supported": true
+  },
+  {
+    "id": "virtual-inferred",
+    "supported": true
+  },
+  {
+    "id": "virtual-mixed",
+    "supported": true,
+    "referenceAcceptance": {
+      "hledger": true,
+      "ledger": false
+    }
+  },
+  {
+    "id": "virtual-assertion",
+    "supported": true
+  },
+  {
+    "id": "virtual-cross-group",
+    "supported": false,
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": true
+    }
+  },
+  {
+    "id": "virtual-unbalanced",
+    "supported": false,
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": true
+    }
+  },
+  {
+    "id": "virtual-explicit-unbalanced",
+    "supported": false,
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": false
+    }
+  },
+  {
+    "id": "virtual-double-omission",
+    "supported": false,
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": false
+    }
+  },
+  {
+    "id": "virtual-real-assignment",
+    "supported": true
+  },
+  {
+    "id": "virtual-balanced-assignment",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    }
+  },
+  {
+    "id": "virtual-singleton-assignment",
+    "supported": true
+  },
+  {
+    "id": "virtual-shared-assignment",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    }
   }
 ]

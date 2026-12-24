@@ -71,7 +71,7 @@ describe('journal subset', () => {
     ['2024-01-01\n  a  1 USD\n  b  -1 EUR', 'unbalanced'],
     ['2024-01-01\n  a  1 USD\n  b  1 EUR\n  c\n  d', 'inference'],
     ['2024-01-01\n  a  1 USD = 10 USD\n  b', 'balance-assertion'],
-    ['2024-01-01\n  (a)  1 USD\n  b', 'account'],
+    ['2024-01-01\n  (a]  1 USD\n  b', 'account'],
     ['include other.journal', 'include-missing'],
     ['commodity "unterminated', 'commodity-format'],
     ['2024-01-01\n  a  1 USD ; date2:2024-02-30\n  b', 'posting-date'],

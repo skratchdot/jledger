@@ -42,7 +42,7 @@ marked high-precision fixtures use exact CSV evidence beyond the JSON limit.
 | Total inclusive assertions (`==*`)                       | Strict explicit-amount checks across all descendant commodities; see [hledger acceptance difference](assertions.md#strict-total-inclusive-assertions)                      |
 | Single-commodity inclusive assertions (`=*`)             | Explicit posting amounts; exact running account-plus-descendant checks at colon boundaries; other commodities are unchecked; see [semantics](assertions.md)                |
 | Balance assignments                                      | [Direct and inclusive assignments](#costs-and-assignments) in header-dated transactions without costs                                                                      |
-| Virtual/balanced virtual postings                        | Error                                                                                                                                                                      |
+| [Virtual postings](#virtual-postings)                    | Parentheses exempt an amount from balancing. Brackets create a separate balancing group.                                                                                   |
 | Secondary dates                                          | [Transaction and posting metadata](posting-dates.md) visible in the inspector. Reports use primary dates.                                                                  |
 | Automatic/periodic transactions                          | Error                                                                                                                                                                      |
 | Account aliases                                          | Segment prefixes and restricted slash-delimited patterns with optional anchors. See [account aliases](account-aliases.md)                                                  |
@@ -159,3 +159,30 @@ then expanded source order, while inspection preserves the original file order.
 Assignment transactions require a common header date and cannot contain posting
 date overrides or costs. An earlier omitted counterpart within the assigned scope is ambiguous.
 Ambiguous or unbalanced assignments disable reports.
+
+## Virtual postings
+
+```journal
+2026-03-04 Groceries
+  expenses:food       15.25 USD
+  assets:cash
+  (memo:points)        3 POINTS
+  [budget:food]       10 EUR
+  [budget:remaining]
+```
+
+Cash falls by 15.25 USD. The points need no counterpart. The bracketed
+postings balance independently, so the remaining budget falls by 10 EUR.
+One amount may be omitted per balancing group when that group has an
+explicit amount. A missing parenthesized amount is a unitless zero.
+
+Reports and balance checks include all three kinds under the account name
+inside the delimiters. Using the same expense account for both a purchase
+and its budget therefore adds both amounts to spending. The explorer flags
+journals with virtual postings and labels each kind in transaction details.
+There is no real-only filter yet.
+
+Assignments use the combined account balance in posting order. Only real and
+bracketed amounts affect the corresponding group’s counterpart. An earlier
+omitted counterpart in the assigned scope is ambiguous even across groups.
+Nested wrappers and whitespace just inside wrappers produce diagnostics.

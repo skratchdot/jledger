@@ -464,3 +464,12 @@ hledger's ordered amount arrays with each expanded posting and check the
 resulting balances. Ledger rejects those assignment examples. The partial
 inclusive example also protects the distinction between a parent's own
 foreign balance and the amount held by its descendants.
+
+## Virtual posting groups
+
+The virtual fixtures compare hledger's posting type with the account
+delimiters emitted by Ledger CSV. Direct reports use the underlying name.
+Both engines include virtual postings in default balances. Ledger accepts
+cross-group cancellation and can infer a cash amount that absorbs a budget
+shortfall. hledger rejects both cases and accepts a separate omitted
+counterpart in each group. jledger follows hledger here.

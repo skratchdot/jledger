@@ -5,6 +5,7 @@ import ledger from '../fixtures/compatibility/ledger-1.json';
 
 // First match owns the case so that cross-feature examples count once.
 const families: [string, RegExp][] = [
+  ['Virtual postings', /^virtual-/],
   ['Costs', /(^|-)cost$/],
   ['Balance assignments', /-assignment$/],
   ['Assertions', /^(assertion|inclusive|total)/],
@@ -26,6 +27,10 @@ const families: [string, RegExp][] = [
 ];
 
 const decisions: Record<string, string> = {
+  'virtual-cross-group':
+    'Ledger allows real and bracketed amounts to cancel each other. hledger balances them separately.',
+  'virtual-unbalanced':
+    'Ledger uses the real counterpart to cover a bracketed shortfall. hledger rejects the shortfall.',
   'inclusive-total-child-extra':
     'Strict check. A child holds an extra currency that hledger overlooks.',
   'posting-partial-invalid-leap':

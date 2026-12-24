@@ -14,6 +14,7 @@ does not establish equal amounts or dates.
 <!-- prettier-ignore -->
 | Feature | Cases | jledger | hledger 1.52 | Ledger 3.3.2 | Blocked | Ledger differences |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Virtual postings | 15 | 11 | 11 | 10 | 2 | 0 |
 | Costs | 10 | 8 | 8 | 8 | 0 | 1 |
 | Balance assignments | 16 | 16 | 16 | 3 | 0 | 0 |
 | Assertions | 51 | 36 | 37 | 5 | 1 | 0 |
@@ -29,7 +30,7 @@ does not establish equal amounts or dates.
 | Posting status | 7 | 7 | 7 | 7 | 0 | 0 |
 | Zero balances | 16 | 15 | 15 | 13 | 0 | 0 |
 | Basic transactions | 4 | 3 | 3 | 3 | 0 | 0 |
-| Total | 277 | 233 | 237 | 177 | 11 | 42 |
+| Total | 292 | 244 | 248 | 187 | 13 | 42 |
 
 ## Blocked examples
 
@@ -39,6 +40,8 @@ also tracks features outside this corpus.
 <!-- prettier-ignore -->
 | Feature | Example | Accepted by | Why jledger stops |
 | --- | --- | --- | --- |
+| Virtual postings | [virtual-cross-group](../packages/core/fixtures/compatibility/virtual-cross-group.journal) | Ledger | Ledger allows real and bracketed amounts to cancel each other. hledger balances them separately. |
+| Virtual postings | [virtual-unbalanced](../packages/core/fixtures/compatibility/virtual-unbalanced.journal) | Ledger | Ledger uses the real counterpart to cover a bracketed shortfall. hledger rejects the shortfall. |
 | Assertions | [inclusive-total-child-extra](../packages/core/fixtures/compatibility/inclusive-total-child-extra.journal) | hledger | Strict check. A child holds an extra currency that hledger overlooks. |
 | Posting dates | [posting-partial-invalid-leap](../packages/core/fixtures/compatibility/posting-partial-invalid-leap.journal) | Ledger | Invalid date. The transaction year has no February 29. |
 | Default years | [default-year-wide](../packages/core/fixtures/compatibility/default-year-wide.journal) | hledger | Missing support. Sorting, filters and display assume four-digit years. |

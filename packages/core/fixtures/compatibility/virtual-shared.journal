@@ -1,0 +1,6 @@
+2026-03-04 Mixed identities
+  expenses:food  15 USD
+  (expenses:food)  3 USD
+  [expenses:food]  2 USD
+  assets:cash  -15 USD
+  [budget:remaining]  -2 USD

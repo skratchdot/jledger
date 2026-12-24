@@ -8021,5 +8021,425 @@
         "quantity": "3.4"
       }
     ]
+  },
+  "virtual-memo": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-03-04",
+        "description": "Groceries",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "15.25"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Groceries",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-15.25"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Groceries",
+        "account": "memo:points",
+        "virtual": "unbalanced",
+        "commodity": "POINTS",
+        "quantity": "3"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-15.25"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "15.25"
+      },
+      {
+        "account": "memo:points",
+        "commodity": "POINTS",
+        "quantity": "3"
+      }
+    ]
+  },
+  "virtual-only": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-03-04",
+        "description": "Memo",
+        "account": "memo:points",
+        "virtual": "unbalanced",
+        "commodity": "POINTS",
+        "quantity": "3"
+      }
+    ],
+    "balances": [
+      {
+        "account": "memo:points",
+        "commodity": "POINTS",
+        "quantity": "3"
+      }
+    ]
+  },
+  "virtual-only-balanced": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-03-04",
+        "description": "Envelopes",
+        "account": "budget:food",
+        "virtual": "balanced",
+        "commodity": "EUR",
+        "quantity": "10"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Envelopes",
+        "account": "budget:remaining",
+        "virtual": "balanced",
+        "commodity": "EUR",
+        "quantity": "-10"
+      }
+    ],
+    "balances": [
+      {
+        "account": "budget:food",
+        "commodity": "EUR",
+        "quantity": "10"
+      },
+      {
+        "account": "budget:remaining",
+        "commodity": "EUR",
+        "quantity": "-10"
+      }
+    ]
+  },
+  "virtual-shared": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-03-04",
+        "description": "Mixed identities",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "15"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Mixed identities",
+        "account": "expenses:food",
+        "virtual": "unbalanced",
+        "commodity": "USD",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Mixed identities",
+        "account": "expenses:food",
+        "virtual": "balanced",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Mixed identities",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-15"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Mixed identities",
+        "account": "budget:remaining",
+        "virtual": "balanced",
+        "commodity": "USD",
+        "quantity": "-2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-15"
+      },
+      {
+        "account": "budget:remaining",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "20"
+      }
+    ]
+  },
+  "virtual-inferred": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-03-04",
+        "description": "Groceries",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "15.25"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Groceries",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-15.25"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Groceries",
+        "account": "memo:points",
+        "virtual": "unbalanced",
+        "commodity": "POINTS",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Groceries",
+        "account": "budget:food",
+        "virtual": "balanced",
+        "commodity": "EUR",
+        "quantity": "10"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Groceries",
+        "account": "budget:remaining",
+        "virtual": "balanced",
+        "commodity": "EUR",
+        "quantity": "-10"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-15.25"
+      },
+      {
+        "account": "budget:food",
+        "commodity": "EUR",
+        "quantity": "10"
+      },
+      {
+        "account": "budget:remaining",
+        "commodity": "EUR",
+        "quantity": "-10"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "15.25"
+      },
+      {
+        "account": "memo:points",
+        "commodity": "POINTS",
+        "quantity": "3"
+      }
+    ]
+  },
+  "virtual-mixed": {
+    "accepted": false
+  },
+  "virtual-assertion": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-03-04",
+        "description": "Grocery cash",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "15.25"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Grocery cash",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-15.25"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Grocery cash",
+        "account": "memo:points",
+        "virtual": "unbalanced",
+        "commodity": "POINTS",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Grocery cash",
+        "account": "budget:food",
+        "virtual": "balanced",
+        "commodity": "USD",
+        "quantity": "15.25"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Grocery cash",
+        "account": "budget:remaining",
+        "virtual": "balanced",
+        "commodity": "USD",
+        "quantity": "-15.25"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-15.25"
+      },
+      {
+        "account": "budget:food",
+        "commodity": "USD",
+        "quantity": "15.25"
+      },
+      {
+        "account": "budget:remaining",
+        "commodity": "USD",
+        "quantity": "-15.25"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "15.25"
+      },
+      {
+        "account": "memo:points",
+        "commodity": "POINTS",
+        "quantity": "3"
+      }
+    ]
+  },
+  "virtual-cross-group": {
+    "accepted": true
+  },
+  "virtual-unbalanced": {
+    "accepted": true
+  },
+  "virtual-explicit-unbalanced": {
+    "accepted": false
+  },
+  "virtual-double-omission": {
+    "accepted": false
+  },
+  "virtual-real-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-03-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "date": "2026-03-01",
+        "description": "Opening",
+        "account": "Equity:opening",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Adjust",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Adjust",
+        "account": "C",
+        "commodity": "USD",
+        "quantity": "-3"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Adjust",
+        "account": "M",
+        "virtual": "unbalanced",
+        "commodity": "USD",
+        "quantity": "7"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "8"
+      },
+      {
+        "account": "C",
+        "commodity": "USD",
+        "quantity": "-3"
+      },
+      {
+        "account": "Equity:opening",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "account": "M",
+        "commodity": "USD",
+        "quantity": "7"
+      }
+    ]
+  },
+  "virtual-balanced-assignment": {
+    "accepted": false
+  },
+  "virtual-singleton-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-03-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "date": "2026-03-01",
+        "description": "Opening",
+        "account": "Equity:opening",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Adjust",
+        "account": "A",
+        "virtual": "unbalanced",
+        "commodity": "USD",
+        "quantity": "3"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "8"
+      },
+      {
+        "account": "Equity:opening",
+        "commodity": "USD",
+        "quantity": "-5"
+      }
+    ]
+  },
+  "virtual-shared-assignment": {
+    "accepted": false
   }
 }

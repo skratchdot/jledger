@@ -22,7 +22,7 @@ tested subset. Backlog entries need probes even where a line appears to parse.
 | ------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | Source and comments | BOM, LF/CRLF, line, inline and block comments                                       | More delimiters, metadata attachment, malformed recovery                    |
 | Headers             | Primary and secondary dates, explicit and fallback years, status, code, description | Payee/note fields, alternate calendars and extended years                   |
-| Postings            | Indentation, account paths, status, primary and secondary date overrides            | Virtual and balanced virtual groups                                         |
+| Postings            | Account paths, status, date overrides, virtual and balanced virtual groups          | Empty balancing groups, real-only filtering                                 |
 | Amounts             | Signed exact decimals, grouping, inferred and explicit punctuation, quoted names, D | Escaping, ambiguous signs, precision and rounding rules                     |
 | Balancing           | One omitted posting, including mixed amounts                                        | Conversion postings, tolerance rules                                        |
 | Costs               | Unit and total costs, signed refunds, inference                                     | Implicit conversions and exchange rates                                     |

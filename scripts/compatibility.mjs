@@ -71,6 +71,22 @@ function ledgerCommodity(text) {
   // commodity(amount) renders necessary journal quotes; they are not name bytes.
   return text.startsWith('"') && text.endsWith('"') ? text.slice(1, -1) : text;
 }
+// Ledger CSV includes account wrappers on postings, while hledger JSON
+// exposes the unwrapped account and a separate posting type. Both tools
+// report unwrapped account names in balances.
+function ledgerPostingAccount(account) {
+  if (account.startsWith('(') && account.endsWith(')'))
+    return { account: account.slice(1, -1), virtual: 'unbalanced' };
+  if (account.startsWith('[') && account.endsWith(']'))
+    return { account: account.slice(1, -1), virtual: 'balanced' };
+  return { account };
+}
+function hledgerPostingType(type) {
+  if (type === 'VirtualPosting') return { virtual: 'unbalanced' };
+  if (type === 'BalancedVirtualPosting') return { virtual: 'balanced' };
+  assert.equal(type, 'RegularPosting', 'Unknown hledger posting type');
+  return {};
+}
 function quantity(text) {
   // Canonical decimal strings, preserving exactness without binary floating point.
   const value = add('0', text);
@@ -248,7 +264,7 @@ for (const tool of tools) {
           ([date, , description, account, commodity, q]) => ({
             date: date.replaceAll('/', '-'),
             description,
-            account,
+            ...ledgerPostingAccount(account),
             commodity: ledgerCommodity(commodity),
             quantity: quantity(q),
           }),
@@ -304,6 +320,7 @@ for (const tool of tools) {
                 date: p.pdate ?? t.tdate,
                 description: t.tdescription,
                 account: p.paccount,
+                ...hledgerPostingType(p.ptype),
                 ...(a ? hledgerAmount(a) : { commodity: '', quantity: null }),
               };
             }),
