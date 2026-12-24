@@ -2154,5 +2154,11 @@
       "hledger": false,
       "ledger": false
     }
+  },
+  {
+    "id": "statement-household",
+    "supported": true,
+    "prices": true,
+    "statementsFrom": "2025-02-01"
   }
 ]

@@ -500,6 +500,33 @@ for (const tool of tools) {
           .sort((a, b) => a.date.localeCompare(b.date));
       }
     }
+    if (entry.accepted && fixture.statementsFrom && tool.name === 'hledger') {
+      // The balance sheet includes opening balances. Cash flow covers only
+      // the reporting period. Keep the original-unit and valued CSVs separate.
+      const statement = (command, ...options) => {
+        const result = run(tool, [
+          ...prefix,
+          command,
+          '--flat',
+          '-O',
+          'csv',
+          '-b',
+          fixture.statementsFrom,
+          ...options,
+        ]);
+        assert.equal(result.status, 0, result.stderr);
+        assert(
+          result.stdout.length,
+          'Expected ' + command + ' output for ' + fixture.id,
+        );
+        return result.stdout;
+      };
+      entry.statements = {
+        balanceSheet: statement('bs'),
+        valuedBalanceSheet: statement('bs', '-V'),
+        cashFlow: statement('cf'),
+      };
+    }
     if (entry.accepted && fixture.prices && tool.name === 'hledger') {
       // The prices report keeps fractional precision and explicit styles,
       // sorts by day, and omits intraday times. Preserve the complete output.

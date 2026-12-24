@@ -14707,5 +14707,123 @@
   },
   "rule-invalid-period": {
     "accepted": false
+  },
+  "statement-household": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Open",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "1000"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Open",
+        "account": "assets:shares",
+        "commodity": "AAPL",
+        "quantity": "3"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Open",
+        "account": "equity:opening:shares",
+        "commodity": "AAPL",
+        "quantity": "-3"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Open",
+        "account": "equity:opening:cash",
+        "commodity": "USD",
+        "quantity": "-1000"
+      },
+      {
+        "date": "2025-02-01",
+        "description": "Dinner",
+        "account": "expenses:dining",
+        "commodity": "USD",
+        "quantity": "15"
+      },
+      {
+        "date": "2025-02-01",
+        "description": "Dinner",
+        "account": "liabilities:card",
+        "commodity": "USD",
+        "quantity": "-15"
+      },
+      {
+        "date": "2025-02-03",
+        "description": "Card",
+        "account": "liabilities:card",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "date": "2025-02-03",
+        "description": "Card",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "date": "2025-02-04",
+        "description": "Transfer",
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "50"
+      },
+      {
+        "date": "2025-02-04",
+        "description": "Transfer",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-50"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "50"
+      },
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "940"
+      },
+      {
+        "account": "assets:shares",
+        "commodity": "AAPL",
+        "quantity": "3"
+      },
+      {
+        "account": "equity:opening:cash",
+        "commodity": "USD",
+        "quantity": "-1000"
+      },
+      {
+        "account": "equity:opening:shares",
+        "commodity": "AAPL",
+        "quantity": "-3"
+      },
+      {
+        "account": "expenses:dining",
+        "commodity": "USD",
+        "quantity": "15"
+      },
+      {
+        "account": "liabilities:card",
+        "commodity": "USD",
+        "quantity": "-5"
+      }
+    ],
+    "statements": {
+      "balanceSheet": "\"Balance Sheet 2025-02-04\",\"\"\n\"Account\",\"2025-02-04\"\n\"Assets\",\"\"\n\"assets:bank\",\"50 USD\"\n\"assets:cash\",\"940 USD\"\n\"assets:shares\",\"3 AAPL\"\n\"Total:\",\"3 AAPL, 990 USD\"\n\"Liabilities\",\"\"\n\"liabilities:card\",\"5 USD\"\n\"Total:\",\"5 USD\"\n\"Net:\",\"3 AAPL, 985 USD\"\n",
+      "valuedBalanceSheet": "\"Balance Sheet 2025-02-04, valued at period ends\",\"\"\n\"Account\",\"2025-02-04\"\n\"Assets\",\"\"\n\"assets:bank\",\"50 USD\"\n\"assets:cash\",\"940 USD\"\n\"assets:shares\",\"630 USD\"\n\"Total:\",\"1620 USD\"\n\"Liabilities\",\"\"\n\"liabilities:card\",\"5 USD\"\n\"Total:\",\"5 USD\"\n\"Net:\",\"1615 USD\"\n",
+      "cashFlow": "\"Cashflow Statement 2025-02-01..2025-02-04\",\"\"\n\"Account\",\"2025-02-01..2025-02-04\"\n\"Cash flows\",\"\"\n\"assets:bank\",\"50 USD\"\n\"assets:cash\",\"-60 USD\"\n\"Total:\",\"-10 USD\"\n"
+    },
+    "prices": "P 2025-02-04 AAPL 210 USD\n"
   }
 }

@@ -9666,5 +9666,117 @@
   },
   "rule-invalid-period": {
     "accepted": false
+  },
+  "statement-household": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Open",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "1000"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Open",
+        "account": "assets:shares",
+        "commodity": "AAPL",
+        "quantity": "3"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Open",
+        "account": "equity:opening:shares",
+        "commodity": "AAPL",
+        "quantity": "-3"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Open",
+        "account": "equity:opening:cash",
+        "commodity": "USD",
+        "quantity": "-1000"
+      },
+      {
+        "date": "2025-02-01",
+        "description": "Dinner",
+        "account": "expenses:dining",
+        "commodity": "USD",
+        "quantity": "15"
+      },
+      {
+        "date": "2025-02-01",
+        "description": "Dinner",
+        "account": "liabilities:card",
+        "commodity": "USD",
+        "quantity": "-15"
+      },
+      {
+        "date": "2025-02-03",
+        "description": "Card",
+        "account": "liabilities:card",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "date": "2025-02-03",
+        "description": "Card",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "date": "2025-02-04",
+        "description": "Transfer",
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "50"
+      },
+      {
+        "date": "2025-02-04",
+        "description": "Transfer",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-50"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "50"
+      },
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "940"
+      },
+      {
+        "account": "assets:shares",
+        "commodity": "AAPL",
+        "quantity": "3"
+      },
+      {
+        "account": "equity:opening:cash",
+        "commodity": "USD",
+        "quantity": "-1000"
+      },
+      {
+        "account": "equity:opening:shares",
+        "commodity": "AAPL",
+        "quantity": "-3"
+      },
+      {
+        "account": "expenses:dining",
+        "commodity": "USD",
+        "quantity": "15"
+      },
+      {
+        "account": "liabilities:card",
+        "commodity": "USD",
+        "quantity": "-5"
+      }
+    ]
   }
 }

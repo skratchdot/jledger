@@ -530,3 +530,14 @@ hledger `--auto` probe applies the fee and rejects the unbalanced variant.
 Both default reports omit scheduled monthly rent. The malformed period
 is rejected by both tools. The harness keeps these examples out of the
 supported posting-parity count.
+
+## Financial statements
+
+The [household statement fixture](../packages/core/fixtures/compatibility/statement-household.journal)
+adds three hledger CSV captures beginning February 1, 2025. Tests compare
+direct positions and net holdings to `bs --flat`, closing net assets to
+`bs --flat -V` and period cash movement to `cf --flat`. The two tools also
+check underlying postings and direct account balances. A separate quote
+capture verifies the price used for the three shares. Unit tests cover
+date overrides, virtual transactions, unknown account types, future or
+stale prices and exact high-precision products.
