@@ -26,6 +26,12 @@ export const destinations = {
     description: 'Browse balances and follow an account into the register.',
     path: 'M3 9h18L12 3zM5 12v6m5-6v6m4-6v6m5-6v6M3 21h18',
   },
+  journal: {
+    label: 'Journal',
+    heading: 'Journal',
+    description: 'Read the original files and filter transactions by source.',
+    path: 'M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6',
+  },
 };
 export type Destination = keyof typeof destinations;
 export function WorkspaceNav({

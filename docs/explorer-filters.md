@@ -501,3 +501,25 @@ and **Through** together. Other filters stay in place. **Undo** restores the
 previous range in one step. Daily income and spending use the same account
 types and posting dates as Overview. A transfer can count as activity with
 zero income and spending.
+
+## Journal source browser
+
+Choose **Journal** to read files in the current import. Select a file and
+enter a line number, or move through the file one page at a time. From
+transaction details, **Open in Journal** takes you to the header line in
+the original file, including transactions read through an include.
+
+If an import has errors, reports remain paused. Open Journal and choose
+a diagnostic to see its source line when the file can be identified.
+Correct the original in your text editor, then import the files again.
+The browser never writes changes to the files.
+
+On a valid import, **Filter transactions** returns to Overview and applies
+the selected file as the source filter. This keeps the date range, commodity
+and other restrictions. A file containing only directives or includes may
+have no transactions of its own.
+
+The worker returns up to 50 numbered lines at a time. The preview limits
+very long lines to 1,000 characters and indicates when text is shortened.
+The imported text remains intact. Source pages are kept in memory and
+are excluded from the offline application cache.
