@@ -1,5 +1,11 @@
-import { destinations, pages, planned } from '../workspace-pages';
+import { destinations, pages } from '../workspace-pages';
 export const descriptions: Record<string, string> = {
+  '/accounts/assets': 'Review cash and other assets in one commodity.',
+  '/accounts/liabilities': 'Review outstanding balances and changes in debt.',
+  '/investments':
+    'See the value of your asset holdings by commodity, including cash.',
+  '/investments/performance':
+    'Measure the effect of price changes on your opening holdings.',
   '/activity/transactions':
     'Search postings and follow the running total for your selection.',
   '/activity/calendar': 'Explore daily activity by posting date.',
@@ -77,17 +83,6 @@ export function WorkspacePage({ path }: { path: string }) {
         </dl>
       </section>
     );
-  if (planned.has(path))
-    return (
-      <section className="panel workspace-page">
-        <h2>Under construction</h2>
-        <p>
-          {page.label} is planned. You can still explore your data in the
-          current reports.
-        </p>
-        <a href="#/finances">Open Finances →</a>
-      </section>
-    );
   return (
     <div className="workspace-directory">
       {Object.entries(destinations[page.section].children).map(
@@ -97,7 +92,6 @@ export function WorkspacePage({ path }: { path: string }) {
             <a className="panel workspace-page" key={slug} href={'#' + target}>
               <strong>{label} →</strong>
               <span>{descriptions[target]}</span>
-              {planned.has(target) && <span>Under construction</span>}
             </a>
           );
         },

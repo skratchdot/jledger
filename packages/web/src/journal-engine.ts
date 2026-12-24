@@ -7,9 +7,11 @@ import {
 } from './account-view';
 import {
   accountHierarchy,
+  add,
   amountRangeError,
   InvalidAmountRangeError,
   financialStatements,
+  investmentSnapshot,
   monthlyBudget,
   monthBounds,
   UnsupportedBudgetPeriodError,
@@ -51,7 +53,14 @@ export interface BudgetPage {
   error?: string;
 }
 
+type PositionGroup = 'assets' | 'liabilities';
+type PositionSummary = Pick<Position, 'opening' | 'movement' | 'closing'> & {
+  unclassified: number;
+};
+type Snapshot = ReturnType<typeof investmentSnapshot>;
 export interface StatementRequest {
+  investmentView?: Snapshot['mode'];
+  positionGroup?: PositionGroup;
   budgetOffset?: number;
   currentPricesOnly?: boolean;
   priceOffset?: number;
@@ -61,6 +70,8 @@ export interface StatementRequest {
   offset: number;
 }
 export interface StatementPage {
+  investment?: Snapshot & { offset: number; count: number };
+  positionSummary?: PositionSummary;
   budget?: BudgetPage;
   prices: ValuationLine[];
   priceOffset: number;
@@ -91,6 +102,7 @@ export interface Summary {
   everydayCommodity?: string;
   /** Valuation can also target currencies which only appear in P directives. */
   statementCommodities?: string[];
+  investmentMonths?: string[];
   months: string[];
   latestPostingDates?: ReadonlyMap<string, string>;
 }
@@ -161,10 +173,16 @@ export class JournalEngine {
   private statementCache:
     | {
         key: string;
+        investment?: Snapshot;
         budget?: BudgetPage;
         prices: ValuationLine[];
         olderPrices: number;
         unit: StatementUnit | undefined;
+        group?: {
+          name: PositionGroup;
+          positions: Position[];
+          totals: PositionSummary;
+        };
         total: string | null;
         unpriced: number;
       }
@@ -194,13 +212,16 @@ export class JournalEngine {
     const accounts = new AccountExplorer(hierarchy);
     const index = valid ? createReportIndex(journal) : undefined;
     const statementCommodities = new Set(index?.commodities);
+    const investmentMonths = new Set(index?.months);
     const rules = journal.rules ?? [];
     const automaticRuleCount = rules.filter(
       (rule) => rule.kind === 'automatic-rule',
     ).length;
     if (valid)
-      for (const price of journal.prices)
+      for (const price of journal.prices) {
         statementCommodities.add(price.amount.commodity);
+        investmentMonths.add(price.date.slice(0, 7));
+      }
     const summary: Summary = {
       ...(journal.transactions.some((t) => t.fallbackYear) ||
       journal.prices.some((p) => p.fallbackYear)
@@ -223,6 +244,7 @@ export class JournalEngine {
         everydayCommodity: index.everydayCommodity,
       }),
       statementCommodities: [...statementCommodities],
+      investmentMonths: [...investmentMonths].sort(),
       months: index?.months ?? [],
       ...(index && { latestPostingDates: index.latestPostingDates }),
     };
@@ -267,6 +289,8 @@ export class JournalEngine {
       through,
       commodity,
       offset,
+      positionGroup,
+      investmentView,
       currentPricesOnly = false,
       priceOffset = 0,
       budgetOffset = 0,
@@ -280,7 +304,13 @@ export class JournalEngine {
       throw new RangeError('Choose a valid price offset.');
     if (!Number.isSafeInteger(budgetOffset) || budgetOffset < 0)
       throw new RangeError('Choose a valid budget offset.');
-    const key = JSON.stringify([from, through, commodity, currentPricesOnly]);
+    const key = JSON.stringify([
+      from,
+      through,
+      commodity,
+      currentPricesOnly,
+      investmentView,
+    ]);
     let cached = this.statementCache;
     if (cached?.key !== key) {
       const journal = this.journal;
@@ -333,6 +363,16 @@ export class JournalEngine {
       const prices = valuation.lines.filter((line) => line.price || line.issue);
       cached = {
         key,
+        ...(investmentView && {
+          investment: investmentSnapshot(
+            journal,
+            result.units,
+            from,
+            through,
+            commodity,
+            investmentView,
+          ),
+        }),
         ...(budget && { budget }),
         prices,
         olderPrices: prices.reduce(
@@ -361,7 +401,22 @@ export class JournalEngine {
       Math.floor(Math.max(0, (plan?.count ?? 0) - 1) / BUDGET_PAGE_SIZE) *
         BUDGET_PAGE_SIZE,
     );
+    const investment = cached.investment;
+    const first = Math.min(
+      priceOffset,
+      Math.floor(
+        Math.max(0, (investment?.rows.length ?? 0) - 1) / PRICE_PAGE_SIZE,
+      ) * PRICE_PAGE_SIZE,
+    );
     const coverage = {
+      ...(investment && {
+        investment: {
+          ...investment,
+          offset: first,
+          count: investment.rows.length,
+          rows: investment.rows.slice(first, first + PRICE_PAGE_SIZE),
+        },
+      }),
       ...(plan && {
         budget: {
           ...plan,
@@ -378,7 +433,40 @@ export class JournalEngine {
     };
     if (!cached.unit)
       return { positions: [], count: 0, offset: 0, ...coverage };
-    const { positions, ...unit } = cached.unit;
+    const { positions: allPositions, ...unit } = cached.unit;
+    // Group before slicing so every page shares the same period totals.
+    // Keep the direct positions in the worker and reuse them while paging.
+    if (positionGroup && cached.group?.name !== positionGroup) {
+      const positions: Position[] = [];
+      const totals: PositionSummary = {
+        opening: '0',
+        movement: '0',
+        closing: unit[positionGroup],
+        unclassified: 0,
+      };
+      let scanned = 0;
+      for (const position of allPositions) {
+        if (++scanned % 8192 === 0) {
+          await pause();
+          if (cancelled() || this.statementCache !== cached) return null;
+        }
+        if (position.kind === 'unclassified') {
+          totals.unclassified++;
+          continue;
+        }
+        if (
+          (position.kind === 'liability') !==
+          (positionGroup === 'liabilities')
+        )
+          continue;
+        totals.opening = add(totals.opening, position.opening);
+        totals.movement = add(totals.movement, position.movement);
+        positions.push(position);
+      }
+      cached.group = { name: positionGroup, positions, totals };
+    }
+    const group = positionGroup ? cached.group : undefined;
+    const positions = group?.positions ?? allPositions;
     const count = positions.length;
     const lastPage =
       Math.floor(Math.max(0, count - 1) / STATEMENT_PAGE_SIZE) *
@@ -386,6 +474,7 @@ export class JournalEngine {
     const start = offset >= count ? lastPage : offset;
     return {
       unit,
+      ...(group && { positionSummary: group.totals }),
       positions: positions.slice(start, start + STATEMENT_PAGE_SIZE),
       count,
       offset: start,

@@ -253,3 +253,43 @@ A transaction with postings on different dates can count on multiple days.
 For example, an expense dated January 31 with its cash counterpart dated
 February 1 adds spending on January 31 and a transaction with no spending on
 February 1. Daily counts therefore cannot be summed to get the register count.
+
+### Account and investment pages
+
+Assets and Liabilities group classified direct accounts before pagination.
+Assets include cash. A positive debt balance means money owed. Selecting an
+account opens the register through the statement close, including descendants.
+Unclassified balances are flagged and can be inspected in Holdings.
+
+Portfolio shows gross assets, including cash, by commodity. Performance holds
+the previous month-end asset quantities fixed and compares them at the previous
+and selected month-end prices. For example, two shares moving from 100 to 130
+contribute 60 even if you bought a third share during the month. The displayed
+rate divides the price change by the opening value when that value is positive.
+This excludes the effects of quantities bought or sold, fees and dividends.
+It measures price exposure only. It cannot tell you your realized gains or
+total investment return.
+
+Both pages use declared or inferred account types and direct P prices on or
+before each close, with no automatic quote fetching. A missing required price
+makes the affected total unavailable. Quote dates appear alongside the amounts.
+The investment month selector includes months with price entries only. Select
+a commodity to inspect its holdings at that close.
+
+### Income statement and custom reports
+
+The income statement shows income, spending and net surplus under the current
+filters. For a bounded period, use the comparison to explore the previous
+period. Custom reports let you change the measure, group by month or year,
+rank income or spending by account, and hide or show comparison bars. Account
+rows show direct postings. Selecting one includes subaccounts in the register.
+Filtered links preserve the report destination and filters. Grouping, ordering
+and display controls stay local to the view.
+
+### Workspace settings
+
+General, Appearance and Defaults apply to the open tab. Reloading clears those
+choices. A preferred start page applies to manual imports from Overview. An
+explicit destination or filtered link takes precedence. Hiding sidebar file
+names only changes that part of the screen. Source views and transaction
+details can still show filenames.

@@ -123,9 +123,8 @@ and reporting in the worker and return bounded pages.
 
 ### Design and navigation
 
-Use a spacious dashboard with a traditional expandable sidebar. Give each
-destination a bookmarkable route, including unfinished pages with a clear
-under-construction message. Keep the journal worker alive between routes.
+Use a spacious dashboard with a traditional expandable sidebar. Each sidebar destination now has a bookmarkable route. See the
+[account, investment, report and settings guide](reporting.md#account-and-investment-pages). Keep the journal worker alive between routes.
 Use a shared layout and theme variables for spacing, typography, colors and
 chart series so a redesign can leave report calculations intact.
 
