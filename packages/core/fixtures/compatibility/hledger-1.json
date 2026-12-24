@@ -14825,5 +14825,46 @@
       "cashFlow": "\"Cashflow Statement 2025-02-01..2025-02-04\",\"\"\n\"Account\",\"2025-02-01..2025-02-04\"\n\"Cash flows\",\"\"\n\"assets:bank\",\"50 USD\"\n\"assets:cash\",\"-60 USD\"\n\"Total:\",\"-10 USD\"\n"
     },
     "prices": "P 2025-02-04 AAPL 210 USD\n"
+  },
+  "assertion-standalone": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Open",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Open",
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-20"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "Reconcile",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "0"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-20"
+      }
+    ]
+  },
+  "assertion-standalone-failed": {
+    "accepted": false
   }
 }

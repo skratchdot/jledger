@@ -2160,5 +2160,11 @@
     "supported": true,
     "prices": true,
     "statementsFrom": "2025-02-01"
+  },
+  { "id": "assertion-standalone", "supported": true, "emptyPostings": true },
+  {
+    "id": "assertion-standalone-failed",
+    "supported": false,
+    "emptyPostings": true
   }
 ]

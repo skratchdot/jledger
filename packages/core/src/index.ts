@@ -362,11 +362,15 @@ export function parseJournal(
       tx = null;
       if (journal.diagnostics.length > txErrors) return;
       const hasVirtual = current.postings.some((p) => p.virtual);
-      if (current.postings.length < 2 && !hasVirtual) {
+      const only =
+        current.postings.length === 1 ? current.postings[0] : undefined;
+      const standaloneZero =
+        only?.amount && isZero(only.amount.quantity) && !only.cost;
+      if (current.postings.length < 2 && !hasVirtual && !standaloneZero) {
         error(
           current.source,
           'postings',
-          'A transaction needs at least two postings.',
+          'Provide two postings or a single explicit zero without a cost.',
         );
         return;
       }
