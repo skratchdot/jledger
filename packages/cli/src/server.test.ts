@@ -1,3 +1,4 @@
+import { realpathSync } from 'node:fs';
 import { mkdtemp, mkdir, rm, writeFile, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -5,9 +6,11 @@ import { request, type Server } from 'node:http';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { parseJournal } from '@jledger/core';
 import { createJournalServer } from './server.js';
+// macOS tmpdir() can start with /var, a symlink to /private/var.
+const tempRoot = realpathSync(tmpdir());
 let root: string, base: string, server: Server;
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), 'jledger-server-'));
+  root = await mkdtemp(join(tempRoot, 'jledger-server-'));
   await mkdir(join(root, 'public'));
   await writeFile(join(root, 'public/index.html'), '<h1>Explorer</h1>');
   await writeFile(join(root, 'private.journal'), '2024-01-01\n  a  1\n  b\n');
