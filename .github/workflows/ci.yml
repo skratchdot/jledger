@@ -23,10 +23,10 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm install --frozen-lockfile
+      - run: pnpm test
       - run: pnpm build
       - run: pnpm lint
       - run: pnpm typecheck
-      - run: pnpm test
       - run: pnpm format:check
       - run: pnpm test:browser
       - run: JLEDGER_BASE_PATH=/jledger/ pnpm --filter @jledger/web build

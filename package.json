@@ -9,7 +9,7 @@
     "test": "vitest run",
     "test:browser": "playwright test",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
-    "jledger": "tsx packages/cli/src/index.ts",
+    "jledger": "tsx --conditions=development packages/cli/src/index.ts",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
     "lint": "oxlint --deny-warnings .",
