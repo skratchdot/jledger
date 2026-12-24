@@ -5,7 +5,7 @@ The web explorer is the primary product: open journal files, understand your mon
 and keep your financial data on your own device.
 
 **[Open jledger →](https://skratchdot.github.io/jledger/)** ·
-[Supported journal syntax](docs/compatibility.md) · [Run locally](#run-locally) ·
+[Compatibility chart](docs/compatibility-chart.md) · [Supported journal syntax](docs/compatibility.md) · [Run locally](#run-locally) ·
 [CLI](#cli)
 
 [![jledger explorer using synthetic sample data](docs/images/explorer.png)](https://skratchdot.github.io/jledger/)

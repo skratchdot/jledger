@@ -378,3 +378,14 @@ rejection while jledger fails the strict total check. A child-only EUR balance i
 not zero merely because the USD target matches. This is an intentional acceptance
 difference, not a change to report arithmetic or a claim of full hledger `==*`
 compatibility. See [strict total inclusive assertions](assertions.md#strict-total-inclusive-assertions).
+
+## Derived compatibility tests
+
+The [variant suite](../packages/core/src/compatibility-variants.test.ts) runs
+each bundle with BOM plus LF, CRLF alone and BOM plus CRLF. It compares the
+entire parsed model including diagnostics and provenance, allowing only the
+source text to change. It also checks balance equality or report refusal.
+Twelve mixed journals surround invalid or unsupported constructs with valid
+salary entries to guard against publishing plausible partial totals.
+These are local invariants. The pinned reference corpus remains at 238 cases.
+The [compatibility chart](compatibility-chart.md) groups the original cases once per feature.

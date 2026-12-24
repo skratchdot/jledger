@@ -1,5 +1,7 @@
 # Journal compatibility contract
 
+[Compatibility chart and blocked examples](compatibility-chart.md) · [Language inventory](parser.md)
+
 The target is [hledger 1.52 journal format](https://hledger.org/1.52/hledger.html#journal),
 with explicitly documented [Ledger](https://ledger-cli.org/docs.html) interoperability.
 Those formats overlap but are not identical. **This prototype is not fully compatible
