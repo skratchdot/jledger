@@ -2,7 +2,11 @@ import { formatAmount, monthBounds } from '@jledger/core';
 import { useLayoutEffect, useState } from 'react';
 import { commodityLabel } from './commodity-label';
 import { Button } from './components/ui/button';
-import { STATEMENT_PAGE_SIZE } from './journal-engine';
+import {
+  PRICE_PAGE_SIZE,
+  STATEMENT_PAGE_SIZE,
+  type StatementPage,
+} from './journal-engine';
 import type { useJournal } from './use-journal';
 import './finances.css';
 
@@ -43,6 +47,9 @@ export function Finances({ engine, onAccount }: FinancesProps) {
   const latestUnit = summary.latestPostingDates?.get(commodity)?.slice(0, 7);
   // Keep a common closing date when comparing different reporting units.
   const [month, setMonth] = useState(latestUnit ?? latestJournal);
+  const [currentPricesOnly, setCurrentPricesOnly] = useState(false);
+  const [priceOffset, setPriceOffset] = useState(0);
+  const [showPrices, setShowPrices] = useState(false);
   const [offset, setOffset] = useState(0);
   const { dateFrom: from, dateTo: through } = month
     ? monthBounds(month)
@@ -50,8 +57,23 @@ export function Finances({ engine, onAccount }: FinancesProps) {
 
   useLayoutEffect(() => {
     if (from && through)
-      return requestStatement({ from, through, commodity, offset });
-  }, [requestStatement, from, through, commodity, offset]);
+      return requestStatement({
+        from,
+        through,
+        commodity,
+        offset,
+        currentPricesOnly,
+        priceOffset,
+      });
+  }, [
+    requestStatement,
+    from,
+    through,
+    commodity,
+    offset,
+    currentPricesOnly,
+    priceOffset,
+  ]);
 
   if (!month)
     return (
@@ -66,6 +88,7 @@ export function Finances({ engine, onAccount }: FinancesProps) {
   function selectMonth(value: string) {
     setMonth(value);
     setOffset(0);
+    setPriceOffset(0);
   }
   const amount = (quantity: string) => formatAmount({ quantity, commodity });
   const unit = statement?.unit;
@@ -90,6 +113,7 @@ export function Finances({ engine, onAccount }: FinancesProps) {
             onChange={(e) => {
               setCommodity(e.target.value);
               setOffset(0);
+              setPriceOffset(0);
             }}
           >
             {commodities.map((c) => (
@@ -168,6 +192,17 @@ export function Finances({ engine, onAccount }: FinancesProps) {
         )}
       </nav>
 
+      <label className="price-policy">
+        <input
+          type="checkbox"
+          checked={currentPricesOnly}
+          onChange={(e) => {
+            setCurrentPricesOnly(e.target.checked);
+            setPriceOffset(0);
+          }}
+        />
+        Require prices from this month
+      </label>
       {statementError ? (
         <p role="alert">{statementError}</p>
       ) : !statement ? (
@@ -194,16 +229,39 @@ export function Finances({ engine, onAccount }: FinancesProps) {
                   {statement.unpriced === 1
                     ? 'commodity has'
                     : 'commodities have'}{' '}
-                  missing prices or unclassified accounts. No combined total is
-                  shown.
+                  {currentPricesOnly
+                    ? 'missing prices, older prices or unclassified accounts'
+                    : 'missing prices or unclassified accounts'}
+                  . No combined total is shown.
+                </p>
+              )}
+              {statement.olderPrices > 0 && (
+                <p className="finances-alert">
+                  {statement.olderPrices}{' '}
+                  {statement.olderPrices === 1
+                    ? 'price predates'
+                    : 'prices predate'}{' '}
+                  {from}.{' '}
+                  {currentPricesOnly
+                    ? 'Excluded from valuation.'
+                    : 'Used at the last recorded rate.'}
                 </p>
               )}
               <p>
-                Across all commodities, using the latest direct prices in your
-                journal on or before {through}. Prices may be out of date.
+                Direct journal prices through {through}. No external quotes.
               </p>
             </div>
           </section>
+          {statement.priceCount > 0 && (
+            <PriceDetails
+              statement={statement}
+              from={from}
+              amount={amount}
+              showPrices={showPrices}
+              setShowPrices={setShowPrices}
+              setPriceOffset={setPriceOffset}
+            />
+          )}
           {unit ? (
             <>
               <div className="finances-summary">
@@ -329,5 +387,109 @@ export function Finances({ engine, onAccount }: FinancesProps) {
         </>
       )}
     </div>
+  );
+}
+
+const priceIssues = {
+  missing: 'Missing direct price',
+  unclassified: 'Unclassified account',
+  stale: 'Older price excluded',
+};
+function PriceDetails({
+  statement,
+  from,
+  amount,
+  showPrices,
+  setShowPrices,
+  setPriceOffset,
+}: {
+  statement: StatementPage;
+  from: string;
+  amount: (value: string) => string;
+  showPrices: boolean;
+  setShowPrices: (value: boolean) => void;
+  setPriceOffset: (offset: number) => void;
+}) {
+  return (
+    <section className="price-coverage" aria-label="Price details">
+      <Button
+        variant="outline"
+        aria-expanded={showPrices}
+        onClick={() => setShowPrices(!showPrices)}
+      >
+        {showPrices ? 'Hide' : 'Show'} price details ({statement.priceCount})
+      </Button>
+      {showPrices && (
+        <>
+          <ul>
+            {statement.prices.map((line) => (
+              <li key={line.commodity}>
+                <div>
+                  <b>{commodityLabel(line.commodity)}</b>
+                  {line.issue !== 'unclassified' && (
+                    <p>
+                      Net balance ·{' '}
+                      {formatAmount({
+                        quantity: line.net,
+                        commodity: line.commodity,
+                      })}
+                    </p>
+                  )}
+                  {line.price && (
+                    <p>
+                      1 unit = {formatAmount(line.price.amount)} ·{' '}
+                      {line.price.date} {line.price.time}
+                    </p>
+                  )}
+                  {line.price && (
+                    <p>
+                      {line.price.source.file} · line {line.price.source.line}
+                    </p>
+                  )}
+                </div>
+                <div>
+                  {line.issue
+                    ? priceIssues[line.issue]
+                    : line.value !== undefined && amount(line.value)}
+                  {line.price && !line.issue && line.price.date < from && (
+                    <p>Older price used</p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+          {statement.priceCount > PRICE_PAGE_SIZE && (
+            <nav aria-label="Price pages">
+              <Button
+                variant="outline"
+                disabled={!statement.priceOffset}
+                onClick={() =>
+                  setPriceOffset(statement.priceOffset - PRICE_PAGE_SIZE)
+                }
+              >
+                Previous prices
+              </Button>
+              <span>
+                {statement.priceOffset + 1}–
+                {statement.priceOffset + statement.prices.length} of{' '}
+                {statement.priceCount}
+              </span>
+              <Button
+                variant="outline"
+                disabled={
+                  statement.priceOffset + PRICE_PAGE_SIZE >=
+                  statement.priceCount
+                }
+                onClick={() =>
+                  setPriceOffset(statement.priceOffset + PRICE_PAGE_SIZE)
+                }
+              >
+                Next prices
+              </Button>
+            </nav>
+          )}
+        </>
+      )}
+    </section>
   );
 }

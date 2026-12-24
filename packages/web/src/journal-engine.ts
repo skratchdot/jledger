@@ -11,6 +11,7 @@ import {
   InvalidAmountRangeError,
   financialStatements,
   type StatementUnit,
+  type ValuationLine,
   type Position,
   createReportIndex,
   type Report,
@@ -34,13 +35,20 @@ import {
 export type ActivityRequest = NonNullable<QueryControl['activity']>;
 export type { Filters } from './report-filters';
 export const STATEMENT_PAGE_SIZE = 20;
+export const PRICE_PAGE_SIZE = 10;
 export interface StatementRequest {
+  currentPricesOnly?: boolean;
+  priceOffset?: number;
   from: string;
   through: string;
   commodity: string;
   offset: number;
 }
 export interface StatementPage {
+  prices: ValuationLine[];
+  priceOffset: number;
+  priceCount: number;
+  olderPrices: number;
   unit?: Omit<StatementUnit, 'positions'>;
   positions: Position[];
   count: number;
@@ -127,10 +135,12 @@ export class JournalEngine {
   private matches: number[] = [];
   private matchFilters: Filters | undefined;
   private queryRevision = 0;
-  // Retain one selected unit in the worker so paging does not rescan the journal.
+  // Retain one selected unit and its price coverage in the worker so paging does not rescan the journal.
   private statementCache:
     | {
         key: string;
+        prices: ValuationLine[];
+        olderPrices: number;
         unit: StatementUnit | undefined;
         total: string | null;
         unpriced: number;
@@ -221,20 +231,36 @@ export class JournalEngine {
   }
 
   async statement(
-    { from, through, commodity, offset }: StatementRequest,
+    {
+      from,
+      through,
+      commodity,
+      offset,
+      currentPricesOnly = false,
+      priceOffset = 0,
+    }: StatementRequest,
     cancelled = () => false,
   ): Promise<StatementPage | null> {
     if (!Number.isSafeInteger(offset) || offset < 0)
       throw new RangeError('Choose a valid position offset.');
     if (cancelled()) return null;
-    const key = JSON.stringify([from, through, commodity]);
+    if (!Number.isSafeInteger(priceOffset) || priceOffset < 0)
+      throw new RangeError('Choose a valid price offset.');
+    const key = JSON.stringify([from, through, commodity, currentPricesOnly]);
     let cached = this.statementCache;
     if (cached?.key !== key) {
       const journal = this.journal;
       const stale = () => journal !== this.journal || cancelled();
       const result = await financialStatements(
         journal,
-        { from, through, valuation: { commodity } },
+        {
+          from,
+          through,
+          valuation: {
+            commodity,
+            ...(currentPricesOnly && { earliestPriceDate: from }),
+          },
+        },
         {
           cancelled: stale,
           yieldControl: pause,
@@ -242,8 +268,15 @@ export class JournalEngine {
       );
       if (!result || stale()) return null;
       const valuation = result.valuation!;
+      const prices = valuation.lines.filter((line) => line.price || line.issue);
       cached = {
         key,
+        prices,
+        olderPrices: prices.reduce(
+          (count, line) =>
+            count + (line.price && line.price.date < from ? 1 : 0),
+          0,
+        ),
         unit: result.units.find((unit) => unit.commodity === commodity),
         total: valuation.total,
         unpriced: valuation.lines.reduce(
@@ -253,9 +286,22 @@ export class JournalEngine {
       };
       this.statementCache = cached;
     }
-    const { total, unpriced } = cached;
+    const priceCount = cached.prices.length;
+    const startPrice = Math.min(
+      priceOffset,
+      Math.floor(Math.max(0, priceCount - 1) / PRICE_PAGE_SIZE) *
+        PRICE_PAGE_SIZE,
+    );
+    const coverage = {
+      total: cached.total,
+      unpriced: cached.unpriced,
+      olderPrices: cached.olderPrices,
+      priceCount,
+      priceOffset: startPrice,
+      prices: cached.prices.slice(startPrice, startPrice + PRICE_PAGE_SIZE),
+    };
     if (!cached.unit)
-      return { positions: [], count: 0, offset: 0, total, unpriced };
+      return { positions: [], count: 0, offset: 0, ...coverage };
     const { positions, ...unit } = cached.unit;
     const count = positions.length;
     const lastPage =
@@ -267,8 +313,7 @@ export class JournalEngine {
       positions: positions.slice(start, start + STATEMENT_PAGE_SIZE),
       count,
       offset: start,
-      total,
-      unpriced,
+      ...coverage,
     };
   }
 
