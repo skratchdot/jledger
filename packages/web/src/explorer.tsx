@@ -1,3 +1,7 @@
+import { useWorkspace, navigate } from './use-workspace';
+import { ReportLink } from './components/report-link';
+
+import { WorkspacePage } from './components/workspace-page';
 import { AnnualSpending } from './components/annual-spending';
 import { Money } from './components/money';
 import { commodityLabel } from './commodity-label';
@@ -16,11 +20,7 @@ import { JournalBrowser } from './components/journal-browser';
 import { ActivityCalendar } from './components/activity-calendar';
 import { TagDirectory } from './components/tag-directory';
 import { Activity } from './components/activity';
-import {
-  destinations,
-  WorkspaceNav,
-  type Destination,
-} from './components/workspace-nav';
+import { WorkspaceNav } from './components/workspace-nav';
 import { Finances } from './finances';
 import { useJournal } from './use-journal';
 import { AdvancedFilters } from './components/advanced-filters';
@@ -45,7 +45,7 @@ import { Button } from './components/ui/button';
 
 const LIMIT = 256 * 1024 * 1024;
 const BASE = import.meta.env.BASE_URL;
-const palette = ['#c58a4b', '#758b64', '#a0798e', '#6f929e', '#c1ab66'];
+const palette = ['#2459db', '#6c54ce', '#008493', '#ba4d83', '#5185e8'];
 function metric(value: string, commodity: string) {
   return <Money quantity={value} commodity={commodity} />;
 }
@@ -64,7 +64,18 @@ export function Explorer() {
     revision: number;
     location: Location;
   }>();
-  const [view, setView] = useState<Destination>('overview');
+  const {
+    hash,
+    path,
+    view,
+    statement,
+    title,
+    section,
+    standalone,
+    search,
+    linkedFilters,
+  } = useWorkspace();
+  const [linkError, setLinkError] = useState('');
   const [tagPage, setTagPage] = useState({ search: '', offset: 0 });
   useEffect(() => {
     setTagPage((previous) =>
@@ -236,6 +247,17 @@ export function Explorer() {
     load({ localUrl: `${BASE}api/journals` });
   }
   useEffect(() => {
+    setSelected(null);
+    if (view !== 'journal') setSourceTarget(undefined);
+  }, [path]);
+  useEffect(() => {
+    setLinkError('');
+    if (!search || !valid || !sources.length) return;
+    const link = linkedFilters(commodities);
+    if (link.filters) history.change(link.filters);
+    if (link.error) setLinkError(link.error);
+  }, [hash]);
+  useEffect(() => {
     if (journalRevision) {
       // Clear the previous scope without erasing input entered during parsing.
       const before = importFilters.current;
@@ -256,6 +278,12 @@ export function Explorer() {
         realOnly: false,
         status: status === before.status ? 'all' : status,
       };
+      setLinkError('');
+      if (search && journalRevision === 1 && valid && sources.length) {
+        const link = linkedFilters(commodities);
+        if (link.filters) Object.assign(nextFilters, link.filters);
+        if (link.error) setLinkError(link.error);
+      } else if (search) navigate(path);
       history.reset(nextFilters);
       setTagPage({ search: '', offset: 0 });
       importFilters.current = nextFilters;
@@ -297,19 +325,12 @@ export function Explorer() {
       }}
     >
       <aside className="sidebar">
-        <a className="brand" href={BASE}>
+        <a className="brand" href="#/">
           <span className="brand-mark">j.</span> jledger{' '}
           <span className="alpha">alpha</span>
         </a>
         <p className="nav-label">YOUR WORKSPACE</p>
-        <WorkspaceNav
-          view={view}
-          onSelect={(id) => {
-            if (id !== view) setSourceTarget(undefined);
-            setView(id);
-          }}
-          accountCount={accountCount}
-        />
+        <WorkspaceNav view={view} path={path} accountCount={accountCount} />
         <div className="sidebar-divider" />
         <p className="nav-label">
           OPEN JOURNALS <span>{sources.length}</span>
@@ -363,8 +384,13 @@ export function Explorer() {
       <main>
         <header className="topbar">
           <span>
-            Workspace <span className="crumb">/</span>{' '}
-            {destinations[view].label}
+            Workspace <span className="crumb">/</span> {section.label}
+            {title !== section.label && (
+              <>
+                {' '}
+                <span className="crumb">/</span> {title}
+              </>
+            )}
           </span>
           <span className="private-badge">
             <span className="privacy-dot" />{' '}
@@ -374,9 +400,8 @@ export function Explorer() {
         <div className="content">
           <div className="page-heading">
             <div>
-              <div className="eyebrow">A LITTLE CLARITY FOR YOUR FINANCES</div>
-              <h1>{destinations[view].heading}</h1>
-              <p className="muted">{destinations[view].description}</p>
+              <h1 tabIndex={-1}>{title}</h1>
+              <p className="muted">{section.description}</p>
             </div>
             <Button
               className="primary"
@@ -442,10 +467,17 @@ export function Explorer() {
               {message}
             </div>
           )}
-          {!sources.length ? (
+          {linkError && (
+            <p className="notice" role="alert">
+              {linkError}
+            </p>
+          )}
+          {standalone ? (
+            <WorkspacePage path={path} />
+          ) : !sources.length ? (
             <section className="welcome panel">
               <div className="welcome-symbol">▤</div>
-              <div className="eyebrow">YOUR FILES. YOUR RULES.</div>
+
               <h2>Meet your journal’s better half.</h2>
               <p>
                 Drop your plain text journals here, or choose files to start
@@ -497,7 +529,7 @@ export function Explorer() {
                   Close journals
                 </Button>
               </div>
-              {valid && view !== 'finances' && !!summary.priceCount && (
+              {valid && !statement && !!summary.priceCount && (
                 <p className="muted">
                   Journal prices loaded ({summary.priceCount}). Reports show
                   original units without market conversion.
@@ -534,7 +566,7 @@ export function Explorer() {
               )}
               {valid && summary.hasVirtualPostings && (
                 <p className="muted">
-                  {realOnly && view !== 'finances'
+                  {realOnly && !statement
                     ? 'Filtered reports and register amounts exclude virtual postings. Account balances and Finances still include them.'
                     : 'Reports include virtual postings.'}{' '}
                   Parentheses mark postings that need no counterpart. Brackets
@@ -547,7 +579,31 @@ export function Explorer() {
                   year at import. Set a Y directive to pin the year.
                 </p>
               )}
-              {view === 'journal' ? (
+              {path === '/journal/diagnostics' && valid ? (
+                <section className="panel workspace-page">
+                  <h2>No diagnostics</h2>
+                  <p>All open files parsed successfully.</p>
+                </section>
+              ) : path === '/journal/files' ? (
+                <section className="panel workspace-page">
+                  <h2>Open files</h2>
+                  {sources.map(({ name }, i) => (
+                    <Button
+                      key={i}
+                      variant="outline"
+                      onClick={() => {
+                        setSourceTarget({
+                          revision: journalRevision,
+                          location: { file: name, line: 1 },
+                        });
+                        navigate('/journal/source');
+                      }}
+                    >
+                      {name}
+                    </Button>
+                  ))}
+                </section>
+              ) : view === 'journal' ? (
                 <JournalBrowser
                   key={journalRevision}
                   engine={engine}
@@ -559,7 +615,7 @@ export function Explorer() {
                   onFilter={(source) => {
                     history.change({ source });
                     setSourceTarget(undefined);
-                    setView('overview');
+                    navigate('/');
                   }}
                 />
               ) : !valid ? (
@@ -583,8 +639,9 @@ export function Explorer() {
                     ))}
                   </ul>
                 </section>
-              ) : view === 'finances' ? (
+              ) : statement ? (
                 <Finances
+                  path={path}
                   key={journalRevision}
                   engine={engine}
                   onAccount={(account, commodity, through, budgetMonth) => {
@@ -601,7 +658,7 @@ export function Explorer() {
                       budgetMonth,
                       query: '',
                     });
-                    setView('overview');
+                    navigate('/');
                   }}
                 />
               ) : (
@@ -758,63 +815,71 @@ export function Explorer() {
                       }}
                     />
                   )}
-                  <AdvancedFilters
-                    key={journalRevision}
-                    amountError={amountError}
-                    filters={filters}
-                    sources={summary.names}
-                    onChange={history.change}
-                  />
-                  <p id="date-range-help" className="date-range-help">
-                    From and Through include both boundary dates. Filters use
-                    posting dates. Choose a month shortcut to compare with the
-                    previous calendar month. Status uses posting markers, then
-                    transaction status. Register icons show transaction status.
-                  </p>
                   <ActiveFilters
                     filters={{ ...filters, commodity: currency }}
                     onClear={clearFilter}
                   />
-                  <div
-                    className="filter-history"
-                    role="group"
-                    aria-label="Filter history"
-                  >
-                    <Button
-                      variant="outline"
-                      disabled={!history.canUndo}
-                      focusableWhenDisabled
-                      aria-label="Undo filter change"
-                      onClick={() => {
-                        history.undo();
-                        setSelected(null);
-                      }}
+                  <div className="report-tools">
+                    {' '}
+                    <AdvancedFilters
+                      key={journalRevision}
+                      amountError={amountError}
+                      filters={filters}
+                      sources={summary.names}
+                      onChange={history.change}
+                    />
+                    <div
+                      className="filter-history"
+                      role="group"
+                      aria-label="Filter history"
                     >
-                      Undo
-                    </Button>
-                    <Button
-                      variant="outline"
-                      disabled={!history.canRedo}
-                      focusableWhenDisabled
-                      aria-label="Redo filter change"
-                      onClick={() => {
-                        history.redo();
-                        setSelected(null);
-                      }}
-                    >
-                      Redo
-                    </Button>
-                    <span className="muted">
-                      Recent changes for this journal
-                    </span>
+                      <Button
+                        variant="outline"
+                        disabled={!history.canUndo}
+                        focusableWhenDisabled
+                        aria-label="Undo filter change"
+                        onClick={() => {
+                          history.undo();
+                          setSelected(null);
+                        }}
+                      >
+                        Undo
+                      </Button>
+                      <Button
+                        variant="outline"
+                        disabled={!history.canRedo}
+                        focusableWhenDisabled
+                        aria-label="Redo filter change"
+                        onClick={() => {
+                          history.redo();
+                          setSelected(null);
+                        }}
+                      >
+                        Redo
+                      </Button>
+                    </div>
+                    <SavedFilters
+                      key={journalRevision}
+                      filters={{ ...filters, commodity: currency }}
+                      busy={busy}
+                      invalidRange={Boolean(invalidRange)}
+                      onApply={applyFilters}
+                    />
+                    <ReportLink
+                      path={path}
+                      filters={{ ...filters, commodity: currency }}
+                    />
+                    <details>
+                      <summary>Filter help</summary>{' '}
+                      <p id="date-range-help" className="date-range-help">
+                        From and Through include both boundary dates. Filters
+                        use posting dates. Choose a month shortcut to compare
+                        with the previous calendar month. Status uses posting
+                        markers, then transaction status. Register icons show
+                        transaction status.
+                      </p>
+                    </details>
                   </div>
-                  <SavedFilters
-                    key={journalRevision}
-                    filters={{ ...filters, commodity: currency }}
-                    busy={busy}
-                    invalidRange={Boolean(invalidRange)}
-                    onApply={applyFilters}
-                  />
                   {invalidRange ? (
                     <section className="panel date-range-error" role="alert">
                       {invalidDateRange && (
@@ -826,7 +891,7 @@ export function Explorer() {
                     </section>
                   ) : (
                     <>
-                      {view === 'overview' ? (
+                      {view === 'overview' || view === 'finances' ? (
                         <>
                           <section
                             className="metrics"
@@ -868,55 +933,214 @@ export function Explorer() {
                               </small>
                             </div>
                           </section>
-                          <AnnualSpending
-                            rows={report.annual}
-                            commodity={reportCurrency}
-                            busy={busy}
-                            onSelect={(year) => {
-                              history.change({
-                                month: '',
-                                dateFrom: dateFrom.startsWith(year)
-                                  ? dateFrom
-                                  : year + '-01-01',
-                                dateTo: dateTo.startsWith(year)
-                                  ? dateTo
-                                  : year + '-12-31',
-                              });
-                              setSelected(null);
-                              fromDateInput.current?.focus();
-                            }}
-                          />
-                          <IncomeAccounts
-                            key={journalRevision}
-                            rows={report.incomeAccounts}
-                            commodity={reportCurrency}
-                            account={account}
-                            busy={busy}
-                            onSelect={(next) => {
-                              setAccount(next);
-                              setSelected(null);
-                            }}
-                          />
-                          <MonthlyIncome
-                            key={`monthly-income-${journalRevision}`}
-                            rows={report.monthlyIncome}
-                            commodity={reportCurrency}
-                            month={month}
-                            busy={busy}
-                            onSelect={(next) =>
-                              selectMonth(month === next ? '' : next)
-                            }
-                          />
-                          <MonthlySurplus
-                            key={`monthly-surplus-${journalRevision}`}
-                            rows={report.monthlySurplus}
-                            commodity={reportCurrency}
-                            month={month}
-                            busy={busy}
-                            onSelect={(next) =>
-                              selectMonth(month === next ? '' : next)
-                            }
-                          />
+                          {(view === 'overview' ||
+                            path === '/finances/spending') && (
+                            <AnnualSpending
+                              rows={report.annual}
+                              commodity={reportCurrency}
+                              busy={busy}
+                              onSelect={(year) => {
+                                history.change({
+                                  month: '',
+                                  dateFrom: dateFrom.startsWith(year)
+                                    ? dateFrom
+                                    : year + '-01-01',
+                                  dateTo: dateTo.startsWith(year)
+                                    ? dateTo
+                                    : year + '-12-31',
+                                });
+                                setSelected(null);
+                                fromDateInput.current?.focus();
+                              }}
+                            />
+                          )}
+                          {(view === 'overview' ||
+                            path === '/finances/spending') && (
+                            <>
+                              <div
+                                className="spending-display"
+                                role="group"
+                                aria-label="Spending display"
+                              >
+                                <Button
+                                  variant="outline"
+                                  aria-pressed={spendingDisplay === 'charts'}
+                                  aria-controls="spending-panels"
+                                  onClick={() => setSpendingDisplay('charts')}
+                                >
+                                  Charts
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  aria-pressed={spendingDisplay === 'tables'}
+                                  aria-controls="spending-panels"
+                                  onClick={() => setSpendingDisplay('tables')}
+                                >
+                                  Tables
+                                </Button>
+                              </div>
+                              <section
+                                className="chart-grid"
+                                id="spending-panels"
+                                aria-busy={busy}
+                              >
+                                <div className="panel chart-panel">
+                                  <div className="section-title">
+                                    <h2>Where it goes</h2>
+                                    <span>By expense account</span>
+                                  </div>
+                                  {spendingDisplay === 'tables' ? (
+                                    <ReportDataTable
+                                      rows={report.categories}
+                                      caption="Expense categories"
+                                      column="Account"
+                                      commodity={reportCurrency}
+                                      label={(row) => row[0]}
+                                      value={(row) => row[1]}
+                                      selected={account}
+                                      onSelect={setAccount}
+                                      busy={busy}
+                                    />
+                                  ) : categories.length ? (
+                                    <div className="bars">
+                                      {categories.map(([name, value], i) => (
+                                        <Button
+                                          className="bar-row"
+                                          key={name}
+                                          onClick={() => setAccount(name)}
+                                          aria-label={`Filter ${name}`}
+                                          aria-current={
+                                            account === name
+                                              ? 'true'
+                                              : undefined
+                                          }
+                                        >
+                                          <div className="bar-label">
+                                            <span>
+                                              <i
+                                                style={{
+                                                  background:
+                                                    palette[i % palette.length],
+                                                }}
+                                              />
+                                              {name
+                                                .replace(/^expenses?:/i, '')
+                                                .replaceAll(':', ' / ')}
+                                            </span>
+                                            <strong>
+                                              {metric(value, reportCurrency)}
+                                            </strong>
+                                          </div>
+                                          <div className="bar-track">
+                                            <div
+                                              style={{
+                                                width: `${categoryWidths[i]}%`,
+                                                background:
+                                                  palette[i % palette.length],
+                                              }}
+                                            />
+                                          </div>
+                                        </Button>
+                                      ))}
+                                    </div>
+                                  ) : (
+                                    <p className="empty">
+                                      No expense postings match these filters.
+                                    </p>
+                                  )}
+                                  <p className="chart-hint">
+                                    {spendingDisplay === 'tables'
+                                      ? 'All matching expense accounts, 25 per page. Select an account to explore it and its descendants.'
+                                      : 'Top 30 categories. Select one to explore its transactions. Bar lengths use absolute values.'}{' '}
+                                    Net values include refunds.
+                                  </p>
+                                </div>
+                                <div className="panel chart-panel">
+                                  <div className="section-title">
+                                    <h2>Spending over time</h2>
+                                    <span>Monthly</span>
+                                  </div>
+                                  {spendingDisplay === 'tables' ? (
+                                    <ReportDataTable
+                                      rows={report.monthly}
+                                      caption="Monthly spending"
+                                      column="Month"
+                                      commodity={reportCurrency}
+                                      label={(row) => row.month}
+                                      value={(row) => row.value}
+                                      selected={month}
+                                      toggleSelection
+                                      onSelect={(next) =>
+                                        selectMonth(month === next ? '' : next)
+                                      }
+                                      busy={busy}
+                                    />
+                                  ) : (
+                                    <MonthlySpendingChart
+                                      key={journalRevision}
+                                      rows={report.monthly}
+                                      commodity={reportCurrency}
+                                      selected={month}
+                                      busy={busy}
+                                      onSelect={(next) =>
+                                        selectMonth(month === next ? '' : next)
+                                      }
+                                    />
+                                  )}
+                                  <p className="chart-hint">
+                                    Charts show up to 12 months per page; bar
+                                    heights share the full report scale. Select
+                                    a month to focus the explorer. No currency
+                                    conversion is applied. Values follow the
+                                    current filters; boundary months may be
+                                    partial.
+                                  </p>
+                                </div>
+                              </section>
+                            </>
+                          )}
+                          {(view === 'overview' ||
+                            path === '/finances/income') && (
+                            <>
+                              <IncomeAccounts
+                                initiallyOpen={view === 'finances'}
+                                key={path + journalRevision}
+                                rows={report.incomeAccounts}
+                                commodity={reportCurrency}
+                                account={account}
+                                busy={busy}
+                                onSelect={(next) => {
+                                  setAccount(next);
+                                  setSelected(null);
+                                }}
+                              />
+                              <MonthlyIncome
+                                initiallyOpen={view === 'finances'}
+                                key={`monthly-income-${path}-${journalRevision}`}
+                                rows={report.monthlyIncome}
+                                commodity={reportCurrency}
+                                month={month}
+                                busy={busy}
+                                onSelect={(next) =>
+                                  selectMonth(month === next ? '' : next)
+                                }
+                              />
+                            </>
+                          )}
+                          {(view === 'overview' ||
+                            path === '/finances/savings') && (
+                            <MonthlySurplus
+                              initiallyOpen={view === 'finances'}
+                              key={`monthly-surplus-${path}-${journalRevision}`}
+                              rows={report.monthlySurplus}
+                              commodity={reportCurrency}
+                              month={month}
+                              busy={busy}
+                              onSelect={(next) =>
+                                selectMonth(month === next ? '' : next)
+                              }
+                            />
+                          )}
                           {comparison && (
                             <section
                               className="panel comparison-panel"
@@ -1013,183 +1237,55 @@ export function Explorer() {
                               </Button>
                             </section>
                           )}
-                          <div
-                            className="spending-display"
-                            role="group"
-                            aria-label="Spending display"
-                          >
-                            <Button
-                              variant="outline"
-                              aria-pressed={spendingDisplay === 'charts'}
-                              aria-controls="spending-panels"
-                              onClick={() => setSpendingDisplay('charts')}
-                            >
-                              Charts
-                            </Button>
-                            <Button
-                              variant="outline"
-                              aria-pressed={spendingDisplay === 'tables'}
-                              aria-controls="spending-panels"
-                              onClick={() => setSpendingDisplay('tables')}
-                            >
-                              Tables
-                            </Button>
-                          </div>
-                          <section
-                            className="chart-grid"
-                            id="spending-panels"
-                            aria-busy={busy}
-                          >
-                            <div className="panel chart-panel">
-                              <div className="section-title">
-                                <h2>Where it goes</h2>
-                                <span>By expense account</span>
-                              </div>
-                              {spendingDisplay === 'tables' ? (
-                                <ReportDataTable
-                                  rows={report.categories}
-                                  caption="Expense categories"
-                                  column="Account"
-                                  commodity={reportCurrency}
-                                  label={(row) => row[0]}
-                                  value={(row) => row[1]}
-                                  selected={account}
-                                  onSelect={setAccount}
-                                  busy={busy}
-                                />
-                              ) : categories.length ? (
-                                <div className="bars">
-                                  {categories.map(([name, value], i) => (
-                                    <Button
-                                      className="bar-row"
-                                      key={name}
-                                      onClick={() => setAccount(name)}
-                                      aria-label={`Filter ${name}`}
-                                      aria-current={
-                                        account === name ? 'true' : undefined
-                                      }
-                                    >
-                                      <div className="bar-label">
-                                        <span>
-                                          <i
-                                            style={{
-                                              background:
-                                                palette[i % palette.length],
-                                            }}
-                                          />
-                                          {name
-                                            .replace(/^expenses?:/i, '')
-                                            .replaceAll(':', ' / ')}
-                                        </span>
-                                        <strong>
-                                          {metric(value, reportCurrency)}
-                                        </strong>
-                                      </div>
-                                      <div className="bar-track">
-                                        <div
-                                          style={{
-                                            width: `${categoryWidths[i]}%`,
-                                            background:
-                                              palette[i % palette.length],
-                                          }}
-                                        />
-                                      </div>
-                                    </Button>
-                                  ))}
-                                </div>
-                              ) : (
-                                <p className="empty">
-                                  No expense postings match these filters.
-                                </p>
-                              )}
-                              <p className="chart-hint">
-                                {spendingDisplay === 'tables'
-                                  ? 'All matching expense accounts, 25 per page. Select an account to explore it and its descendants.'
-                                  : 'Top 30 categories. Select one to explore its transactions. Bar lengths use absolute values.'}{' '}
-                                Net values include refunds.
-                              </p>
-                            </div>
-                            <div className="panel chart-panel">
-                              <div className="section-title">
-                                <h2>Spending over time</h2>
-                                <span>Monthly</span>
-                              </div>
-                              {spendingDisplay === 'tables' ? (
-                                <ReportDataTable
-                                  rows={report.monthly}
-                                  caption="Monthly spending"
-                                  column="Month"
-                                  commodity={reportCurrency}
-                                  label={(row) => row.month}
-                                  value={(row) => row.value}
-                                  selected={month}
-                                  toggleSelection
-                                  onSelect={(next) =>
-                                    selectMonth(month === next ? '' : next)
-                                  }
-                                  busy={busy}
-                                />
-                              ) : (
-                                <MonthlySpendingChart
-                                  key={journalRevision}
-                                  rows={report.monthly}
-                                  commodity={reportCurrency}
-                                  selected={month}
-                                  busy={busy}
-                                  onSelect={(next) =>
-                                    selectMonth(month === next ? '' : next)
-                                  }
-                                />
-                              )}
-                              <p className="chart-hint">
-                                Charts show up to 12 months per page; bar
-                                heights share the full report scale. Select a
-                                month to focus the explorer. No currency
-                                conversion is applied. Values follow the current
-                                filters; boundary months may be partial.
-                              </p>
-                            </div>
-                          </section>
                         </>
                       ) : view === 'activity' ? (
                         <>
-                          <ActivityCalendar
-                            report={report}
-                            busy={busy}
-                            months={months}
-                            filters={filters}
-                            onMonth={selectMonth}
-                            onDay={(date) => {
-                              history.change({
-                                month: '',
-                                dateFrom: date,
-                                dateTo: date,
-                              });
-                              setSelected(null);
-                            }}
-                          />
-                          <Activity
-                            report={report}
-                            busy={busy}
-                            onPayee={(payee) => history.change({ payee })}
-                            onInspect={engine.inspect}
-                          />
-                          <TagDirectory
-                            directory={report.activity?.tags}
-                            busy={busy}
-                            search={tagPage.search}
-                            onSearch={(search) =>
-                              setTagPage({ search, offset: 0 })
-                            }
-                            onPage={(offset) =>
-                              setTagPage({ ...tagPage, offset })
-                            }
-                            onFilter={(tag) => {
-                              history.change({ tag });
-                              setSelected(null);
-                              setView('overview');
-                            }}
-                          />
+                          {(path === '/activity' ||
+                            path === '/activity/calendar') && (
+                            <ActivityCalendar
+                              report={report}
+                              busy={busy}
+                              months={months}
+                              filters={filters}
+                              onMonth={selectMonth}
+                              onDay={(date) => {
+                                history.change({
+                                  month: '',
+                                  dateFrom: date,
+                                  dateTo: date,
+                                });
+                                setSelected(null);
+                              }}
+                            />
+                          )}
+                          {(path === '/activity' ||
+                            path === '/activity/payees') && (
+                            <Activity
+                              report={report}
+                              busy={busy}
+                              onPayee={(payee) => history.change({ payee })}
+                              onInspect={engine.inspect}
+                            />
+                          )}
+                          {(path === '/activity' ||
+                            path === '/activity/tags') && (
+                            <TagDirectory
+                              directory={report.activity?.tags}
+                              busy={busy}
+                              search={tagPage.search}
+                              onSearch={(search) =>
+                                setTagPage({ search, offset: 0 })
+                              }
+                              onPage={(offset) =>
+                                setTagPage({ ...tagPage, offset })
+                              }
+                              onFilter={(tag) => {
+                                history.change({ tag });
+                                setSelected(null);
+                                navigate('/');
+                              }}
+                            />
+                          )}
                         </>
                       ) : (
                         <section className="panel accounts-panel">
@@ -1360,7 +1456,7 @@ export function Explorer() {
             </>
           )}
           <footer>
-            <span>Built around your journals, never around your data.</span>
+            <span>Read-only · Local journal explorer</span>
             <span>jledger / early preview</span>
           </footer>
         </div>
@@ -1580,7 +1676,7 @@ export function Explorer() {
                 location: selected.source,
               });
               setSelected(null);
-              setView('journal');
+              navigate('/journal');
               window.scrollTo(0, 0);
             }}
           >

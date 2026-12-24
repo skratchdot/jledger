@@ -9,7 +9,7 @@ async function upload(page: Page, text: string) {
 }
 
 async function activity(page: Page) {
-  await page.getByRole('button', { name: 'Activity', exact: true }).click();
+  await page.getByRole('link', { name: 'Activity', exact: true }).click();
   const directory = page.getByRole('region', { name: 'Tag directory' });
   const tag = (pair: string) =>
     directory.getByRole('button', { name: 'Filter tag ' + pair, exact: true });
@@ -60,7 +60,7 @@ test('tag counts deduplicate splits and inherited tag drill-down preserves the t
   await expect(tag('team: Away')).toHaveAccessibleDescription('1 transaction');
   await tag('team: Home').click();
   await expect(
-    page.getByRole('button', { name: 'Overview', exact: true }),
+    page.getByRole('link', { name: 'Overview', exact: true }),
   ).toHaveAttribute('aria-current', 'page');
   await expect(month).toHaveValue('2025-02');
   await expect(search).toHaveValue('Market');

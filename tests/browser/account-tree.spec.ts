@@ -12,7 +12,7 @@ async function fixture(page: Page) {
     .getByLabel('Import journal files')
     .setInputFiles({ name: 'tree.journal', mimeType: 'text/plain', buffer });
   await expect(page.getByRole('table')).toContainText('Food');
-  await page.getByRole('button', { name: /Accounts/ }).click();
+  await page.getByRole('link', { name: /Accounts/ }).click();
   await expect(
     page.getByRole('button', { name: 'assets:bank 13.00 USD', exact: true }),
   ).toBeVisible();
@@ -154,7 +154,7 @@ test('large branches use bounded worker windows and reject stale responses after
     mimeType: 'text/plain',
     buffer: Buffer.from(text),
   });
-  await page.getByRole('button', { name: /Accounts/ }).click();
+  await page.getByRole('link', { name: /Accounts/ }).click();
   await expect(
     page.getByRole('button', { name: 'expenses 50.00 USD', exact: true }),
   ).toBeVisible();
@@ -313,7 +313,7 @@ test('narrow account disclosures retain separate commodities and usable native c
       `2026-01-01 Synthetic\n  ${account}:eur  0.10 EUR\n  equity:eur\n\n2026-01-02 Synthetic\n  ${account}:usd  0.20 USD\n  equity:usd`,
     ),
   });
-  await page.getByRole('button', { name: /Accounts/ }).click();
+  await page.getByRole('link', { name: /Accounts/ }).click();
   await expect(
     page.getByRole('button', {
       name: `${account} 0.10 EUR · 0.20 USD`,

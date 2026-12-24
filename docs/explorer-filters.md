@@ -1,5 +1,28 @@
 # Explorer filters and reusable scopes
 
+## Navigation and bookmarks
+
+Select a section in the sidebar or use its chevron to browse subpages.
+Each page has a fragment address such as `#/activity/transactions`,
+`#/finances/spending` or `#/reports/budget`. Back and Forward change
+pages while the journal stays loaded. Filter Undo and Redo are independent.
+A refresh or a new tab requires reopening imported files. The CLI can
+reopen its configured journals using its original local URL.
+
+Ordinary edits stay in memory. On a register page, expand **Link to filtered view**
+to copy a snapshot or open it for bookmarking. For example,
+`#/activity/transactions?commodity=USD&account=expenses%3Afood`
+restores the account and commodity after import. A snapshot can also include
+dates, status, payee, description, search terms, amount limits, an excluded
+account, a tag and the real-only switch. Clear source and budget restrictions
+first. Statement controls, filenames and original entries are excluded.
+
+The fragment stays out of HTTP requests. Anyone who can read a copied URL,
+bookmark or synced browser history can read its filters. A link grants no
+access to files. Edits after opening a snapshot do not update that snapshot.
+
+## Date range
+
 The explorer's **From** and **Through** controls select an inclusive range of
 primary posting dates. Leave either side blank for an open-ended range, or leave
 both blank for all dates. Selecting the same date on both sides shows that day.
@@ -341,12 +364,12 @@ posting matching used by worker reports and visible register rows. Financial sca
 and exact sums remain in the worker. Query IDs, cancellation/yield points, debounce,
 on-demand details and virtualized result windows remain in place.
 
-Range state stays in memory. It is not written to URLs, application storage,
+Apart from explicitly generated bookmarks, ranges stay in memory. They are excluded from application storage,
 service-worker caches or journals, and changing it causes no network request.
 Saved filter names and configurations also stay in memory: no localStorage,
 sessionStorage, IndexedDB, URL serialization, downloads, or network sync is used.
 Offline app-shell caches contain no presets. There are no relative-to-today
-presets, shared/exported scopes, or hledger query-language compatibility claims. Calendar/date syntax in journal files is
+presets or hledger query-language compatibility claims. Calendar/date syntax in journal files is
 unchanged; see [posting dates](posting-dates.md) for source support.
 
 Tests cover inclusive boundaries, open ends, leap day and century rules, refunds,
@@ -386,8 +409,7 @@ The worker owns aggregation, credit-sign normalization and exact ranking. React
 receives account aggregates and the committed report's commodity label, so pending
 currency changes do not relabel an old income result. The native keyboard disclosure
 mounts no table rows when closed; an open table mounts at most 25 data rows. Paging
-bounds the DOM, not aggregate payload size or worker memory. No journal or view
-state is persisted or embedded in URLs.
+bounds the DOM, not aggregate payload size or worker memory. The income table disclosure and page number stay in memory.
 
 ## Currency labels while reports update
 
