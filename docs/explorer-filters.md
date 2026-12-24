@@ -454,3 +454,16 @@ For example, a 90 USD purchase followed by a separate 30 USD refund gives
 the payee 60 USD in net spending. The individual purchase still ranks at
 90 USD. If the refund falls outside the filter period, the payee total
 for that period is 90 USD.
+
+### Calendar
+
+The calendar starts on the latest month with a matching posting unless you
+have already selected a month. Opening Activity leaves the register and
+rankings at their existing scope. For example, with all dates selected the
+calendar shows one month while the lists still cover all dates.
+
+Choose a month to replace the date range or select a day to set **From**
+and **Through** together. Other filters stay in place. **Undo** restores the
+previous range in one step. Daily income and spending use the same account
+types and posting dates as Overview. A transfer can count as activity with
+zero income and spending.

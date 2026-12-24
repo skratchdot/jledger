@@ -125,3 +125,16 @@ ties follow register order, with the newest transaction date first and
 source order for equal dates. Payee ties follow the first matching expense
 transaction for each payee. See [Activity](explorer-filters.md#activity)
 for examples of split and refund handling.
+
+### Daily activity
+
+When activity is requested, `report.activity.calendar` contains the selected
+month or the latest month with a matching posting. With no matches and no
+selected month, the month is an empty string. Only dates with matches appear
+in `days`, so a response carries at most 31 daily summaries.
+
+Each day counts a transaction once even when several of its postings match.
+A transaction with postings on different dates can count on multiple days.
+For example, an expense dated January 31 with its cash counterpart dated
+February 1 adds spending on January 31 and a transaction with no spending on
+February 1. Daily counts therefore cannot be summed to get the register count.

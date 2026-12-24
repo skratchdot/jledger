@@ -10,8 +10,7 @@ export const destinations = {
   activity: {
     label: 'Activity',
     heading: 'Activity',
-    description:
-      'Find your largest purchases and see where you spend the most.',
+    description: 'Browse by posting date, payee or purchase.',
     path: 'M3 12h4l3-8 4 16 3-8h4',
   },
   finances: {
