@@ -9074,5 +9074,205 @@
   },
   "cost-imbalance-assignment": {
     "accepted": false
+  },
+  "implicit-first-cost": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ]
+  },
+  "implicit-reversed-cost": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "3"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "3"
+      }
+    ]
+  },
+  "implicit-split-cost": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "C",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "account": "C",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
+  },
+  "implicit-positive-cost": {
+    "accepted": false
+  },
+  "implicit-three-cost": {
+    "accepted": false
+  },
+  "implicit-multiple-cost": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "2"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "C",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "2"
+      },
+      {
+        "account": "C",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ]
+  },
+  "implicit-fine-cost": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "1"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "9999999999"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "C",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "1"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "9999999999"
+      },
+      {
+        "account": "C",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ]
+  },
+  "implicit-repeating-cost": {
+    "accepted": true
   }
 }

@@ -1202,7 +1202,8 @@ export function Explorer() {
                     {p.cost && (
                       <small>
                         {' '}
-                        · {p.cost.kind === 'unit'
+                        · {p.cost.inferred && 'inferred '}
+                        {p.cost.kind === 'unit'
                           ? 'unit cost'
                           : 'total cost'}{' '}
                         {formatAmount(p.cost.amount)}

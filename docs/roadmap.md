@@ -70,9 +70,10 @@ the [streaming parser](parser.md). Extract fields as needed for each feature.
 
 ### Next parser work
 
-1. **Implicit conversions.** Compare two-commodity exchanges against both
-   tools. Check sign, precision, multiple candidate postings and later
-   assertions before accepting a conversion. Keep ambiguous trades blocked.
+1. **Implicit conversions.** The exact two-commodity subset now has comparisons
+   for both posting orders, signed totals, split costs and an exact ten-place
+   rate. Investigate additional currencies with zero balances and interactions
+   with assignments. Keep inexact inferred rates blocked.
 2. **Selected-file includes.** Test quoted paths and glob order, collisions
    and cycles against a supplied file set. Keep expansion bounded and offline.
 3. **Rules and prices.** Capture automatic posting and periodic template

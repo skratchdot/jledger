@@ -99,6 +99,10 @@ describe('compatibility corpus v1 (captured hledger 1.52 / Ledger 3.3.2)', () =>
           .flatMap((t) => t.postings)
           .flatMap(({ amount, cost }, postingIndex) => {
             if (!cost) return [];
+            // hledger JSON exposes the resolved cost but does not distinguish
+            // an inferred annotation from an explicit one. Verify provenance
+            // separately using the source fixture's contract.
+            expect(cost.inferred ?? false).toBe(fixture.inferredCosts ?? false);
             const quantity =
               cost.kind === 'total' && compare(amount.quantity, '0') < 0
                 ? negate(cost.amount.quantity)

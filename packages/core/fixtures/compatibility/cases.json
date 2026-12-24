@@ -1954,5 +1954,63 @@
       "hledger": false,
       "ledger": false
     }
+  },
+  {
+    "id": "implicit-first-cost",
+    "supported": true,
+    "costs": true,
+    "inferredCosts": true
+  },
+  {
+    "id": "implicit-reversed-cost",
+    "supported": true,
+    "costs": true,
+    "inferredCosts": true
+  },
+  {
+    "id": "implicit-split-cost",
+    "supported": true,
+    "costs": true,
+    "inferredCosts": true
+  },
+  {
+    "id": "implicit-positive-cost",
+    "supported": false,
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": false
+    }
+  },
+  {
+    "id": "implicit-three-cost",
+    "supported": false,
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": false
+    }
+  },
+  {
+    "id": "implicit-multiple-cost",
+    "supported": true,
+    "referenceAcceptance": {
+      "hledger": true,
+      "ledger": true
+    },
+    "costs": true,
+    "inferredCosts": true
+  },
+  {
+    "id": "implicit-fine-cost",
+    "supported": true,
+    "costs": true,
+    "inferredCosts": true
+  },
+  {
+    "id": "implicit-repeating-cost",
+    "supported": false,
+    "referenceAcceptance": {
+      "hledger": true,
+      "ledger": true
+    }
   }
 ]

@@ -51,3 +51,19 @@ export function compare(a: string, b: string): -1 | 0 | 1 {
   const alignedRight = right * 10n ** BigInt(scale - rs);
   return alignedLeft < alignedRight ? -1 : alignedLeft > alignedRight ? 1 : 0;
 }
+
+/** hledger prints inferred unit prices at up to ten decimal places in
+ * the exchange corpus. Accept only exact ratios within that precision. */
+export function exactUnitPrice(total: string, units: string): string | null {
+  const [n, ns] = parts(total);
+  const [d, ds] = parts(units);
+  if (!d) return null;
+  const scale = 10;
+  const numerator = n * 10n ** BigInt(scale + ds);
+  const denominator = d * 10n ** BigInt(ns);
+  if (numerator % denominator) return null;
+  const price = numerator / denominator;
+  return formatDecimal(price < 0n ? -price : price, scale)
+    .replace(/0+$/, '')
+    .replace(/\.$/, '');
+}
