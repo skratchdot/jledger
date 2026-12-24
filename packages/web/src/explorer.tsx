@@ -497,6 +497,28 @@ export function Explorer() {
                   original units without market conversion.
                 </p>
               )}
+              {valid && !!summary.automaticRuleCount && (
+                <p className="muted">
+                  Automatic rules ({summary.automaticRuleCount}) are stored as
+                  metadata only. Their tags are not applied to transactions.
+                </p>
+              )}
+              {valid && !!summary.templateCount && (
+                <p className="muted">
+                  Scheduled templates ({summary.templateCount}) are excluded
+                  from recorded totals. No future transactions are generated.
+                </p>
+              )}
+              {valid && !!summary.roundedCostCount && (
+                <p className="muted">
+                  Balance checks rounded the total cost at the cash amount’s
+                  precision in {summary.roundedCostCount}{' '}
+                  {summary.roundedCostCount === 1
+                    ? 'transaction'
+                    : 'transactions'}
+                  . Unit prices and posting amounts are unchanged.
+                </p>
+              )}
               {valid && summary.hasWildcardIncludes && (
                 <p className="muted">
                   Wildcard includes match only selected files. Check that you

@@ -62,6 +62,9 @@ export interface Summary {
   diagnostics: Diagnostic[];
   diagnosticCount: number;
   transactionCount: number;
+  automaticRuleCount?: number;
+  templateCount?: number;
+  roundedCostCount?: number;
   priceCount?: number;
   hasWildcardIncludes?: boolean;
   hasVirtualPostings: boolean;
@@ -171,6 +174,10 @@ export class JournalEngine {
     const accounts = new AccountExplorer(hierarchy);
     const index = valid ? createReportIndex(journal) : undefined;
     const statementCommodities = new Set(index?.commodities);
+    const rules = journal.rules ?? [];
+    const automaticRuleCount = rules.filter(
+      (rule) => rule.kind === 'automatic-rule',
+    ).length;
     if (valid)
       for (const price of journal.prices)
         statementCommodities.add(price.amount.commodity);
@@ -183,6 +190,9 @@ export class JournalEngine {
       diagnostics: journal.diagnostics.slice(0, 200),
       diagnosticCount: journal.diagnostics.length,
       transactionCount: journal.transactions.length,
+      automaticRuleCount,
+      templateCount: rules.length - automaticRuleCount,
+      roundedCostCount: journal.roundedCostCount ?? 0,
       priceCount: journal.prices.length,
       hasWildcardIncludes: !!journal.hasWildcardIncludes,
       hasVirtualPostings: index?.hasVirtualPostings ?? false,

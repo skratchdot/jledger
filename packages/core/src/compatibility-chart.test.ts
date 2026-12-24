@@ -48,8 +48,6 @@ const decisions: Record<string, string> = {
     'Default hledger output omits a rule whose generated postings would be unbalanced.',
   'implicit-rounded-cost':
     'The inferred price needs eleven decimal places. Write the exact unit cost explicitly.',
-  'rounded-unit-cost':
-    'Three units at 0.3333 leave a 0.0001 USD residual. Use the agreed total cost.',
   'exchange-repeating-assignment':
     'The assigned cash delta implies a repeating split price. Write exact total costs.',
   'implicit-repeating-cost':
@@ -189,6 +187,18 @@ does not establish equal amounts or dates.
 | Feature | Cases | jledger | hledger 1.52 | Ledger 3.3.2 | Blocked | Ledger differences |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 ${rows.join('\n')}
+
+## Full example journals
+
+The [demo checks](conformance.md#full-example-journals) run separately from
+the counts above. Both pinned readers agree with jledger on the transaction
+and posting counts and every nonzero direct balance.
+
+<!-- prettier-ignore -->
+| Example | Transactions | Postings | Nonzero balances |
+| --- | ---: | ---: | ---: |
+| [hledger](../packages/examples/hledger-demo.journal) | 1,037 | 3,206 | 56 |
+| [Paisa](../packages/examples/paisa-demo.journal) | 2,333 | 4,666 | 21 |
 
 ## Optional declaration checks
 

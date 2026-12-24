@@ -77,3 +77,58 @@ it.each([
   expect(journal.diagnostics.length).toBeGreaterThan(0);
   expect(() => balances(journal)).toThrow('reports are disabled');
 });
+
+it('keeps a parenthesized label in a real account and matches its declaration', () => {
+  const account = 'expenses:reading:books/magazines:news stand (terminal)';
+  const result = parseJournal(
+    [
+      {
+        name: 'labels.journal',
+        text: `account ${account}
+account assets:cash
+2025-01-01 Reading
+  ${account}  3.25
+  assets:cash`,
+      },
+    ],
+    { strictAccounts: true },
+  );
+  expect(result.diagnostics).toEqual([]);
+  const [purchase, cash] = result.transactions[0]!.postings;
+  expect(purchase).toMatchObject({
+    account,
+    amount: { quantity: '3.25', commodity: '' },
+  });
+  expect(purchase).not.toHaveProperty('virtual');
+  expect(cash?.amount.quantity).toBe('-3.25');
+});
+
+it('distinguishes literal labels from outer virtual wrappers and scope prefixes', () => {
+  const result = parse(`apply account travel (work)
+2025-01-01 Trip
+  shop (north):books  1
+  cash
+  (memo (points))  2
+  [budget (books)]  3
+  [budget (other)]
+end apply account`);
+  expect(result.diagnostics).toEqual([]);
+  expect(
+    result.transactions[0]!.postings.map((p) => [p.account, p.virtual]),
+  ).toEqual([
+    ['travel (work):shop (north):books', undefined],
+    ['travel (work):cash', undefined],
+    ['travel (work):memo (points)', 'unbalanced'],
+    ['travel (work):budget (books)', 'balanced'],
+    ['travel (work):budget (other)', 'balanced'],
+  ]);
+});
+
+it.each(['shop (north', 'shop north)', 'shop )(north', 'shop (north:books)'])(
+  'rejects broken account labels in %s',
+  (name) => {
+    const journal = parse(`2025-01-01 Trip\n  ${name}  1\n  cash`);
+    expect(journal.diagnostics[0]?.code).toBe('account');
+    expect(() => balances(journal)).toThrow('reports are disabled');
+  },
+);

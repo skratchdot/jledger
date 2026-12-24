@@ -189,7 +189,10 @@ describe('exchange residuals', () => {
     ).toEqual(['1.5', undefined, '1.5']);
   });
   it.each([
-    'A  3 ABC @ 0.3333 USD\nB  -1.00 USD',
+    'A  3 ABC @ 0.3333 USD\nB  -1.0000 USD',
+    'A  1 ABC @ 1.00501 USD\nB  -1.00 USD',
+    'A  1 ABC @@ 1.004 USD\nB  -1.00 USD',
+    'A  1 ABC @ 1.004 USD\nB  -0.50 USD\nC  -0.50 USD',
     'A  1 ABC\nB  -1 USD\nC  2047 ABC',
     'A  2 ABC\nB  -1 USD\nC  -0.000000000000000001 GBP',
   ])('never drops a small residual or rounds a rate: %s', (input) => {
@@ -198,3 +201,24 @@ describe('exchange residuals', () => {
     expect(() => balances(journal)).toThrow('reports are disabled');
   });
 });
+
+it.each([
+  ['3', '0.3333', '-1.00'],
+  ['1', '1.005', '-1.00'],
+  ['-1', '1.005', '1.01'],
+  ['1', '9007199254740993.004', '-9007199254740993.00'],
+])(
+  'checks a unit cost against written settlement precision without changing amounts %s at %s',
+  (qty, rate, cash) => {
+    const journal = parse(`A  ${qty} ABC @ ${rate} USD\nB  ${cash} USD`);
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.roundedCostCount).toBe(1);
+    expect(journal.transactions[0]).toMatchObject({
+      roundedCost: true,
+      postings: [
+        { amount: { quantity: qty }, cost: { amount: { quantity: rate } } },
+        { amount: { quantity: cash } },
+      ],
+    });
+  },
+);
