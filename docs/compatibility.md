@@ -45,7 +45,7 @@ marked high-precision fixtures use exact CSV evidence beyond the JSON limit.
 | Balance assignments                                      | [Direct and inclusive assignments](#costs-and-assignments) in header-dated transactions, including priced counterparts                                                     |
 | [Virtual postings](#virtual-postings)                    | Parentheses exempt an amount from balancing. Brackets create a separate balancing group.                                                                                   |
 | Secondary dates                                          | [Transaction and posting metadata](posting-dates.md) visible in the inspector. Reports use primary dates.                                                                  |
-| Automatic/periodic transactions                          | Error                                                                                                                                                                      |
+| Automatic/periodic transactions                          | [Rule diagnostics](#automatic-and-periodic-rules) pause reports at the header                                                                                              |
 | Account aliases                                          | Segment prefixes and restricted slash-delimited patterns with optional anchors. See [account aliases](account-aliases.md)                                                  |
 | General regex aliases, apply blocks, expressions         | Error                                                                                                                                                                      |
 
@@ -281,3 +281,17 @@ quotes, uses a future price or fetches prices.
 
 Reports still show original units. Prices cannot balance transactions, affect
 assertions or introduce new choices in the spending currency selector.
+
+## Automatic and periodic rules
+
+A top-level `=` starts an automatic posting rule. A top-level `~` starts
+a periodic template. jledger preserves each block in the original source
+and pauses every report. Each header produces one diagnostic, even for a
+long indented body. Validation resumes at the next independent entry.
+
+For example, the [automatic fee](../packages/core/fixtures/compatibility/rule-automatic.journal)
+leaves a 10 USD purchase at 10 USD in hledger’s default report but increases
+the cash outflow to 11 USD in Ledger. To inspect actuals with jledger, use
+a separate journal containing the intended explicit postings. Keep planned
+rent and other [periodic amounts](../packages/core/fixtures/compatibility/rule-monthly.journal)
+separate from recorded activity. jledger never edits the source.

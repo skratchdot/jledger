@@ -8,6 +8,8 @@ export type SyntaxKind =
   | 'block-comment-start'
   | 'block-comment-body'
   | 'block-comment-end'
+  | 'automatic-rule'
+  | 'periodic-rule'
   | 'transaction'
   | 'posting'
   | 'directive'
@@ -70,6 +72,8 @@ export function* scanJournalLines(
     } else if (!body.trim()) kind = 'blank';
     else if (/^\s*[;#]/.test(body)) kind = 'comment';
     else if (/^\s/.test(body)) kind = 'posting';
+    else if (body.startsWith('=')) kind = 'automatic-rule';
+    else if (body.startsWith('~')) kind = 'periodic-rule';
     else if (transactionHeader.test(body.split(';', 1)[0]!.trimEnd()))
       kind = 'transaction';
     else if (directiveStart.test(body)) kind = 'directive';

@@ -16,6 +16,7 @@ does not establish equal amounts or dates.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Virtual postings | 15 | 11 | 11 | 10 | 2 | 0 |
 | Payees and tags | 15 | 13 | 13 | 13 | 0 | 0 |
+| Automatic and periodic rules | 4 | 0 | 3 | 2 | 3 | 0 |
 | Market prices | 8 | 6 | 6 | 5 | 0 | 0 |
 | Costs | 18 | 13 | 14 | 14 | 1 | 1 |
 | Balance assignments | 21 | 20 | 20 | 7 | 0 | 0 |
@@ -32,7 +33,7 @@ does not establish equal amounts or dates.
 | Posting status | 7 | 7 | 7 | 7 | 0 | 0 |
 | Zero balances | 16 | 15 | 15 | 13 | 0 | 0 |
 | Basic transactions | 4 | 3 | 3 | 3 | 0 | 0 |
-| Total | 333 | 275 | 280 | 217 | 14 | 42 |
+| Total | 337 | 275 | 283 | 219 | 17 | 42 |
 
 ## Blocked examples
 
@@ -44,6 +45,9 @@ also tracks features outside this corpus.
 | --- | --- | --- | --- |
 | Virtual postings | [virtual-cross-group](../packages/core/fixtures/compatibility/virtual-cross-group.journal) | Ledger | Ledger allows real and bracketed amounts to cancel each other. hledger balances them separately. |
 | Virtual postings | [virtual-unbalanced](../packages/core/fixtures/compatibility/virtual-unbalanced.journal) | Ledger | Ledger uses the real counterpart to cover a bracketed shortfall. hledger rejects the shortfall. |
+| Automatic and periodic rules | [rule-automatic](../packages/core/fixtures/compatibility/rule-automatic.journal) | Both | Ledger applies the fee by default. hledger requires automatic postings to be enabled. |
+| Automatic and periodic rules | [rule-monthly](../packages/core/fixtures/compatibility/rule-monthly.journal) | Both | Scheduled rent requires an explicit projection period and separate reporting. |
+| Automatic and periodic rules | [rule-invalid-automatic](../packages/core/fixtures/compatibility/rule-invalid-automatic.journal) | hledger | Default hledger output omits a rule whose generated postings would be unbalanced. |
 | Costs | [implicit-repeating-cost](../packages/core/fixtures/compatibility/implicit-repeating-cost.journal) | Both | Rounding required. Specify an exact total cost for each priced posting. |
 | Assertions | [inclusive-total-child-extra](../packages/core/fixtures/compatibility/inclusive-total-child-extra.journal) | hledger | Strict check. A child holds an extra currency that hledger overlooks. |
 | Posting dates | [posting-partial-invalid-leap](../packages/core/fixtures/compatibility/posting-partial-invalid-leap.journal) | Ledger | Invalid date. The transaction year has no February 29. |

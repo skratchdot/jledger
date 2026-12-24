@@ -77,9 +77,9 @@ the [streaming parser](parser.md). Extract fields as needed for each feature.
 2. **Selected-file includes.** Component wildcards now expand in source order
    within the selected bundle. Quoted patterns remain errors in both pinned
    tools. Review recursive patterns and explicit entry points separately.
-3. **Rules and prices.** Capture automatic posting and periodic template
-   examples separately from ordinary transactions. Distinguish recorded
-   activity from projections. Direct [journal prices](compatibility.md#market-prices)
+3. **Rules and prices.** Automatic postings and periodic templates have
+   separate diagnostics and pinned default report comparisons. Keep rule
+   execution and forecasts outside the recorded-journal milestone. Direct [journal prices](compatibility.md#market-prices)
    now retain dates and original units. Test missing prices and direct quote
    selection before building valuation reports.
 

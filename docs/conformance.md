@@ -520,3 +520,13 @@ and malformed price examples.
 A daily hledger valuation probe with 5 EUR and two same-day quotes of
 2 USD at 21:30 and 3 USD at 09:00 in that source order yields 15 USD.
 The corresponding unit test checks that the second quote wins.
+
+## Automatic and periodic rules
+
+The harness captures default posting lists and direct balances for accepted
+rule samples even though jledger rejects these files. The fixed fee produces
+a cash balance of −10 USD in hledger and −11 USD in Ledger. A separate
+hledger `--auto` probe applies the fee and rejects the unbalanced variant.
+Both default reports omit scheduled monthly rent. The malformed period
+is rejected by both tools. The harness keeps these examples out of the
+supported posting-parity count.
