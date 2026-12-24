@@ -9,6 +9,7 @@ import {
 } from '@jledger/core';
 import demo from '@jledger/examples/demo.journal?raw';
 import { chartPercentages } from './chart-scale';
+import { ActivityCalendar } from './components/activity-calendar';
 import { Activity } from './components/activity';
 import {
   destinations,
@@ -1024,12 +1025,29 @@ export function Explorer() {
                           </section>
                         </>
                       ) : view === 'activity' ? (
-                        <Activity
-                          report={report}
-                          busy={busy}
-                          onPayee={(payee) => history.change({ payee })}
-                          onInspect={engine.inspect}
-                        />
+                        <>
+                          <ActivityCalendar
+                            report={report}
+                            busy={busy}
+                            months={months}
+                            filters={filters}
+                            onMonth={selectMonth}
+                            onDay={(date) => {
+                              history.change({
+                                month: '',
+                                dateFrom: date,
+                                dateTo: date,
+                              });
+                              setSelected(null);
+                            }}
+                          />
+                          <Activity
+                            report={report}
+                            busy={busy}
+                            onPayee={(payee) => history.change({ payee })}
+                            onInspect={engine.inspect}
+                          />
+                        </>
                       ) : (
                         <section className="panel accounts-panel">
                           <div className="section-title">

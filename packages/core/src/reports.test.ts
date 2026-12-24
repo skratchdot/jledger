@@ -286,6 +286,13 @@ it('ranks only current matching expense splits and retains header dates', async 
     { activity: true },
   );
   expect(result?.report.activity).toEqual({
+    calendar: {
+      month: '2024-02',
+      days: [
+        { date: '2024-02-01', income: '0', spending: '2.00', count: 1 },
+        { date: '2024-02-23', income: '0', spending: '-0.10', count: 1 },
+      ],
+    },
     payees: [{ name: 'Store', count: 1, spending: '2.00' }],
     purchases: [
       {
@@ -321,6 +328,15 @@ it('nets refunds by payee, counts a split once, and keeps unnamed purchases', as
     activity: true,
   });
   expect(result?.report.activity).toEqual({
+    calendar: {
+      month: '2024-01',
+      days: ['5.00', '-1.00', '2', '-3'].map((spending, i) => ({
+        date: '2024-01-0' + (i + 1),
+        income: '0',
+        spending,
+        count: 1,
+      })),
+    },
     payees: [{ name: 'sToRe', count: 2, spending: '4.00' }],
     purchases: [
       {
@@ -349,4 +365,45 @@ it('bounds both rankings to ten, ordering exactly and resolving ties by register
   expect(result?.report.activity?.payees.map((p) => p.name)).toEqual(
     ids.map((i) => 'P' + i),
   );
+});
+
+it('resets to the latest matching effective month and counts each transaction once per day', async () => {
+  const ledger = createReportIndex(
+    parseJournal([
+      {
+        name: 'dates',
+        text: `2024-01-31 Late
+  expenses:food  10 USD
+  assets:cash
+2024-01-01 Split
+  expenses:food  3.00 USD  ; date:2/1
+  expenses:tax  1 USD  ; date:2/2
+  income:wages  -5.01 USD  ; date:2/1
+  assets:cash
+  (expenses:travel)  1 USD  ; date:3/1
+2024-01-01 Refund
+  expenses:food  -0.01 USD  ; date:2/1
+  assets:cash`,
+      },
+    ]),
+  );
+  const calendar = async (filters: Partial<ReportQuery>) =>
+    (await ledger.query({ ...defaults, ...filters }, { activity: true }))
+      ?.report.activity?.calendar;
+  expect(await calendar({ realOnly: true })).toEqual({
+    month: '2024-02',
+    days: [
+      { date: '2024-02-01', income: '5.01', spending: '2.99', count: 2 },
+      { date: '2024-02-02', income: '0', spending: '1', count: 1 },
+    ],
+  });
+  expect(await calendar({})).toEqual({
+    month: '2024-03',
+    days: [{ date: '2024-03-01', income: '0', spending: '1', count: 1 }],
+  });
+  expect(await calendar({ month: '2024-04' })).toEqual({
+    month: '2024-04',
+    days: [],
+  });
+  expect(await calendar({ query: 'unknown' })).toEqual({ month: '', days: [] });
 });

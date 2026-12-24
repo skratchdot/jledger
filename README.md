@@ -124,7 +124,7 @@ installation is a later milestone.
 - [Market prices](docs/compatibility.md#market-prices) support direct, dated
   lookup in core. [Finances](docs/reporting.md#finances-in-the-explorer) shows monthly cash flow, closing balances and
   net assets. Income and spending stay in original units.
-- [Activity](docs/explorer-filters.md#activity) ranks payees and purchases by net spending. Select a payee to filter the register or a purchase to inspect the source.
+- [Activity](docs/explorer-filters.md#activity) shows a posting calendar and ranks payees and purchases by net spending. Select a payee to filter the register or a purchase to inspect the source.
 - Interactive expense categories and monthly charts, plus inclusive [date ranges](docs/explorer-filters.md), status, commodity,
   account, and text filters. [More filters](docs/explorer-filters.md#more-filters) adds payee, description, source file,
   account exclusions, exact amount bounds and tags. [Posting status](docs/posting-status.md) overrides

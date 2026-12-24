@@ -38,7 +38,15 @@ export interface PeriodComparison {
   spendingChange: string;
   countChange: number;
 }
+interface ActivityDay {
+  date: string;
+  income: string;
+  spending: string;
+  count: number;
+}
+
 export interface Activity {
+  calendar: { month: string; days: ActivityDay[] };
   payees: { name: string; spending: string; count: number }[];
   purchases: {
     id: number;
@@ -174,9 +182,15 @@ export function createReportIndex(journal: Journal) {
       monthly = new Map<string, string>(),
       monthlyIncome = new Map<string, string>();
     const activity: Activity | undefined = control.activity
-      ? { payees: [], purchases: [] }
+      ? {
+          payees: [],
+          purchases: [],
+          calendar: { month: filters.month, days: [] },
+        }
       : undefined;
     const payees = activity && new Map<string, Activity['payees'][number]>();
+    const days =
+      activity && new Map<string, ActivityDay & { lastId: number }>();
     let income = '0',
       spending = '0';
     const previous = previousPeriodFilters(filters);
@@ -219,6 +233,31 @@ export function createReportIndex(journal: Journal) {
             previousIncome = add(previousIncome, p.amount.quantity);
         }
         if (!inCurrent) continue;
+        if (activity && days) {
+          const date = effectivePostingDate(p, t.date);
+          const month = date.slice(0, 7);
+          const calendar = activity.calendar;
+          // Posting dates can move forward even in descending header order.
+          if (month > calendar.month) {
+            days.clear();
+            calendar.month = month;
+          }
+          if (month === calendar.month) {
+            let day = days.get(date);
+            if (!day) {
+              day = { date, income: '0', spending: '0', count: 0, lastId: -1 };
+              days.set(date, day);
+            }
+            if (day.lastId !== entry.id) {
+              day.lastId = entry.id;
+              day.count++;
+            }
+            if (type === 'X')
+              day.spending = add(day.spending, p.amount.quantity);
+            if (matchesAccountType(type, 'R'))
+              day.income = add(day.income, negate(p.amount.quantity));
+          }
+        }
         if (type === 'X') {
           if (activity)
             transactionSpend = add(transactionSpend ?? '0', p.amount.quantity);
@@ -268,7 +307,16 @@ export function createReportIndex(journal: Journal) {
     }
     if (control.cancelled?.()) return null;
 
-    if (activity && payees) {
+    if (activity && payees && days) {
+      activity.calendar.days = Array.from(
+        days.values(),
+        ({ date, income, spending, count }) => ({
+          date,
+          income,
+          spending,
+          count,
+        }),
+      ).sort((a, b) => a.date.localeCompare(b.date));
       let scanned = 0;
       for (const group of payees.values()) {
         if (++scanned % 8192 === 0) {
