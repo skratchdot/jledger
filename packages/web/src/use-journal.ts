@@ -156,7 +156,8 @@ export function useJournal(
           setLoading(false);
           setImportProgress(null);
           if (data.id === latestLoad.current) setAccountBusy(false);
-          if (data.code !== 'date-range') setMessage(data.message);
+          if (data.code !== 'date-range' && data.code !== 'amount-range')
+            setMessage(data.message);
           setReport(emptyReport);
           setWindow({ start: 0, rows: [] });
           setDetail(null);
@@ -258,16 +259,6 @@ export function useJournal(
       end: accountRange.end,
     });
   }, [accountView.id, accountRange.start, accountRange.end, loading, post]);
-  const {
-    query,
-    month,
-    dateFrom,
-    dateTo,
-    account,
-    commodity,
-    status,
-    realOnly = false,
-  } = filters;
   useEffect(() => {
     if (!revision || loading) return;
     const id = ++sequence.current;
@@ -279,35 +270,16 @@ export function useJournal(
           type: 'query',
           id,
           filters: {
-            query,
-            month,
-            dateFrom,
-            dateTo,
-            account,
-            commodity: summary.commodities.includes(commodity)
-              ? commodity
+            ...filters,
+            commodity: summary.commodities.includes(filters.commodity)
+              ? filters.commodity
               : (summary.commodities[0] ?? ''),
-            status,
-            realOnly,
           },
         }),
       100,
     );
     return () => clearTimeout(timer);
-  }, [
-    revision,
-    loading,
-    query,
-    month,
-    dateFrom,
-    dateTo,
-    account,
-    commodity,
-    status,
-    realOnly,
-    post,
-    summary.commodities,
-  ]);
+  }, [revision, loading, filters, post, summary.commodities]);
   useEffect(() => {
     if (reportId && reportId === latestQuery.current)
       post({ type: 'rows', id: reportId, start: range.start, end: range.end });

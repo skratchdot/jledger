@@ -6,6 +6,8 @@ import {
 } from './account-view';
 import {
   accountHierarchy,
+  amountRangeError,
+  InvalidAmountRangeError,
   financialStatements,
   type StatementUnit,
   type Position,
@@ -60,14 +62,19 @@ export interface Summary {
   months: string[];
 }
 export type { Report, PeriodComparison } from '@jledger/core';
-export interface Row extends Transaction {
+interface IdentifiedTransaction extends Transaction {
   id: number;
+}
+export interface Row extends IdentifiedTransaction {
+  /** Original source indices of the three matching postings shown in the register. */
+  matchingPostingIndices: number[];
+  matchingPostingCount: number;
 }
 interface DetailTag extends Tag {
   postingIndex?: number;
   inherited?: boolean;
 }
-export interface Detail extends Row {
+export interface Detail extends IdentifiedTransaction {
   detailTags: DetailTag[];
   tagsTruncated: boolean;
   descriptionParts?: ReturnType<typeof splitDescription>;
@@ -78,8 +85,12 @@ const MAX_DETAIL_TAGS = 50;
 
 // Keep both explicit and inherited tags out of register windows. Never strip
 // tags from the worker's underlying journal when preparing a message.
-function registerRow(transaction: Transaction, id: number): Row {
-  const row = { ...transaction, id };
+function registerRow(
+  transaction: Transaction,
+  id: number,
+  postings = transaction.postings,
+): IdentifiedTransaction {
+  const row = { ...transaction, id, postings };
   delete row.tags;
   if (row.postings.some((p) => p.tags)) {
     row.postings = row.postings.map((p) => {
@@ -109,6 +120,8 @@ export class JournalEngine {
   private resolveTags: ReturnType<typeof createPostingTagResolver> | undefined;
   private index: ReturnType<typeof createReportIndex> | undefined;
   private matches: number[] = [];
+  private matchFilters: Filters | undefined;
+  private queryRevision = 0;
   // Retain one selected unit in the worker so paging does not rescan the journal.
   private statementCache:
     | {
@@ -172,6 +185,7 @@ export class JournalEngine {
     this.resolveTags = undefined;
     this.index = index;
     this.matches = [];
+    this.matchFilters = undefined;
     this.summary = summary;
     return summary;
   }
@@ -239,10 +253,14 @@ export class JournalEngine {
     filters: Filters,
     cancelled = () => false,
   ): Promise<Report | null> {
+    const revision = ++this.queryRevision;
     const invalidRange = dateRangeError(filters.dateFrom, filters.dateTo);
-    if (invalidRange) {
+    const invalidAmount = amountRangeError(filters.minimum, filters.maximum);
+    if (invalidRange || invalidAmount) {
       this.matches = [];
-      throw new InvalidDateRangeError(invalidRange);
+      this.matchFilters = undefined;
+      if (invalidRange) throw new InvalidDateRangeError(invalidRange);
+      throw new InvalidAmountRangeError(invalidAmount);
     }
     const index = this.index;
     if (!index)
@@ -257,19 +275,38 @@ export class JournalEngine {
         monthlyIncome: [],
         monthlySurplus: [],
       };
-    const result = await index.query(filters, {
-      cancelled,
+    const snapshot = { ...filters, tag: filters.tag && { ...filters.tag } };
+    const stale = () =>
+      cancelled() || revision !== this.queryRevision || index !== this.index;
+    const result = await index.query(snapshot, {
+      cancelled: stale,
       yieldControl: pause,
     });
-    if (!result || index !== this.index || cancelled()) return null;
+    if (!result || stale()) return null;
+    this.matchFilters = snapshot;
     this.matches = result.matches;
     return result.report;
   }
 
   rows(start: number, end: number): Row[] {
+    const filters = this.matchFilters;
+    const index = this.index;
+    if (!filters || !index) return [];
     return this.matches
       .slice(Math.max(0, start), Math.max(0, end))
-      .map((id) => registerRow(this.journal.transactions[id]!, id));
+      .map((id) => {
+        const tx = this.journal.transactions[id]!;
+        const { indices, count } = index.postingPreview(id, filters, 3);
+        return {
+          ...registerRow(
+            tx,
+            id,
+            indices.map((i) => tx.postings[i]!),
+          ),
+          matchingPostingIndices: indices,
+          matchingPostingCount: count,
+        };
+      });
   }
   detail(id: number): Detail | null {
     const t = this.journal.transactions[id];

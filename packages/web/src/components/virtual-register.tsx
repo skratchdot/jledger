@@ -2,7 +2,6 @@ import { useEffect, useId, useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { formatAmount } from '@jledger/core';
 import type { Row } from '../journal-engine';
-import { matchesPosting } from '../report-filters';
 import { Button } from './ui/button';
 
 export function VirtualRegister({
@@ -10,13 +9,6 @@ export function VirtualRegister({
   busy,
   window,
   filterKey,
-  currency,
-  account,
-  month,
-  dateFrom,
-  dateTo,
-  status,
-  realOnly = false,
   onRange,
   onAccount,
   onInspect,
@@ -25,26 +17,10 @@ export function VirtualRegister({
   busy: boolean;
   window: { start: number; rows: Row[] };
   filterKey: string;
-  currency: string;
-  account: string;
-  month: string;
-  dateFrom: string;
-  dateTo: string;
-  status: string;
-  realOnly?: boolean;
   onRange: (range: { start: number; end: number }) => void;
   onAccount: (name: string) => void;
   onInspect: (id: number) => void;
 }) {
-  const filters = {
-    commodity: currency,
-    account,
-    month,
-    dateFrom,
-    dateTo,
-    status,
-    realOnly,
-  };
   const registerId = useId();
   const scroll = useRef<HTMLDivElement>(null);
   const virtualizer = useVirtualizer({
@@ -144,9 +120,7 @@ export function VirtualRegister({
                     </td>
                   </tr>
                 );
-              const postings = tx.postings.filter((p) =>
-                matchesPosting(p, tx.date, filters, tx.status),
-              );
+              const { postings, matchingPostingCount } = tx;
               return (
                 <tr
                   role="row"
@@ -189,7 +163,7 @@ export function VirtualRegister({
                     </small>
                   </td>
                   <td role="cell">
-                    {postings.slice(0, 3).map((p, i) => (
+                    {postings.map((p, i) => (
                       <button
                         key={i}
                         className="account-chip"
@@ -199,14 +173,15 @@ export function VirtualRegister({
                         {p.account}
                       </button>
                     ))}
-                    {postings.length > 3 && (
+                    {matchingPostingCount > postings.length && (
                       <small className="muted">
-                        +{postings.length - 3} more in details
+                        +{matchingPostingCount - postings.length} more in
+                        details
                       </small>
                     )}
                   </td>
                   <td role="cell" className="posting-amounts">
-                    {postings.slice(0, 3).map((p, i) => (
+                    {postings.map((p, i) => (
                       <div key={i}>
                         {formatAmount(p.amount)}
                         {p.date && <small> posted {p.date}</small>}

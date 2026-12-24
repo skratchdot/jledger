@@ -1012,6 +1012,8 @@ export {
   type PeriodComparison,
 } from './reports.js';
 export {
+  amountRangeError,
+  InvalidAmountRangeError,
   dateRangeError,
   InvalidDateRangeError,
   monthBounds,

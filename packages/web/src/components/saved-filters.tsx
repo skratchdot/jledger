@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { sameFilters } from '../filter-history';
+import { sameFilters, snapshotFilters } from '../filter-history';
 import type { Filters } from '../report-filters';
 import { Button } from './ui/button';
 
@@ -51,7 +51,7 @@ export function SavedFilters({
     const entry = {
       id: ++nextId.current,
       name: label,
-      filters: { ...filters, realOnly: filters.realOnly ?? false },
+      filters: snapshotFilters(filters),
     };
     setSaved((previous) => [...previous, entry]);
     setName('');
@@ -98,8 +98,8 @@ export function SavedFilters({
       )}
       {invalidRange && (
         <p className="muted">
-          Correct the date range before saving. You can still apply a saved
-          filter.
+          Correct the date or amount range before saving. You can still apply a
+          saved filter.
         </p>
       )}
       {atLimit && (

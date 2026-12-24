@@ -1,6 +1,7 @@
 import { commodityLabel } from './commodity-label';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  amountRangeError,
   ACCOUNT_TYPE_LABELS,
   effectivePostingStatus,
   formatAmount,
@@ -10,7 +11,14 @@ import demo from '@jledger/examples/demo.journal?raw';
 import { chartPercentages } from './chart-scale';
 import { Finances } from './finances';
 import { useJournal } from './use-journal';
-import { useFilterHistory } from './filter-history';
+import { AdvancedFilters } from './components/advanced-filters';
+import {
+  emptyAdvancedFilters,
+  snapshotFilters,
+  hasAdvancedFilters,
+  clearAdvancedFilter,
+  useFilterHistory,
+} from './filter-history';
 import { dateRangeError, monthBounds, type Filters } from './report-filters';
 import { ActiveFilters, type FilterChip } from './components/active-filters';
 import { SavedFilters } from './components/saved-filters';
@@ -70,6 +78,8 @@ export function Explorer() {
     [],
   );
   const invalidDateRange = dateRangeError(dateFrom, dateTo);
+  const amountError = amountRangeError(filters.minimum, filters.maximum);
+  const invalidRange = invalidDateRange || amountError;
   const engine = useJournal(filters, range, accountRange, includeSubaccounts);
   const {
     summary,
@@ -127,6 +137,7 @@ export function Explorer() {
   const folderInput = useRef<HTMLInputElement>(null);
   function resetFilters() {
     history.change({
+      ...emptyAdvancedFilters,
       query: '',
       account: '',
       month: '',
@@ -138,7 +149,7 @@ export function Explorer() {
     setSelected(null);
   }
   function applyFilters(next: Filters) {
-    history.change({ ...next, realOnly: next.realOnly ?? false });
+    history.change(snapshotFilters(next));
     setSelected(null);
   }
   function clearFilter(filter: FilterChip) {
@@ -152,10 +163,10 @@ export function Explorer() {
     } else if (filter === 'status') {
       setStatus('all');
       statusInput.current?.focus();
-    } else {
+    } else if (filter === 'dates') {
       selectMonth('');
       fromDateInput.current?.focus();
-    }
+    } else history.change(clearAdvancedFilter(filter));
     setSelected(null);
   }
   function selectMonth(next: string) {
@@ -199,6 +210,7 @@ export function Explorer() {
       const before = importFilters.current;
       const nextFilters = {
         ...filters,
+        ...emptyAdvancedFilters,
         query: query === before.query ? '' : query,
         account: account === before.account ? '' : account,
         month: month === before.month ? '' : month,
@@ -411,7 +423,7 @@ export function Explorer() {
               </div>
             )
           )}
-          {message && !invalidDateRange && (
+          {message && !invalidRange && (
             <div className="notice" role="alert">
               {message}
             </div>
@@ -662,7 +674,8 @@ export function Explorer() {
                         Real postings only
                       </label>
                     )}
-                    {(realOnly ||
+                    {(hasAdvancedFilters(filters) ||
+                      realOnly ||
                       query ||
                       month ||
                       dateFrom ||
@@ -674,6 +687,13 @@ export function Explorer() {
                       </Button>
                     )}
                   </section>
+                  <AdvancedFilters
+                    key={journalRevision}
+                    amountError={amountError}
+                    filters={filters}
+                    sources={summary.names}
+                    onChange={history.change}
+                  />
                   <p id="date-range-help" className="date-range-help">
                     From and Through include both boundary dates. Filters use
                     posting dates. Choose a month shortcut to compare with the
@@ -721,16 +741,17 @@ export function Explorer() {
                     key={journalRevision}
                     filters={{ ...filters, commodity: currency }}
                     busy={busy}
-                    invalidRange={Boolean(invalidDateRange)}
+                    invalidRange={Boolean(invalidRange)}
                     onApply={applyFilters}
                   />
-                  {invalidDateRange ? (
-                    <section
-                      className="panel date-range-error"
-                      id="date-range-error"
-                      role="alert"
-                    >
-                      {invalidDateRange}
+                  {invalidRange ? (
+                    <section className="panel date-range-error" role="alert">
+                      {invalidDateRange && (
+                        <p id="date-range-error">{invalidDateRange}</p>
+                      )}
+                      {amountError && (
+                        <p id="amount-range-error">{amountError}</p>
+                      )}
                     </section>
                   ) : (
                     <>
@@ -1161,17 +1182,10 @@ export function Explorer() {
                           <span>Newest first · select to inspect</span>
                         </div>
                         <VirtualRegister
-                          realOnly={realOnly}
                           busy={busy}
-                          status={status}
                           count={report.count}
                           window={engine.window}
                           filterKey={JSON.stringify(filters)}
-                          currency={currency}
-                          month={month}
-                          dateFrom={dateFrom}
-                          dateTo={dateTo}
-                          account={account}
                           onRange={setRange}
                           onAccount={setAccount}
                           onInspect={engine.inspect}
@@ -1201,7 +1215,7 @@ export function Explorer() {
           </footer>
         </div>
       </main>
-      {selected && !invalidDateRange && (
+      {selected && !invalidRange && (
         <dialog
           className="detail panel"
           aria-label="Transaction details"

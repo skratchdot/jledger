@@ -56,9 +56,10 @@ Income displays with the revenue account sign reversed.
 
 The optional second argument accepts `yieldControl` and `cancelled` callbacks.
 Cancellation returns `null`. Replacing the journal discards the previous
-index, including pending results. The optional structured filters are
-available in core. The current visual controls expose the original seven
-fields described in [explorer filters](explorer-filters.md).
+index, including pending results. The [More filters panel](explorer-filters.md#more-filters)
+uses the same posting criteria as the worker’s register preview. Each row
+contains up to three matching postings. Inspect a transaction to see all
+of its postings, including those outside the selected scope.
 
 ## Balance sheet, cash movement and net assets
 

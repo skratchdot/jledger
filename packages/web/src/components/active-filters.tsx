@@ -1,8 +1,15 @@
 import { commodityLabel } from '../commodity-label';
+import type { AdvancedFilterChip } from '../filter-history';
 import type { Filters } from '../report-filters';
 import { Button } from './ui/button';
 
-export type FilterChip = 'query' | 'account' | 'dates' | 'status' | 'realOnly';
+export type FilterChip =
+  | 'query'
+  | 'account'
+  | 'dates'
+  | 'status'
+  | 'realOnly'
+  | AdvancedFilterChip;
 const statusNames: Record<string, string> = {
   '*': 'Cleared',
   '!': 'Pending',
@@ -50,6 +57,43 @@ export function ActiveFilters({
       label: 'Real postings only',
       action: 'Clear real-only filter',
     });
+  for (const [key, title] of [
+    ['payee', 'Payee'],
+    ['description', 'Description'],
+    ['source', 'Source file'],
+    ['excludeAccount', 'Exclude account'],
+  ] as const) {
+    if (filters[key])
+      chips.push({
+        key,
+        label: title + ': ' + filters[key],
+        action: 'Clear ' + title.toLowerCase() + ' filter',
+      });
+  }
+  if (filters.minimum || filters.maximum) {
+    const label =
+      filters.minimum && filters.maximum
+        ? filters.minimum + ' to ' + filters.maximum
+        : filters.minimum
+          ? '≥ ' + filters.minimum
+          : '≤ ' + filters.maximum;
+    chips.push({
+      key: 'amount',
+      label: 'Amount: ' + label,
+      action: 'Clear amount filter',
+    });
+  }
+  if (filters.tag) {
+    const value = filters.tag.value;
+    chips.push({
+      key: 'tag',
+      label:
+        'Tag: ' +
+        filters.tag.name +
+        (value === undefined ? '' : ' = ' + (value || '(empty)')),
+      action: 'Clear tag filter',
+    });
+  }
   return (
     <ul className="filter-chips" aria-label="Active filters">
       <li>
