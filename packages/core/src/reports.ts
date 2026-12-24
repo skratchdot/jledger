@@ -121,14 +121,17 @@ export function createReportIndex(journal: Journal) {
         journal.transactions[a.id]!.date,
       ),
     );
-  const commodities = new Set<string>(),
+  const latestPostingDates = new Map<string, string>(),
     months = new Set<string>();
   let hasVirtualPostings = false;
   for (const transaction of journal.transactions)
     for (const posting of transaction.postings) {
       if (posting.virtual) hasVirtualPostings = true;
-      commodities.add(posting.amount.commodity);
-      months.add(effectivePostingDate(posting, transaction.date).slice(0, 7));
+      const { commodity } = posting.amount;
+      const date = effectivePostingDate(posting, transaction.date);
+      if (date > (latestPostingDates.get(commodity) ?? ''))
+        latestPostingDates.set(commodity, date);
+      months.add(date.slice(0, 7));
     }
 
   const availableMonths = [...months].sort();
@@ -387,7 +390,8 @@ export function createReportIndex(journal: Journal) {
     postingPreview,
     classify,
     months: availableMonths,
-    commodities: [...commodities].sort(),
+    commodities: [...latestPostingDates.keys()].sort(),
+    latestPostingDates,
     hasVirtualPostings,
   };
 }

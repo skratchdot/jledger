@@ -9,6 +9,7 @@ import {
 } from '@jledger/core';
 import demo from '@jledger/examples/demo.journal?raw';
 import { chartPercentages } from './chart-scale';
+import { JournalPeriods } from './components/journal-periods';
 import { ActivityCalendar } from './components/activity-calendar';
 import { Activity } from './components/activity';
 import {
@@ -113,6 +114,7 @@ export function Explorer() {
   const currency = commodities.includes(commodity)
     ? commodity
     : (commodities[0] ?? '');
+  const latestDate = summary.latestPostingDates?.get(currency);
   const reportCurrency = report.commodity;
   const accountMatches = engine.accountView.matchCount;
   const accountAncestors = engine.accountView.count - accountMatches;
@@ -670,6 +672,17 @@ export function Explorer() {
                       </Button>
                     )}
                   </section>
+                  {latestDate && (
+                    <JournalPeriods
+                      latestDate={latestDate}
+                      commodity={currency}
+                      filters={filters}
+                      onSelect={(period) => {
+                        history.change(period);
+                        setSelected(null);
+                      }}
+                    />
+                  )}
                   <AdvancedFilters
                     key={journalRevision}
                     amountError={amountError}
