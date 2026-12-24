@@ -32,6 +32,10 @@ const families: [string, RegExp][] = [
 ];
 
 const decisions: Record<string, string> = {
+  'dated-dependent-assignment':
+    'The February 1 assignment would count a February 2 expense. Use explicit amounts.',
+  'dated-target-assignment':
+    'An assignment target must use its transaction date. Remove the posting date.',
   'account-local-alias':
     'Ledger rewrites food to expenses:food. hledger keeps food. Use a top-level alias.',
   'account-local-assert':

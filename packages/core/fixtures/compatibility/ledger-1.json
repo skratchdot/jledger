@@ -10496,5 +10496,148 @@
   },
   "include-reader-glob": {
     "accepted": false
+  },
+  "dated-counterpart-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-31",
+        "description": "Meal",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "date": "2025-02-02",
+        "description": "Meal",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "5"
+      }
+    ]
+  },
+  "dated-explicit-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-31",
+        "description": "Meal",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "date": "2025-02-02",
+        "description": "Meal",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "5"
+      }
+    ]
+  },
+  "dated-dependent-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-31",
+        "description": "Meal",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "date": "2025-02-01",
+        "description": "Count",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-02-01",
+        "description": "Count",
+        "account": "equity",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "date": "2025-02-02",
+        "description": "Meal",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "account": "equity",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "10"
+      }
+    ]
+  },
+  "dated-target-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-31",
+        "description": "Meal",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-02-02",
+        "description": "Meal",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "5"
+      }
+    ]
   }
 }

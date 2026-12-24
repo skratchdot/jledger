@@ -106,6 +106,31 @@ Parsing, date matching, assertion validation, and chart totals remain in the wor
 Only visible rows and on-demand details cross to the UI. Ordinary postings omit the
 optional date field; core's `effectivePostingDate` helper provides the shared fallback.
 
+## Dated assignment counterparts
+
+```journal
+2025-01-31 Meal
+  assets:cash  = -5 USD
+  expenses:food  ; [2025-02-02]
+```
+
+With no opening balance, the assignment reduces cash by 5 USD on January 31.
+The inferred expense belongs to February 2. An explicit 5 USD counterpart
+has the same effect. If one omitted posting expands into several commodities,
+each inherits the date.
+
+The assignment target itself cannot carry a primary posting date, even if
+it repeats the header date. A counterpart with a different date must stay
+outside every assigned account in the loaded journal, including descendants
+of inclusive targets. This conservative check applies across commodities and
+files. Ordinary assertions still follow effective posting dates.
+
+In the [dependent example](../packages/core/fixtures/compatibility/dated-dependent-assignment.journal)
+both reference readers use the February 2 expense when computing a February 1
+assignment. They infer a 5 USD increase to reach 10 USD. The effective balance
+on February 1 would only be 5 USD. jledger reports the shifted counterpart
+and disables reports. Write explicit amounts to specify the intended activity.
+
 ## Boundaries
 
 A digit-only note such as `[28]` is ordinary text, matching hledger. It does

@@ -127,3 +127,28 @@ test('exchange details distinguish an inferred cost from the written amounts', a
   await expect(dialog.locator('dd').last()).toContainText('-4.00 USD');
   await expect(dialog.locator('pre')).not.toContainText('@');
 });
+
+test('a dated counterpart moves spending while its cash assignment stays in January', async ({
+  page,
+}) => {
+  await page.goto('./');
+  const input = page.getByLabel('Import journal files');
+  await input.setInputFiles(
+    'packages/core/fixtures/compatibility/dated-counterpart-assignment.journal',
+  );
+  const month = page.getByLabel('Month', { exact: true });
+  await month.selectOption('2025-02');
+  await expect(page.getByLabel('Filtered totals')).toContainText('5.00 USD');
+  await expect(page.getByRole('table')).toContainText('posted 2025-02-02');
+  await expect(page.getByRole('table')).not.toContainText('assets:cash');
+  await month.selectOption('2025-01');
+  await expect(page.getByRole('table')).toContainText('assets:cash');
+  await expect(page.getByRole('table')).not.toContainText('expenses:food');
+  await input.setInputFiles(
+    'packages/core/fixtures/compatibility/dated-dependent-assignment.journal',
+  );
+  await expect(page.getByRole('alert')).toContainText(
+    'dated-dependent-assignment.journal:3',
+  );
+  await expect(page.getByRole('table')).toHaveCount(0);
+});

@@ -2252,5 +2252,19 @@
       "wild-star/alpha.journal"
     ],
     "referenceAcceptance": { "hledger": true, "ledger": false }
+  },
+  { "id": "dated-counterpart-assignment", "supported": true },
+  { "id": "dated-explicit-assignment", "supported": true },
+  {
+    "id": "dated-dependent-assignment",
+    "supported": false,
+    "captureReferenceReports": true,
+    "referenceAcceptance": { "hledger": true, "ledger": true }
+  },
+  {
+    "id": "dated-target-assignment",
+    "supported": false,
+    "captureReferenceReports": true,
+    "referenceAcceptance": { "hledger": false, "ledger": true }
   }
 ]
