@@ -146,7 +146,8 @@
   },
   {
     "id": "posting-date-secondary",
-    "supported": false
+    "supported": true,
+    "secondaryDates": true
   },
   {
     "id": "posting-date-continuation",
@@ -167,7 +168,7 @@
   },
   {
     "id": "posting-date-duplicate",
-    "supported": false
+    "supported": true
   },
   {
     "id": "posting-date-includes",
@@ -271,7 +272,7 @@
   },
   {
     "id": "account-type-single-space",
-    "supported": false,
+    "supported": true,
     "accountTypes": true,
     "referenceAcceptance": {
       "hledger": true,
@@ -289,7 +290,7 @@
   },
   {
     "id": "account-type-repeated",
-    "supported": false,
+    "supported": true,
     "accountTypes": true,
     "referenceAcceptance": {
       "hledger": true,
@@ -370,7 +371,7 @@
   },
   {
     "id": "account-type-duplicate-tags",
-    "supported": false,
+    "supported": true,
     "accountTypes": true,
     "referenceAcceptance": {
       "hledger": true,
@@ -379,7 +380,7 @@
   },
   {
     "id": "account-type-reverse-repeat",
-    "supported": false,
+    "supported": true,
     "accountTypes": true,
     "referenceAcceptance": {
       "hledger": true,
@@ -437,7 +438,7 @@
   },
   {
     "id": "account-type-alternate-key",
-    "supported": false,
+    "supported": true,
     "accountTypes": true,
     "referenceAcceptance": {
       "hledger": true,
@@ -633,7 +634,7 @@
   },
   {
     "id": "posting-partial-day-only",
-    "supported": false,
+    "supported": true,
     "referenceAcceptance": {
       "hledger": true,
       "ledger": false
@@ -1276,15 +1277,18 @@
   },
   {
     "id": "continuation-date-secondary",
-    "supported": false
+    "supported": true,
+    "secondaryDates": true
   },
   {
     "id": "continuation-date-duplicate",
-    "supported": false
+    "supported": true,
+    "ledgerPostingDatesDiffer": true
   },
   {
     "id": "continuation-date-header",
-    "supported": false
+    "supported": true,
+    "ledgerPostingDatesDiffer": true
   },
   {
     "id": "continuation-date-invalid",
@@ -1292,7 +1296,10 @@
   },
   {
     "id": "continuation-date-orphan",
-    "supported": false
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    }
   },
   {
     "id": "continuation-date-separated",
@@ -1572,5 +1579,35 @@
     "costs": true,
     "exactHledger": true,
     "emptyPostings": true
+  },
+  {
+    "id": "posting-date-secondary-header",
+    "supported": true,
+    "secondaryDates": true
+  },
+  {
+    "id": "posting-date-secondary-tag",
+    "supported": true,
+    "secondaryDates": true,
+    "ledgerSecondaryDatesDiffer": true
+  },
+  {
+    "id": "posting-date-secondary-partial",
+    "supported": true,
+    "secondaryDates": true,
+    "ledgerSecondaryDatesDiffer": true
+  },
+  {
+    "id": "posting-date-secondary-invalid",
+    "supported": false,
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": false
+    }
+  },
+  {
+    "id": "account-type-precedence",
+    "supported": true,
+    "accountTypes": true
   }
 ]

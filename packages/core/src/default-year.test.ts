@@ -163,17 +163,27 @@ describe('explicit default years', () => {
     expect(journal.diagnostics).toEqual([]);
     expect(journal.transactions[0]!.date).toBe('2024-02-29');
   });
-  it('keeps secondary dates unsupported even with a declared year', () => {
+  it('resolves secondary dates from their paired primary years', () => {
     const journal = parse(
-      'Y2024\n2/29 Synthetic\n  expenses:food  1 USD ; [3/1=3/2]\n  assets:cash',
+      'Y2024\n2/29=3/1 Synthetic\n  expenses:food  1 USD ; [3/1=3/2]\n  assets:cash',
     );
-    expect(journal.diagnostics).toContainEqual(
-      expect.objectContaining({ code: 'posting-date', line: 3 }),
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.transactions[0]).toMatchObject({
+      date: '2024-02-29',
+      date2: '2024-03-01',
+    });
+    expect(journal.transactions[0]!.postings[0]).toMatchObject({
+      date: '2024-03-01',
+      date2: '2024-03-02',
+    });
+    const text = 'Y2023\n' + tx('2024-01-02=2/29');
+    expect(parse(text).transactions[0]!.date2).toBe('2024-02-29');
+    expect(parseJournalSyntax({ name: 'test', text }).lines[1]!.kind).toBe(
+      'transaction',
     );
-    expect(() => balances(journal)).toThrow('reports are disabled');
-    expect(parse('Y2024\n' + tx('1/2=1/3')).diagnostics.length).toBeGreaterThan(
-      0,
-    );
+    const bad = parse('Y2024\n' + tx('2023-01-02=2/29'));
+    expect(bad.diagnostics[0]).toMatchObject({ code: 'date', line: 2 });
+    expect(() => balances(bad)).toThrow('reports are disabled');
   });
   it('preserves source text and classifies partial headers independently of financial validity', () => {
     const text =

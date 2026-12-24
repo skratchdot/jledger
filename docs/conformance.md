@@ -24,7 +24,7 @@ Three separate questions are tested:
 | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ------------ | ------------------------------ |
 | Salary, refunds, exact quantities, currencies, simple/nested includes, common plain assertions; bracket posting dates; compatible explicit formats | Posting and direct-balance parity                         | Accepted     | Accepted                       |
 | Direct total / partial inclusive assertions; out-of-source-date or single-commodity assertion differences                                          | hledger semantics                                         | Accepted     | Rejected                       |
-| Repeated includes; secondary/header/duplicate date samples                                                                                         | Reports disabled                                          | Accepted     | Accepted                       |
+| Repeated includes                                                                                                                                  | Reports disabled                                          | Accepted     | Accepted                       |
 | Month/day brackets with differing default/transaction years                                                                                        | hledger dates; exact quantities and direct balances agree | Accepted     | Accepted, different year       |
 | Hledger `date:` posting tag                                                                                                                        | hledger dates; explicit Ledger difference                 | Accepted     | Accepted, tag ignored          |
 | Some inline commodity examples and decimal-mark cases                                                                                              | hledger quantities; explicit Ledger difference            | Accepted     | Accepted, different quantities |
@@ -32,9 +32,8 @@ Three separate questions are tested:
 | Irregular grouping; strict child-only extra-commodity assertion sample                                                                             | Reports disabled                                          | Accepted     | Rejected                       |
 | Unbalanced postings, failed/precision/unitless assertions, missing include                                                                         | Reports disabled                                          | Rejected     | Rejected                       |
 
-Account-type fixtures additionally distinguish supported declarations/defaults from
-conflicting repeated declarations, duplicate/alternate tags, and ambiguous spacing
-that jledger deliberately rejects. Invalid type values fail in hledger but are
+Account-type fixtures compare declarations and defaults, including repeated
+declarations, duplicate tags, alternate capitalization and comment spacing. Invalid type values fail in hledger but are
 accepted as tags by Ledger. Only hledger classification sets are compared; ordinary
 posting/balance comparisons against both tools remain separate.
 
@@ -341,12 +340,9 @@ Twelve cases bring the corpus to **206**, alongside promotion of the original
 markers, lowercase tags, ordinary comment chains, inferred final postings,
 inherited format/include scope and date-ordered assertions. The existing explicit
 Ledger tag-date, partial-bracket-year and assertion acceptance differences apply.
-Secondary, duplicate, header, malformed and separated/orphaned markers remain
-unsupported, with acceptance-only evidence. Header markers can have different
-reference meaning; jledger rejects them instead of silently interpreting them as
-posting dates. Only the promoted case changes among the original 194 captures.
-See [posting dates](posting-dates.md#continuation-comments) for attachment and source
-provenance; no secondary-date, authoring or general comment-grammar support is implied.
+At this stage the corpus retained acceptance evidence only for secondary,
+duplicate, header and separated markers. The later secondary date comparison
+below records their current behavior. See [posting dates](posting-dates.md).
 
 ## Explicit default commodities
 
@@ -421,3 +417,17 @@ For marked cost examples Ledger's direct balance expression strips lot
 annotations before extracting the commodity and quantity. This lets a
 purchase and refund at different rates contribute to the same EUR balance.
 Posting comparisons retain original units and cash legs independently.
+
+## Secondary dates and account declarations
+
+Twelve cases now compare posting amounts and balances in addition to acceptance.
+Five new examples bring the total to 255. On marked journals the harness stores
+hledger's explicit secondary dates for transactions and postings in source order,
+including nulls. Ledger's `csv --effective` dates are compared separately after
+checking that all non-date fields match its ordinary CSV. Differences in tag
+handling and partial years are explicit. Primary reports still use primary dates.
+
+Account-type queries cover the first exact `type:` key, single-space names and
+repeated declarations. The precedence example reverses adjacent pairs of all
+eight types and checks classification inherited by children. Invalid type values
+and invalid leap dates remain diagnostics even where Ledger accepts them.

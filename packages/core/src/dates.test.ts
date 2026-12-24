@@ -51,6 +51,8 @@ describe('primary posting dates', () => {
     ['[2.1]', '2026-02-01'],
     ['note [2/1] notes', '2026-02-01'],
     ['date:2/1', '2026-02-01'],
+    ['note date:2/1', '2026-02-01'],
+    ['project:abc, note date: 2/1', '2026-02-01'],
     ['project:abc, date: 2/1', '2026-02-01'],
     ['note [2026-02-01] more notes', '2026-02-01'],
     ['date:2026-02-01', '2026-02-01'],
@@ -98,18 +100,25 @@ describe('primary posting dates', () => {
     '[2026-01-01',
     '[2/30]',
     '[2/29]',
-    '[28]',
-    '[2/1=3/1]',
-    '[2/1] [3/1]',
-    'date:2/1, date:3/1',
     '[2-1/2]',
-    '[2026-01-01=2026-02-01]',
-    '[=2026-02-01]',
-    'date2:2026-02-01',
-    'date2: 2026-02-01',
-    '[2026-02-01] [2026-03-01]',
-    '[2026-02-01] date:2026-02-01',
-    'date:2026-02-01, date:2026-02-01',
+    '[2/1=]',
+    '[2/1==3/1]',
+    '[2/1=3/1=4/1]',
+    '[2026-01-01=2026-02-29]',
+    '[=2026-02-01',
+    'date2:2026-02-29',
+    'date2:',
+    'date2:2/1, date2:bad',
+    'date2:2/1=3/1',
+    'date2: 3/1 date:2/1',
+    'project:tea date2:3/1',
+    'scheduled-date:3/1',
+    '[=]',
+    '[==3/1]',
+    '[2/1=3/1',
+    '[=3/1=2/1]',
+    '[2026-02-01] [2026-03-32]',
+    'date:2026-02-01, date:2026-02-29',
     'DATE:2026-02-01',
     'date :2026-02-01',
     'date:',
@@ -127,6 +136,45 @@ describe('primary posting dates', () => {
       expect(() => balances(journal)).toThrow('reports are disabled');
     },
   );
+
+  it.each([
+    ['[28]', undefined, undefined],
+    ['[=3/1]', undefined, '2026-03-01'],
+    ['date2: 3/1', undefined, '2026-03-01'],
+    ['[2/1=3/1]', '2026-02-01', '2026-03-01'],
+    ['[2024-01-31=2/29]', '2024-01-31', '2024-02-29'],
+    ['[2024-01-31] [=2/28]', '2024-01-31', '2026-02-28'],
+    ['date:2/1, date2:3/1, date:4/1', '2026-02-01', '2026-03-01'],
+    ['[2/1] [3/1=4/1] [=5/1]', '2026-02-01', '2026-04-01'],
+    ['[2/1] ; date2:3/1', '2026-02-01', '2026-03-01'],
+    ['[2/1] date2:2026-03-01', '2026-02-01', '2026-03-01'],
+  ])(
+    'keeps the first primary and secondary dates from %s',
+    (comment, date, date2) => {
+      const journal = parse(comment!);
+      expect(journal.diagnostics).toEqual([]);
+      const posting = journal.transactions[0]!.postings[0]!;
+      expect(posting.date).toBe(date);
+      expect(posting.date2).toBe(date2);
+      expect(effectivePostingDate(posting, '2026-01-01')).toBe(
+        date ?? '2026-01-01',
+      );
+    },
+  );
+
+  it('uses primary dates for assertion order even when secondary dates reverse them', () => {
+    const text =
+      '2024-01-01=2025-03-01 * (x) Trade\n  A  1 USD = 1 USD ; [=2025-03-01]\n  B\n2024-01-02=2025-01-01 Later\n  A  1 USD = 2 USD ; [=2025-01-01]\n  B';
+    const journal = parseJournal([{ name: 'dates', text }]);
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.transactions[0]).toMatchObject({
+      date: '2024-01-01',
+      date2: '2025-03-01',
+      code: 'x',
+      status: '*',
+      description: 'Trade',
+    });
+  });
 
   it('does not reinterpret ordinary comments or block-comment bodies', () => {
     expect(

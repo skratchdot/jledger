@@ -74,7 +74,7 @@ describe('journal subset', () => {
     ['2024-01-01\n  (a)  1 USD\n  b', 'account'],
     ['include other.journal', 'include-missing'],
     ['commodity "unterminated', 'commodity-format'],
-    ['2024-01-01\n  a  1 USD ; date2:2024-02-01\n  b', 'posting-date'],
+    ['2024-01-01\n  a  1 USD ; date2:2024-02-30\n  b', 'posting-date'],
     ['comment\nunclosed', 'comment'],
   ])('fails closed on %s', (text, code) => {
     const j = parse(text);
@@ -120,7 +120,7 @@ describe('unsupported account classifications', () => {
   it.each([
     ['account expenses  ; type:gain', 1],
     ['account expenses\n  ; type:', 2],
-    ['account expenses ; type: A', 1],
+    ['account expenses  ; type:Q, type:A', 1],
     ['account expenses  ; note: example, type:Q', 1],
   ])('rejects %s instead of ignoring classification', (declaration, line) => {
     const journal = parse(

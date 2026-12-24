@@ -52,7 +52,7 @@ order remains intact in core; reports/registers use their existing date ordering
 
 Month/day [posting overrides](posting-dates.md), such as `[3/1]`, inherit the
 resolved transaction year rather than the active directive. A full posting date
-still uses its own year. Secondary dates, single-day headers, short years,
+still uses its own year. Single-day headers, short years,
 `apply year` blocks, joined `year2024`, and wider year forms remain outside this subset. Invalid or
 unsupported syntax disables all reports rather than omitting its data.
 

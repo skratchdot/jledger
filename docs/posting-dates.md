@@ -1,4 +1,4 @@
-# Primary posting dates
+# Transaction and posting dates
 
 A posting can have its own primary date instead of inheriting the transaction date.
 This is useful when money leaves one account in one month and reaches another later:
@@ -9,12 +9,28 @@ This is useful when money leaves one account in one month and reaches another la
   assets:checking
 ```
 
-jledger supports one primary-date override per posting, in an inline comment or
-an attached continuation comment:
+A transaction can also record a secondary date immediately after its primary
+date. Each posting can specify its own primary date, secondary date or both.
 
-- A bracket date, such as `[2026-02-01]`, anywhere in the semicolon comment.
-- A lowercase `date:2026-02-01` tag at the start of that comment or immediately
-  following a comma-separated tag. Whitespace after the colon is allowed.
+```journal
+2024-01-30=2024-02-03 * Transfer
+  assets:savings  100 USD ; [2/1=2/2]
+  assets:checking         ; [=2/3]
+```
+
+Here the savings posting contributes to February and checking to January.
+Secondary dates are retained as `date2` on transactions and postings. Reports
+and assertions continue to use primary dates. An absent secondary date remains
+absent in the parsed model.
+
+- Use `[DATE]`, `[=DATE2]` or `[DATE=DATE2]` in a posting's semicolon comment.
+- Lowercase `date:` and `date2:` tags can follow ordinary prose or begin a
+  comment. Separate tags with a comma, as in `project:tea, date: 2/1, date2:2/2`.
+  Without the comma a date token could be part of another tag's value, so
+  jledger reports a diagnostic.
+- The first primary and first secondary date win independently, in source order.
+  Later markers must still be valid. For example, `[2/1] [2/3=2/4]` supplies
+  February 1 as primary and February 4 as secondary.
 
 Full `YYYY-M-D`, `YYYY/M/D`, and `YYYY.M.D` dates are calendar-validated and stored
 as ISO dates. Bracket contents must contain only the date, without inner whitespace.
@@ -24,6 +40,12 @@ a yearless header must first resolve using an explicit [default year](default-ye
 The transaction year wins even when the active year directive differs. January
 following December does not advance a posting to the next year: use a full date
 for a cross-year override. Leap days are validated against the transaction year.
+
+A month/day secondary date following `=` in a header or paired bracket uses
+the year of the primary date in that same pair. A standalone `[=2/29]` or
+`date2:2/29` uses the transaction's primary year, even when a separate marker
+specifies another year. The year of the first paired date does not carry into
+later pairs.
 
 An inferred posting amount can still have an explicit date. Original comments,
 transaction dates, source names and line numbers remain available unchanged.
@@ -44,19 +66,19 @@ An indented semicolon comment directly after a posting can supply its date:
 Both full and month/day forms use the same rules as inline dates, including the
 transaction year and restricted lowercase tag placement. Other indented semicolon
 notes may precede or follow the marker. The date attaches to the immediately
-preceding posting, including a final posting with an inferred amount. Exactly one
-marker is allowed across that posting's inline and continuation comments; duplicate
-markers are errors even when their dates agree.
+preceding posting, including a final posting with an inferred amount. The first marker
+of each kind wins across inline and continuation comments together.
 
 The continuation chain ends at a blank line, another posting, an unindented or hash
-comment, a directive, a block comment or a source boundary. Date-shaped indented
-semicolon comments without an attached posting are errors, including transaction
-header comments. This deliberately excludes reference header-comment semantics.
+comment, a directive, a block comment or a source boundary. Semicolon comments
+before the first posting and standalone comments after a blank line are ordinary
+comments. A marker separated from its posting by an unrelated unindented or hash
+comment within a transaction yields a diagnostic.
 A child include or another selected root can never change a previous file's posting.
 
-The posting's `source` still names its original amount line. A separate optional
-`dateSource` names the continuation marker's file/line; inline dates need no extra
-location. Details show that provenance and include the marker in the source excerpt,
+The posting's `source` still names its original amount line. Optional
+`dateSource` and `date2Source` name the respective continuation markers' files
+and lines. Inline dates need no extra location. Details show that provenance and include the marker in the source excerpt,
 even when it follows the final posting. Malformed date diagnostics point at the
 comment; failed balance assertions still point at the assertion posting.
 
@@ -84,17 +106,13 @@ Parsing, date matching, assertion validation, and chart totals remain in the wor
 Only visible rows and on-demand details cross to the UI. Ordinary postings omit the
 optional date field; core's `effectivePostingDate` helper provides the shared fallback.
 
-## Unsupported date forms
+## Boundaries
 
-Single-day posting dates, secondary dates (`date2:`, `[=DATE]`, or
-`[DATE=DATE2]`), multiple date markers, and unattached continuation markers are
-explicit errors. Secondary bracket syntax is detected instead of being silently
-ignored. Date-shaped malformed comments are conservative errors; jledger does not
-try to guess whether they are intended as inert prose. Embedded `date:` tokens that
-do not follow the supported tag placement are errors too. Other transaction date
-forms and secondary transaction dates remain unsupported, except the explicit
-[default-year/month-day transaction header subset](default-years.md). A resolved
-month/day header supplies its year to month/day posting overrides.
+A digit-only note such as `[28]` is ordinary text, matching hledger. It does
+not move a posting to the 28th. Incomplete brackets, invalid calendar dates,
+malformed secondary operators and ambiguous tags disable reports. Uppercase
+or spaced tag names such as `DATE:` and `date :` are outside the supported
+subset. No current-year or automatic rollover rule is applied.
 
 ## Reference evidence
 
@@ -113,8 +131,9 @@ and full direct balances against hledger 1.52 and Ledger 3.3.2.
 - hledger validates assertions in effective posting-date order. Ledger's parsing
   order causes the sampled date-shifted assertion cases to fail. Acceptance
   differences are declared and verified, not skipped silently.
-- The reference tools accept some single-day, secondary, header-comment, or repeated
-  date-marker forms that jledger intentionally rejects in this slice.
+- The first date of each kind follows hledger. Ledger can select another
+  date for repeated markers or apply a header comment to postings.
+  The compatibility suite records these primary-date differences separately.
 
 hledger's JSON print output is returned in transaction-date order, so the capture
 runner first restores expanded source order using transaction indices and then
@@ -122,11 +141,3 @@ normalizes postings by effective date with a stable sort. Core tests separately
 check original parse order and equal-date tie behavior. Ledger's CSV already exposes
 its effective primary posting dates. Reports remain direct full-journal balances;
 no reference query-language or general filtered-report parity is implied.
-
-The continuation slice adds 12 corpus cases and promotes the original
-`posting-date-continuation` case, bringing the corpus to 206. Complete accepted
-posting/direct-balance captures cover full/partial dates, tags, ordinary comment
-chains, inferred final postings, inherited format/include scope and date-ordered
-assertions. Ledger tag/year/acceptance differences remain explicit. Unsupported
-secondary, duplicate, header, invalid and separated/orphaned cases retain acceptance
-only. Among the previous 194 captures, only the promoted case changes.

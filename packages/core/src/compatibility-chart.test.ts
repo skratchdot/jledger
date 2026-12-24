@@ -50,6 +50,7 @@ it('keeps the compatibility chart in sync with the tested corpus', async () => {
       (f) =>
         f.ledgerParity === false ||
         f.ledgerPostingDatesDiffer ||
+        f.ledgerSecondaryDatesDiffer ||
         f.ledgerUsesTransactionDates,
     );
     rows.push(
