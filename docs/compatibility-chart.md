@@ -27,7 +27,7 @@ does not establish equal amounts or dates.
 | Default years | 19 | 16 | 17 | 12 | 1 | 0 |
 | Default commodities | 21 | 17 | 17 | 18 | 2 | 14 |
 | Quoted commodities | 19 | 15 | 15 | 15 | 2 | 4 |
-| Amount formats | 20 | 20 | 20 | 17 | 0 | 6 |
+| Amount formats | 21 | 21 | 21 | 18 | 0 | 6 |
 | Precision | 6 | 6 | 6 | 6 | 0 | 0 |
 | Includes | 17 | 12 | 12 | 10 | 0 | 1 |
 | Accounts and types | 23 | 21 | 21 | 23 | 2 | 0 |
@@ -35,7 +35,7 @@ does not establish equal amounts or dates.
 | Posting status | 7 | 7 | 7 | 7 | 0 | 0 |
 | Zero balances | 16 | 15 | 15 | 13 | 0 | 0 |
 | Basic transactions | 4 | 3 | 3 | 3 | 0 | 0 |
-| Total | 342 | 279 | 287 | 223 | 17 | 43 |
+| Total | 343 | 280 | 288 | 224 | 17 | 43 |
 
 ## Blocked examples
 

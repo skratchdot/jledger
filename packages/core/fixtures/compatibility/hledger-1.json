@@ -14970,5 +14970,64 @@
         "quantity": "3"
       }
     ]
+  },
+  "format-compact": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Market",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "12.5"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Market",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-12.5"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "Refund",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "-1.25"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "Refund",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "1.25"
+      },
+      {
+        "date": "2025-01-03",
+        "description": "Reversal",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "date": "2025-01-03",
+        "description": "Reversal",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-9.25"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "9.25"
+      }
+    ]
   }
 }

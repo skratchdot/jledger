@@ -34,7 +34,14 @@ export function formatCommodityName(text: string): string {
   return /["\p{C}]/u.test(text) ? JSON.stringify(text) : '"' + text + '"';
 }
 
-const symbolPrefix = new RegExp(`^([+-]?)\\s*([$€£])\\s*(${number})$`);
+// Compact names cannot contain digits or punctuation. Keep extended
+// identifiers available when separated from the number by whitespace.
+const compact = '[\\p{L}]+|[$€£]';
+const compactPrefix = new RegExp(
+  `^([+-]?)\\s*(${compact})\\s*(${number})$`,
+  'u',
+);
+const compactSuffix = new RegExp(`^(${number})(${compact})$`, 'u');
 const namedPrefix = new RegExp(`^(${commodity})\\s+(${number})$`, 'u');
 const suffix = new RegExp(`^(${number})(?:\\s+(${commodity}))?$`, 'u');
 
@@ -54,14 +61,15 @@ function tokens(
     const name = quotedName(quotedEnd[2]!);
     return name === null ? null : { commodity: name, quantity: quotedEnd[1]! };
   }
-  const prefix = text.match(symbolPrefix);
+  const prefix = text.match(compactPrefix);
   if (prefix) {
     if (prefix[1] && /^[+-]/.test(prefix[3]!)) return null;
     return { quantity: `${prefix[1]}${prefix[3]}`, commodity: prefix[2]! };
   }
   const named = text.match(namedPrefix);
+  if (named?.[1]?.endsWith('-')) return null;
   if (named) return { commodity: named[1]!, quantity: named[2]! };
-  const end = text.match(suffix);
+  const end = text.match(suffix) ?? text.match(compactSuffix);
   return end ? { quantity: end[1]!, commodity: end[2] } : null;
 }
 
@@ -181,7 +189,8 @@ export function parseCommodityFormat(
   text: string,
   context: AmountContext,
 ): { commodity: string; format?: CommodityFormat; inherited?: boolean } | null {
-  if (symbol.test(text)) return { commodity: text };
+  if (symbol.test(text) && !compactPrefix.test(text))
+    return { commodity: text };
   const name = quotedName(text);
   if (name !== null) return { commodity: name };
   const sample = tokens(text);

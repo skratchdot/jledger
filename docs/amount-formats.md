@@ -21,6 +21,20 @@ a declaration is needed to distinguish grouping from a decimal fraction.
   styles such as `1,23.45,67`, leading or trailing separators, and space or
   apostrophe grouping yield diagnostics.
 
+## Compact amounts and signs
+
+A name made of letters or a single `$`, `€` or `£` may touch the quantity.
+`USD12.50` and `12.50USD` both mean 12.50 USD. Use a single sign before
+the amount or directly before the digits, as in `-USD 2`, `USD-2` or
+`-2USD`. Both reference readers agree on the [compact fixture](../packages/core/fixtures/compatibility/format-compact.journal).
+An explicit plus sign follows hledger. Ledger rejects `+USD 1`.
+
+jledger rejects two signs even when both readers cancel them. It also
+rejects `USD- 1`, which hledger reads as negative and Ledger rejects.
+Quote literal names ending in a hyphen or containing digits to avoid
+ambiguity. In a declaration, `commodity USD1.00` sets the format for USD.
+Use `commodity "USD1.00"` for a literal identifier.
+
 ## Declaring a style
 
 ```journal
