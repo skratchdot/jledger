@@ -1,0 +1,114 @@
+.spending-mix {
+  container-type: inline-size;
+  padding: clamp(16px, 2vw, 24px);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.spending-mix p {
+  color: var(--muted);
+  font-size: var(--label-size);
+  line-height: 1.45;
+  min-height: 2.9em;
+  overflow-wrap: anywhere;
+}
+.mix-empty {
+  margin-block: auto;
+  padding-block: 24px;
+}
+.mix-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+  align-items: center;
+  gap: clamp(10px, 3cqi, 20px);
+  margin-block: 12px;
+}
+.mix-ring {
+  position: relative;
+  width: min(100%, 218px);
+  aspect-ratio: 1;
+  justify-self: center;
+  container-type: inline-size;
+}
+.mix-ring svg {
+  width: 100%;
+  height: 100%;
+}
+.mix-ring circle[data-selectable='true'] {
+  cursor: pointer;
+}
+.mix-center {
+  position: absolute;
+  inset: 22%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  pointer-events: none;
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--caption-size);
+  line-height: 1.3;
+  gap: 4px;
+}
+.mix-center span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.mix-center strong {
+  font-size: clamp(14px, 9cqi, 20px);
+  font-weight: 650;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.mix-body ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mix-body .mix-row {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  gap: 9px;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+  border-radius: var(--control-radius);
+  font-size: var(--label-size);
+  color: var(--ink);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.mix-row i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.mix-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.mix-row > span:last-child {
+  font-weight: 600;
+}
+.mix-body [data-active='true'] .mix-row {
+  background: var(--selected);
+  color: var(--accent-hover);
+}
+@container (max-width: 355px) {
+  .mix-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mix-ring {
+    max-width: 178px;
+  }
+  .mix-body .mix-row {
+    min-height: 42px;
+  }
+}

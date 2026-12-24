@@ -427,6 +427,9 @@ export class JournalEngine {
         incomeAccounts: [],
         monthly: [],
         annual: [],
+        annualIncome: [],
+        savingsRate: null,
+        mix: { rows: [], total: '0' },
         monthlyIncome: [],
         monthlySurplus: [],
       };

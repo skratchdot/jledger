@@ -64,9 +64,35 @@ uses the same posting criteria as the worker’s register preview. Each row
 contains up to three matching postings. Inspect a transaction to see all
 of its postings, including those outside the selected scope.
 
+### Overview
+
+The cards show filtered income, spending, net surplus and transaction count.
+The small lines trace the last 12 available monthly values, each on its own
+scale. For comparable periods, income and spending show the change from the
+previous period. The savings rate is net surplus divided by positive income,
+rounded to a tenth of a percentage point. It is omitted for zero or negative
+income. Filters that exclude income or expenses can change the rate.
+
+**Income vs. spending** groups the same posting amounts by calendar year for
+long histories and by month for shorter ones. Switch intervals or page backward
+to inspect earlier activity. Select a bar pair to intersect the current range
+with that period. Empty journal months are omitted, so adjacent bars can have
+gaps between their dates. Focus or hover for exact amounts.
+
+**Spending mix** groups expense accounts one level below their root, or at
+the root when it has direct expenses. Select an account to regroup at its
+next level. Direct postings appear separately. The chart shows the five
+largest positive groups and combines remaining positive groups as Other.
+Refunds reduce each group first. Groups at or below zero are excluded from
+the circle, so its total can exceed net spending. See Spending details for
+the signed amounts. Percentage labels round independently.
+
+Select **View matching transactions** to inspect the current filters in the
+register. Use Undo to retrace period and category selections.
+
 ### Spending by year
 
-Overview shows a chart when the selected dates cover multiple years with journal
+Finances → Spending shows a chart when the selected dates cover multiple years with journal
 activity. Each bar sums the filtered monthly expenses, including refunds, in
 one commodity. Years without journal months are omitted. The first and last
 years can be partial. These are nominal amounts without inflation adjustment.

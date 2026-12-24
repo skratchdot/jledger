@@ -77,3 +77,14 @@ export function withinHalfUnit(residual: string, written: string): boolean {
     (n < 0n ? -n : n) * 2n <= 10n ** BigInt(scale - precision)
   );
 }
+
+/** Display percentage rounded to tenths, ties away from zero. */
+export function percentage(value: string, base: string): string | null {
+  const [n, ns] = parts(value);
+  const [d, ds] = parts(base);
+  if (d <= 0n) return null;
+  const numerator = (n < 0n ? -n : n) * 1000n * 10n ** BigInt(ds);
+  const denominator = d * 10n ** BigInt(ns);
+  const tenths = (numerator + denominator / 2n) / denominator;
+  return formatDecimal(n < 0n ? -tenths : tenths, 1);
+}

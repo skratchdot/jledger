@@ -123,6 +123,14 @@ test('metrics, charts and tables retain committed currency while a real worker r
   await expect(totals).toContainText('0.10 USD');
   await expect(totals).not.toContainText('EUR');
   await expect(totals).toContainText('Report updating');
+  const overviewFlow = page.getByRole('region', {
+    name: 'Income vs. spending',
+  });
+  await expect(overviewFlow).toContainText('USD');
+  await expect(overviewFlow.getByRole('button').first()).toBeDisabled();
+  const mix = page.getByRole('region', { name: 'Spending mix' });
+  await expect(mix).toContainText('0.10 USD');
+  await expect(mix.getByRole('button').first()).toBeDisabled();
   const chart = page.getByRole('button', {
     name: 'Filter expenses:food',
     exact: true,
