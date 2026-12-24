@@ -124,6 +124,8 @@ installation is a later milestone.
 
 ## What works
 
+- [Overview](docs/reporting.md#overview) compares yearly or monthly income and spending. Select a period and an expense category, then open the matching transactions.
+
 - [Workspace navigation and bookmarks](docs/explorer-filters.md#navigation-and-bookmarks) use local URL fragments. Expand a sidebar group to open individual pages. Use **Link to filtered view** to include report filters in a bookmark.
 
 - Browser-only imports and drag-and-drop, with no upload or account requirement.

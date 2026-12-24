@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('two decades of annual spending drill down within the current dates', async ({
   page,
 }) => {
-  await page.goto('./');
+  await page.goto('./#/finances/spending');
   const text =
     'account outings  ; type:X\n' +
     Array.from(

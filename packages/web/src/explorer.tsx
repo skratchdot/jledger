@@ -2,6 +2,7 @@ import { useWorkspace, navigate } from './use-workspace';
 import { ReportLink } from './components/report-link';
 
 import { WorkspacePage } from './components/workspace-page';
+import { Totals, OverviewCharts } from './components/overview';
 import { AnnualSpending } from './components/annual-spending';
 import { Money } from './components/money';
 import { commodityLabel } from './commodity-label';
@@ -211,6 +212,15 @@ export function Explorer() {
     } else history.change(clearAdvancedFilter(filter));
     setSelected(null);
   }
+  function selectYear(year: string) {
+    history.change({
+      month: '',
+      dateFrom: dateFrom.startsWith(year) ? dateFrom : year + '-01-01',
+      dateTo: dateTo.startsWith(year) ? dateTo : year + '-12-31',
+    });
+    setSelected(null);
+    fromDateInput.current?.focus({ preventScroll: true });
+  }
   function selectMonth(next: string) {
     const bounds = next ? monthBounds(next) : { dateFrom: '', dateTo: '' };
     history.change({ month: next, ...bounds });
@@ -313,6 +323,94 @@ export function Explorer() {
     }
   }, []);
 
+  const overview = view === 'overview' && !standalone;
+  const selectors = (
+    <>
+      <label>
+        <span className="sr-only">Month</span>
+        <select
+          ref={monthInput}
+          aria-label="Month"
+          value={month}
+          onChange={(e) => selectMonth(e.target.value)}
+        >
+          <option value="">All dates / custom range</option>
+          {month && !months.includes(month) && (
+            <option value={month}>{month} (no journal postings)</option>
+          )}
+          {months.map((m) => (
+            <option key={m}>{m}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <span className="sr-only">Commodity</span>
+        <select
+          aria-label="Commodity"
+          title={
+            currency === summary.everydayCommodity && commodities.length > 1
+              ? 'Most transactions with income or spending'
+              : undefined
+          }
+          value={currency}
+          onChange={(e) => setCommodity(e.target.value)}
+        >
+          {commodities.map((c) => (
+            <option key={c} value={c}>
+              {commodityLabel(c)}
+            </option>
+          ))}
+        </select>
+      </label>
+    </>
+  );
+  const scope = (
+    <>
+      {latestDate && (
+        <JournalPeriods
+          latestDate={latestDate}
+          commodity={currency}
+          filters={filters}
+          onSelect={(period) => {
+            history.change(period);
+            setSelected(null);
+          }}
+        />
+      )}
+      <ActiveFilters
+        filters={{ ...filters, commodity: currency }}
+        onClear={clearFilter}
+      />
+    </>
+  );
+  const undoControls = (
+    <div className="filter-history" role="group" aria-label="Filter history">
+      <Button
+        variant="outline"
+        disabled={!history.canUndo}
+        focusableWhenDisabled
+        aria-label="Undo filter change"
+        onClick={() => {
+          history.undo();
+          setSelected(null);
+        }}
+      >
+        Undo
+      </Button>
+      <Button
+        variant="outline"
+        disabled={!history.canRedo}
+        focusableWhenDisabled
+        aria-label="Redo filter change"
+        onClick={() => {
+          history.redo();
+          setSelected(null);
+        }}
+      >
+        Redo
+      </Button>
+    </div>
+  );
   return (
     <div
       className="app"
@@ -381,7 +479,13 @@ export function Explorer() {
         </div>
         <div className="sidebar-bottom">Plain text. Clear perspective.</div>
       </aside>
-      <main>
+      <main
+        className={
+          view === 'overview' && valid && sources.length
+            ? 'overview'
+            : undefined
+        }
+      >
         <header className="topbar">
           <span>
             Workspace <span className="crumb">/</span> {section.label}
@@ -663,6 +767,46 @@ export function Explorer() {
                 />
               ) : (
                 <>
+                  {overview && (
+                    <>
+                      <div className="overview-rail">
+                        <div className="filters overview-period">
+                          {selectors}
+                        </div>
+                        {scope}
+                        {undoControls}
+                      </div>
+                      {!invalidRange && (
+                        <>
+                          <Totals report={report} busy={busy} />
+                          <OverviewCharts
+                            key={journalRevision}
+                            report={report}
+                            busy={busy}
+                            account={account}
+                            onAccount={setAccount}
+                            onPeriod={(period) => {
+                              if (period.length === 4) selectYear(period);
+                              else {
+                                const bounds = monthBounds(period);
+                                history.change({
+                                  month: period,
+                                  dateFrom: dateFrom.startsWith(period)
+                                    ? dateFrom
+                                    : bounds.dateFrom,
+                                  dateTo: dateTo.startsWith(period)
+                                    ? dateTo
+                                    : bounds.dateTo,
+                                });
+                                setSelected(null);
+                              }
+                            }}
+                          />
+                          <h2 className="detail-heading">Spending details</h2>
+                        </>
+                      )}
+                    </>
+                  )}
                   <section className="filters" aria-label="Report filters">
                     <label className="search">
                       <span>⌕</span>
@@ -674,25 +818,7 @@ export function Explorer() {
                         onChange={(e) => setQuery(e.target.value)}
                       />
                     </label>
-                    <label>
-                      <span className="sr-only">Month</span>
-                      <select
-                        ref={monthInput}
-                        aria-label="Month"
-                        value={month}
-                        onChange={(e) => selectMonth(e.target.value)}
-                      >
-                        <option value="">All dates / custom range</option>
-                        {month && !months.includes(month) && (
-                          <option value={month}>
-                            {month} (no journal postings)
-                          </option>
-                        )}
-                        {months.map((m) => (
-                          <option key={m}>{m}</option>
-                        ))}
-                      </select>
-                    </label>
+                    {!overview && selectors}
                     <fieldset className="date-range">
                       <legend className="sr-only">Posting date range</legend>
                       <label>
@@ -744,26 +870,6 @@ export function Explorer() {
                       </Button>
                     )}
                     <label>
-                      <span className="sr-only">Commodity</span>
-                      <select
-                        aria-label="Commodity"
-                        title={
-                          currency === summary.everydayCommodity &&
-                          commodities.length > 1
-                            ? 'Most transactions with income or spending'
-                            : undefined
-                        }
-                        value={currency}
-                        onChange={(e) => setCommodity(e.target.value)}
-                      >
-                        {commodities.map((c) => (
-                          <option key={c} value={c}>
-                            {commodityLabel(c)}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label>
                       <span className="sr-only">Status</span>
                       <select
                         ref={statusInput}
@@ -804,60 +910,16 @@ export function Explorer() {
                       </Button>
                     )}
                   </section>
-                  {latestDate && (
-                    <JournalPeriods
-                      latestDate={latestDate}
-                      commodity={currency}
-                      filters={filters}
-                      onSelect={(period) => {
-                        history.change(period);
-                        setSelected(null);
-                      }}
-                    />
-                  )}
-                  <ActiveFilters
-                    filters={{ ...filters, commodity: currency }}
-                    onClear={clearFilter}
-                  />
+                  {!overview && scope}
                   <div className="report-tools">
-                    {' '}
+                    {!overview && undoControls}{' '}
                     <AdvancedFilters
-                      key={journalRevision}
+                      key={`advanced-${journalRevision}`}
                       amountError={amountError}
                       filters={filters}
                       sources={summary.names}
                       onChange={history.change}
                     />
-                    <div
-                      className="filter-history"
-                      role="group"
-                      aria-label="Filter history"
-                    >
-                      <Button
-                        variant="outline"
-                        disabled={!history.canUndo}
-                        focusableWhenDisabled
-                        aria-label="Undo filter change"
-                        onClick={() => {
-                          history.undo();
-                          setSelected(null);
-                        }}
-                      >
-                        Undo
-                      </Button>
-                      <Button
-                        variant="outline"
-                        disabled={!history.canRedo}
-                        focusableWhenDisabled
-                        aria-label="Redo filter change"
-                        onClick={() => {
-                          history.redo();
-                          setSelected(null);
-                        }}
-                      >
-                        Redo
-                      </Button>
-                    </div>
                     <SavedFilters
                       key={journalRevision}
                       filters={{ ...filters, commodity: currency }}
@@ -893,65 +955,15 @@ export function Explorer() {
                     <>
                       {view === 'overview' || view === 'finances' ? (
                         <>
-                          <section
-                            className="metrics"
-                            aria-label="Filtered totals"
-                            aria-busy={busy}
-                          >
-                            <div className="metric panel">
-                              <span>INCOME</span>
-                              <strong>
-                                {metric(report.income, reportCurrency)}
-                              </strong>
-                              <small>Credits shown as positive</small>
-                            </div>
-                            <div className="metric panel">
-                              <span>SPENDING</span>
-                              <strong>
-                                {metric(report.spending, reportCurrency)}
-                              </strong>
-                              <small>Net expense postings</small>
-                            </div>
-                            <div
-                              className="metric panel surplus-total"
-                              role="group"
-                              aria-label="Net surplus"
-                            >
-                              <span>NET SURPLUS</span>
-                              <strong>
-                                {metric(report.surplus, reportCurrency)}
-                              </strong>
-                              <small>Income less spending</small>
-                            </div>
-                            <div className="metric panel">
-                              <span>TRANSACTIONS</span>
-                              <strong>{report.count.toLocaleString()}</strong>
-                              <small>
-                                {busy
-                                  ? 'Report updating'
-                                  : 'Matching your filters'}
-                              </small>
-                            </div>
-                          </section>
-                          {(view === 'overview' ||
-                            path === '/finances/spending') && (
+                          {view === 'finances' && (
+                            <Totals report={report} busy={busy} />
+                          )}
+                          {path === '/finances/spending' && (
                             <AnnualSpending
                               rows={report.annual}
                               commodity={reportCurrency}
                               busy={busy}
-                              onSelect={(year) => {
-                                history.change({
-                                  month: '',
-                                  dateFrom: dateFrom.startsWith(year)
-                                    ? dateFrom
-                                    : year + '-01-01',
-                                  dateTo: dateTo.startsWith(year)
-                                    ? dateTo
-                                    : year + '-12-31',
-                                });
-                                setSelected(null);
-                                fromDateInput.current?.focus();
-                              }}
+                              onSelect={selectYear}
                             />
                           )}
                           {(view === 'overview' ||

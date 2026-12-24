@@ -35,6 +35,9 @@ const emptyReport: Report = {
   incomeAccounts: [],
   monthly: [],
   annual: [],
+  annualIncome: [],
+  savingsRate: null,
+  mix: { rows: [], total: '0' },
   monthlyIncome: [],
   monthlySurplus: [],
 };

@@ -1,3 +1,4 @@
+import { spendingMix } from './overview.js';
 import { annualSpending } from './annual.js';
 import {
   budgetTargets,
@@ -5,7 +6,7 @@ import {
   closestTarget,
   type BudgetRow,
 } from './budget.js';
-import { add, compare, isZero, negate } from './decimal.js';
+import { add, compare, isZero, negate, percentage } from './decimal.js';
 import { effectivePostingDate } from './dates.js';
 import {
   createAccountTypeResolver,
@@ -100,6 +101,9 @@ export interface Report {
   surplus: string;
   categories: [string, string][];
   incomeAccounts: [string, string][];
+  savingsRate: string | null;
+  mix: ReturnType<typeof spendingMix>;
+  annualIncome: { year: string; value: string }[];
   annual: { year: string; value: string }[];
   monthly: { month: string; value: string }[];
   monthlyIncome: { month: string; value: string }[];
@@ -539,7 +543,14 @@ export function createReportIndex(journal: Journal) {
       month,
       value: monthly.get(month) ?? '0',
     }));
+    const incomeRows = scopedMonths.map((month) => ({
+      month,
+      value: negate(monthlyIncome.get(month) ?? '0'),
+    }));
     const report: Report = {
+      savingsRate: percentage(surplus, shownIncome),
+      mix: spendingMix(categories, filters.account),
+      annualIncome: annualSpending(incomeRows),
       ...(activity ? { activity } : {}),
       commodity: filters.commodity,
       ...(previous
@@ -581,10 +592,7 @@ export function createReportIndex(journal: Journal) {
           add(monthlyIncome.get(month) ?? '0', monthly.get(month) ?? '0'),
         ),
       })),
-      monthlyIncome: scopedMonths.map((month) => ({
-        month,
-        value: negate(monthlyIncome.get(month) ?? '0'),
-      })),
+      monthlyIncome: incomeRows,
     };
     return { report, matches, runningTotals };
   }
