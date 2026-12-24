@@ -183,6 +183,9 @@ export function Explorer() {
       if (filter === 'query') history.change({ query: '' });
       else setAccount('');
       searchInput.current?.focus();
+    } else if (filter === 'budgetMonth') {
+      history.change({ budgetMonth: undefined });
+      searchInput.current?.focus();
     } else if (filter === 'realOnly') {
       history.change({ realOnly: false });
       realOnlyInput.current?.focus();
@@ -237,6 +240,7 @@ export function Explorer() {
       const nextFilters = {
         ...filters,
         ...emptyAdvancedFilters,
+        budgetMonth: undefined,
         commodity:
           commodity !== before.commodity ||
           (journalRevision > 1 && local && nextLocal.current)
@@ -592,6 +596,7 @@ export function Explorer() {
                       month: budgetMonth ?? '',
                       status: 'all',
                       realOnly: !!budgetMonth,
+                      budgetMonth,
                       query: '',
                     });
                     setView('overview');

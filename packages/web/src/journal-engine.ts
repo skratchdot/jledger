@@ -42,7 +42,7 @@ export const STATEMENT_PAGE_SIZE = 20;
 export const PRICE_PAGE_SIZE = 10;
 export const BUDGET_PAGE_SIZE = 10;
 export interface BudgetPage {
-  rows: (BudgetRow & { canDrill: boolean })[];
+  rows: BudgetRow[];
   planned: string;
   actual: string;
   remaining: string;
@@ -311,22 +311,7 @@ export class JournalEngine {
             yieldControl: pause,
           });
           if (!plan || stale()) return null;
-          // A register account filter includes all descendants. Avoid offering
-          // that drill-down when some belong to their own budget instead.
-          const targets = plan.rows.map((row) => row.account + ':').sort();
-          const parents = new Set<string>();
-          for (const [i, prefix] of targets.entries())
-            if (targets[i + 1]?.startsWith(prefix))
-              parents.add(prefix.slice(0, -1));
-          budget = {
-            ...plan,
-            count: plan.rows.length,
-            offset: 0,
-            rows: plan.rows.map((row) => ({
-              ...row,
-              canDrill: !parents.has(row.account),
-            })),
-          };
+          budget = { ...plan, count: plan.rows.length, offset: 0 };
         } catch (cause) {
           if (!(cause instanceof UnsupportedBudgetPeriodError)) throw cause;
           budget = {

@@ -1,3 +1,9 @@
+import {
+  budgetTargets,
+  collectBudgetTargets,
+  closestTarget,
+  type BudgetRow,
+} from './budget.js';
 import { add, compare, isZero, negate } from './decimal.js';
 import { effectivePostingDate } from './dates.js';
 import {
@@ -225,6 +231,16 @@ export function createReportIndex(journal: Journal) {
   }
   const availableMonths = [...months].sort();
   let resolveTags: ReturnType<typeof createPostingTagResolver> | undefined;
+  let plan:
+    | { month: string; commodity: string; targets: Map<string, BudgetRow> }
+    | undefined;
+  function cachedPlan(filters: Filters) {
+    return plan &&
+      plan.month === filters.budgetMonth &&
+      plan.commodity === filters.commodity
+      ? plan.targets
+      : undefined;
+  }
   // Both report accumulation and on-demand previews resolve the same posting
   // predicates, including tags inherited from declarations in this journal.
   function matchesScope(
@@ -232,8 +248,16 @@ export function createReportIndex(journal: Journal) {
     t: Transaction,
     filters: Filters,
     requiredTag: TagFilter | undefined,
+    targets?: ReadonlyMap<string, BudgetRow>,
   ) {
     if (!matchesPosting(p, t.date, filters, t.status)) return false;
+    if (
+      targets &&
+      (p.virtual ||
+        classify(p.account).type !== 'X' ||
+        closestTarget(targets, p.account)?.account !== filters.account)
+    )
+      return false;
     if (!requiredTag) return true;
     resolveTags ??= createPostingTagResolver(journal);
     return !!hasTag(resolveTags(p), requiredTag);
@@ -243,10 +267,28 @@ export function createReportIndex(journal: Journal) {
     const t = journal.transactions[id]!;
     const requiredTag =
       filters.tag && !hasTag(t.tags, filters.tag) ? filters.tag : undefined;
+    let targets = cachedPlan(filters);
+    if (filters.budgetMonth && !targets) {
+      const iterator = budgetTargets(
+        journal,
+        filters.budgetMonth,
+        filters.commodity,
+        classify,
+      );
+      let step = iterator.next();
+      while (!step.done) step = iterator.next();
+      targets = step.value;
+      plan = {
+        month: filters.budgetMonth,
+        commodity: filters.commodity,
+        targets,
+      };
+    }
     const indices: number[] = [];
     let count = 0;
     for (let i = 0; i < t.postings.length; i++) {
-      if (!matchesScope(t.postings[i]!, t, filters, requiredTag)) continue;
+      if (!matchesScope(t.postings[i]!, t, filters, requiredTag, targets))
+        continue;
       if (count++ < limit) indices.push(i);
     }
     return { indices, count };
@@ -267,6 +309,23 @@ export function createReportIndex(journal: Journal) {
     const invalidRange = dateRangeError(filters.dateFrom, filters.dateTo);
     if (invalidRange) {
       throw new InvalidDateRangeError(invalidRange);
+    }
+    let targets = cachedPlan(filters);
+    if (filters.budgetMonth && !targets) {
+      const loaded = await collectBudgetTargets(
+        journal,
+        filters.budgetMonth,
+        filters.commodity,
+        classify,
+        control,
+      );
+      if (!loaded) return null;
+      targets = loaded;
+      plan = {
+        month: filters.budgetMonth,
+        commodity: filters.commodity,
+        targets,
+      };
     }
     const matches: number[] = [],
       categories = new Map<string, string>(),
@@ -315,9 +374,9 @@ export function createReportIndex(journal: Journal) {
       let currentMatches = false;
       let previousMatches = false;
       for (const p of t.postings) {
-        const inCurrent = matchesScope(p, t, filters, requiredTag);
+        const inCurrent = matchesScope(p, t, filters, requiredTag, targets);
         const inPrevious =
-          previous && matchesScope(p, t, previous, requiredTag);
+          previous && matchesScope(p, t, previous, requiredTag, targets);
         if (!inCurrent && !inPrevious) continue;
         if (inCurrent) currentMatches = true;
         if (inPrevious) previousMatches = true;

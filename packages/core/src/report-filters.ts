@@ -16,6 +16,8 @@ export interface Filters {
   status: string;
   /** Exclude parenthesized and bracketed postings from report and register matches. */
   realOnly?: boolean;
+  /** Attribute real expenses to account using this month's plan, even for comparison dates. */
+  budgetMonth?: string | undefined;
   payee?: string | undefined;
   description?: string | undefined;
   source?: string | undefined;

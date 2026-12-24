@@ -48,6 +48,7 @@ const textFields = [
   'dateFrom',
   'dateTo',
   'commodity',
+  'budgetMonth',
   'status',
   ...advancedFields,
 ] as const;
@@ -56,6 +57,7 @@ const textFields = [
 export function snapshotFilters(filters: Filters): Filters {
   return {
     ...emptyAdvancedFilters,
+    budgetMonth: undefined,
     ...filters,
     realOnly: filters.realOnly ?? false,
     tag: filters.tag ? { ...filters.tag } : undefined,
@@ -114,6 +116,16 @@ export function filterHistoryReducer(
   }
   if (action.type !== 'edit') return state;
   const next = { ...state.present, ...action.patch };
+  // A new target starts a new scope. Date and search edits can still
+  // compare the same plan against another period.
+  if (
+    !('budgetMonth' in action.patch) &&
+    state.present.budgetMonth &&
+    (next.account !== state.present.account ||
+      next.commodity !== state.present.commodity ||
+      !next.realOnly)
+  )
+    next.budgetMonth = undefined;
   if (sameFilters(next, state.present)) return state;
   const grouped = Boolean(
     action.group &&

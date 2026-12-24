@@ -208,7 +208,7 @@ it('paginates quote evidence and keys the cached valuation by freshness policy',
   ).rejects.toThrow('price offset');
 });
 
-it('keeps full budget totals across pages and masks parent drill-downs across pages', async () => {
+it('keeps full budget totals across pages and preserves parent and child allocations across pages', async () => {
   const engine = new JournalEngine();
   const plan = { ...options, through: '2025-02-28' };
   const text = `~ monthly from 2025-02-01 to 2025-03-01
@@ -230,14 +230,14 @@ ${Array.from({ length: 9 }, (_, i) => '  expenses:item' + i + '  1 USD').join('\
   expect(first?.budget?.rows).toHaveLength(10);
   expect(first?.budget?.rows[0]).toMatchObject({
     account: 'expenses:food',
-    canDrill: false,
+    actual: '0',
   });
   expect(
     (await engine.statement({ ...plan, budgetOffset: 10 }))?.budget,
   ).toMatchObject({
     offset: 10,
     planned: '20',
-    rows: [{ account: 'expenses:food:cafe', actual: '1.25', canDrill: true }],
+    rows: [{ account: 'expenses:food:cafe', actual: '1.25' }],
   });
   expect((await engine.statement(options))?.budget).toBeUndefined();
   await expect(engine.statement({ ...plan, budgetOffset: -1 })).rejects.toThrow(

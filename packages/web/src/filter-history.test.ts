@@ -243,3 +243,23 @@ describe('bounded report filter history', () => {
     expect(reduce(state, { type: 'redo' })).toBe(state);
   });
 });
+
+it('keeps the original plan across dates and releases it on a scope change', () => {
+  const state = edit(createFilterHistory(initial), {
+    account: 'expenses',
+    budgetMonth: '2024-02',
+    realOnly: true,
+  });
+  expect(
+    edit(state, { month: '2024-03', query: 'lunch' }).present.budgetMonth,
+  ).toBe('2024-02');
+  for (const patch of [
+    { account: 'assets' },
+    { commodity: 'EUR' },
+    { realOnly: false },
+  ]) {
+    const changed = edit(state, patch);
+    expect(changed.present.budgetMonth).toBeUndefined();
+    expect(reduce(changed, { type: 'undo' }).present).toEqual(state.present);
+  }
+});
