@@ -430,3 +430,54 @@ it('bounds cumulative assignment growth from repeated inclusive targets', () => 
   expect(journal.transactions.map((tx) => tx.description)).toEqual(['Opening']);
   expect(() => balances(journal)).toThrow('reports are disabled');
 });
+
+describe('priced counterparts in assignment transactions', () => {
+  it.each(['3 EUR @ 1.25 USD', '3 EUR @@ 3.75 USD'])(
+    'preserves original balances and infers only the fee for %s',
+    (price) => {
+      const journal = parse(`2026-01-01 Opening
+  cash  100 USD
+  equity
+2026-01-02 Lunch
+  cash  = 96 USD
+  food  ${price} = 3 EUR
+  fees
+2026-01-03 Confirm
+  food  = 4 EUR
+  offset`);
+      expect(journal.diagnostics).toEqual([]);
+      expect(journal.transactions[1]!.postings.map((p) => p.amount)).toEqual([
+        { commodity: 'USD', quantity: '-4' },
+        { commodity: 'EUR', quantity: '3' },
+        { commodity: 'USD', quantity: '0.25' },
+      ]);
+      expect(journal.transactions[2]!.postings[0]!.amount).toEqual({
+        commodity: 'EUR',
+        quantity: '1',
+      });
+    },
+  );
+  it('uses signed prices within each balancing group and leaves memos out', () => {
+    const journal = parse(`2026-01-01 Trade
+  cash  = 5 USD
+  food  -2 EUR @@ 6 USD
+  fees
+  [A]  2 GBP @ 3 USD
+  [B]
+  (Other)  9 CAD @ 4 USD`);
+    expect(journal.diagnostics).toEqual([]);
+    expect(
+      journal.transactions[0]!.postings.map((p) => p.amount.quantity),
+    ).toEqual(['5', '-2', '1', '2', '-6', '9']);
+  });
+  it('multiplies exact prices before inferring an assigned transaction residual', () => {
+    const journal = parse(`2026-01-01 Fine
+  cash  = -0.01 USD
+  fund  0.000000000000000001 ABC @ 9007199254740993.50 USD
+  fees`);
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.transactions[0]!.postings[2]!.amount.quantity).toBe(
+      '0.00099280074525900650',
+    );
+  });
+});

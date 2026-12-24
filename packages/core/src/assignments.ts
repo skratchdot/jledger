@@ -1,3 +1,4 @@
+import { balancingAmount } from './amounts.js';
 import { add, isZero, negate } from './decimal.js';
 import { effectivePostingDate } from './dates.js';
 import type {
@@ -186,10 +187,10 @@ export function resolveAssignments(
       totals: Map<string, string>;
     }[] = [];
     for (const posting of tx.postings) {
-      if (posting.date || posting.cost)
+      if (posting.date)
         return fail(
           posting.source,
-          'Use explicit posting amounts when combining assignments with costs or posting dates.',
+          'Use explicit posting amounts when combining assignments with posting dates.',
         );
       const totals = posting.virtual === 'balanced' ? bracketed : real;
       if (
@@ -258,9 +259,12 @@ export function resolveAssignments(
         expanded.push(part);
         apply(posting.account, amount);
         if (posting.virtual === 'unbalanced') continue;
+        // Apply original units to account balances above. Only the transaction
+        // residual uses the explicit price, exactly as in an ordinary trade.
+        const contribution = balancingAmount(amount, posting.cost);
         totals.set(
-          amount.commodity,
-          add(totals.get(amount.commodity) ?? '0', amount.quantity),
+          contribution.commodity,
+          add(totals.get(contribution.commodity) ?? '0', contribution.quantity),
         );
       }
     }

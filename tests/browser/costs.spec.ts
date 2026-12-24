@@ -73,3 +73,34 @@ test('a mixed reset shows every assigned and inferred amount in either currency'
     await page.getByRole('button', { name: 'Close', exact: true }).click();
   }
 });
+
+test('an assigned cash balance and a priced lunch infer only the fee', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await page.getByLabel('Import journal files').setInputFiles({
+    name: 'fee.journal',
+    mimeType: 'text/plain',
+    buffer: Buffer.from(`2026-01-01 Opening
+  assets:cash  100 USD
+  equity:opening
+2026-01-02 Lunch
+  assets:cash  = 96 USD
+  expenses:food  3 EUR @ 1.25 USD
+  expenses:fees
+`),
+  });
+  const commodity = page.getByLabel('Commodity', { exact: true });
+  const totals = page.getByLabel('Filtered totals');
+  await commodity.selectOption('USD');
+  await expect(totals).toContainText('0.25 USD');
+  await page.getByRole('button', { name: '· Lunch', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  const amounts = dialog.locator('dd');
+  await expect(amounts.nth(0)).toContainText('-4.00 USD assigned');
+  await expect(amounts.nth(1)).toContainText('3.00 EUR · unit cost 1.25 USD');
+  await expect(amounts.nth(2)).toContainText('0.25 USD inferred');
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+  await commodity.selectOption('EUR');
+  await expect(totals).toContainText('3.00 EUR');
+});
