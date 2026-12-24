@@ -20,7 +20,7 @@ tested subset. Backlog entries need probes even where a line appears to parse.
 
 | Family              | Current evidence                                                                       | Remaining work or boundary                                                  |
 | ------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Source and comments | BOM, LF/CRLF, line, inline and block comments                                          | More delimiters and malformed recovery                                      |
+| Source and comments | BOM, LF/CRLF, line, inline and block comments, star headings                           | [Excluded delimiters and blocks](compatibility.md#comment-boundaries)       |
 | Headers             | Primary and secondary dates, explicit and fallback years, status, code, payee and note | Alternate calendars and extended years                                      |
 | Postings            | Account paths, status, date overrides, virtual groups, real-only filtering             | Empty transactions excluded                                                 |
 | Amounts             | Signed exact decimals, grouping, inferred and explicit punctuation, quoted names, D    | Escaping, ambiguous signs, precision and rounding rules                     |

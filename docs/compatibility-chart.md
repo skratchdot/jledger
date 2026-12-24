@@ -14,6 +14,7 @@ does not establish equal amounts or dates.
 <!-- prettier-ignore -->
 | Feature | Cases | jledger | hledger 1.52 | Ledger 3.3.2 | Blocked | Ledger differences |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Comments | 1 | 1 | 1 | 1 | 0 | 0 |
 | Virtual postings | 15 | 11 | 11 | 10 | 2 | 0 |
 | Payees and tags | 15 | 13 | 13 | 13 | 0 | 0 |
 | Automatic and periodic rules | 4 | 0 | 3 | 2 | 3 | 0 |
@@ -34,7 +35,7 @@ does not establish equal amounts or dates.
 | Posting status | 7 | 7 | 7 | 7 | 0 | 0 |
 | Zero balances | 16 | 15 | 15 | 13 | 0 | 0 |
 | Basic transactions | 4 | 3 | 3 | 3 | 0 | 0 |
-| Total | 341 | 278 | 286 | 222 | 17 | 43 |
+| Total | 342 | 279 | 287 | 223 | 17 | 43 |
 
 ## Blocked examples
 
