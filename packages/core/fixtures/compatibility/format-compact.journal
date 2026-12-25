@@ -1,0 +1,11 @@
+2025-01-01 Market
+  expenses:food  USD12.50
+  assets:cash  -12.50USD
+
+2025-01-02 Refund
+  expenses:food  USD-1.25
+  assets:cash  1.25USD
+
+2025-01-03 Reversal
+  expenses:food  -USD 2.00
+  assets:cash  USD2.00

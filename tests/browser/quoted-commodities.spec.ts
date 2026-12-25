@@ -116,7 +116,7 @@ test('literal commodity spacing and numeric names remain distinct, while malform
   ).toBe(true);
   await upload(
     text +
-      '\n2024-01-04 Cost\n  expenses:food  1 "US Dollar" @ 2 USD\n  assets:cash\n',
+      '\n2024-01-04 Cost\n  expenses:food  1 "US Dollar" @@@ 2 USD\n  assets:cash\n',
   );
   await expect(page.getByRole('alert')).toContainText('Reports paused');
   await expect(page.getByRole('table')).toHaveCount(0);
@@ -131,4 +131,32 @@ test('literal commodity spacing and numeric names remain distinct, while malform
   await expect(page.getByLabel('Filtered totals')).toContainText(
     '0.20 "US  Dollar"',
   );
+});
+
+test('empty quotes override defaults and literal spaces remain selectable', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await page.getByLabel('Import journal files').setInputFiles({
+    name: 'names.journal',
+    mimeType: 'text/plain',
+    buffer: Buffer.from(
+      'D 1.00 USD\n2025-01-01 Empty\n  expenses:food  2 ""\n  assets:cash\n2025-01-02 Space\n  expenses:food  3 " "\n  assets:cash\n2025-01-03 Equals\n  expenses:food  4 "A=B" = 4 "A=B"\n  assets:cash\n',
+    ),
+  });
+  const selector = page.getByLabel('Commodity', { exact: true });
+  for (const [label, value, description] of [
+    ['No commodity', '', 'Empty'],
+    ['U+0020', ' ', 'Space'],
+    ['A=B', 'A=B', 'Equals'],
+  ] as const) {
+    await selector.selectOption({ label });
+    await expect(selector).toHaveValue(value);
+    await expect(
+      page.getByRole('table', { name: 'Transaction register' }),
+    ).toHaveAttribute('aria-rowcount', '2');
+    await expect(
+      page.getByRole('button', { name: '· ' + description, exact: true }),
+    ).toBeVisible();
+  }
 });

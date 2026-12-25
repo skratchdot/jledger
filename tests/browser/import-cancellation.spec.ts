@@ -127,7 +127,7 @@ test('cancelling a non-yielding replacement preserves filters, presets, accounts
   await page
     .getByRole('button', { name: 'Save current filters', exact: true })
     .click();
-  await page.getByRole('button', { name: /Accounts/ }).click();
+  await page.getByRole('link', { name: /Accounts/ }).click();
   await page
     .getByRole('button', { name: 'Collapse expenses', exact: true })
     .click();
@@ -169,7 +169,7 @@ test('cancelling a non-yielding replacement preserves filters, presets, accounts
   await expect(
     page.getByRole('status', { name: 'Import progress' }),
   ).toHaveCount(0);
-  await page.getByRole('button', { name: /Overview/ }).click();
+  await page.getByRole('link', { name: /Overview/ }).click();
   await expect(page.getByLabel('Filtered totals')).toContainText('0.10 USD');
   await page
     .getByRole('button', { name: '· Kept purchase', exact: true })
@@ -258,7 +258,7 @@ test('an initial import can be cancelled, superseded or closed without stale rep
     .setInputFiles(
       file(
         'invalid.journal',
-        '2024-01-01 Unsupported\n  expenses:food  1 USD @ 2 EUR\n  assets:cash\n',
+        '2024-01-01 Unsupported\n  expenses:food  1 USD @@@ 2 EUR\n  assets:cash\n',
       ),
     );
   await expect(page.getByRole('alert')).toContainText('Reports paused');

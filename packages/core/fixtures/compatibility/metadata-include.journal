@@ -1,0 +1,6 @@
+payee Parent Vendor
+tag parent
+include metadata-child.journal
+2025-01-12 Parent Vendor | Groceries
+  expenses:food  3 USD
+  assets:cash

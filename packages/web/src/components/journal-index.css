@@ -1,0 +1,119 @@
+.journal-index {
+  margin-block: 1rem;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.journal-index :is(header, footer, nav) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+}
+.journal-index :is(p, dt, nav, small) {
+  color: var(--muted);
+  font-size: var(--label-size);
+}
+.journal-index p {
+  margin: 0.35rem 0 0;
+}
+.journal-index footer p {
+  max-width: 55ch;
+  margin: 0;
+}
+.journal-index a {
+  color: var(--accent);
+  font-size: var(--label-size);
+  font-weight: 600;
+}
+.journal-index a:hover {
+  text-decoration: underline;
+}
+.journal-check-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--money-positive);
+}
+.journal-check-status:before {
+  content: '';
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.journal-check-status[data-paused='true'],
+.journal-file-issue {
+  color: var(--money-negative);
+}
+.journal-index ol {
+  list-style: none;
+  margin: 0;
+  padding: 0 0.75rem 0.75rem;
+}
+.journal-index li {
+  border-top: 1px solid var(--line);
+}
+.journal-index li button {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  justify-content: flex-start;
+  white-space: normal;
+  gap: 1rem;
+  padding: 1rem 0.75rem;
+}
+.journal-index li button:hover {
+  background: var(--tint);
+}
+.journal-file-number {
+  border-radius: var(--control-radius);
+  min-width: 2.25rem;
+  padding: 0.4rem;
+  background: var(--selected);
+  color: var(--accent-hover);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.journal-file-path {
+  flex: 1;
+  min-width: 0;
+}
+.journal-file-path strong {
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.journal-file-arrow {
+  color: var(--accent);
+  font-size: 1.25rem;
+}
+.journal-index dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 1.5rem;
+  margin: 0;
+  gap: 1rem;
+  background: var(--tint);
+  border-block: 1px solid var(--line);
+}
+.journal-index dd {
+  font-size: 1.6rem;
+  font-weight: 600;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+@container (max-width: 36rem) {
+  .journal-index :is(header, footer, nav, dl) {
+    padding: 1rem;
+  }
+  .journal-index dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .journal-index li button {
+    gap: 0.5rem;
+    padding: 0.875rem 0.25rem;
+  }
+}

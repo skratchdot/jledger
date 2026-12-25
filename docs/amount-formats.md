@@ -1,51 +1,62 @@
-# Explicit amount formats
+# Amount formats
 
-Amounts remain exact decimal strings internally. Journals can now declare how dots
-and commas are read, without converting quantities through floating point:
+jledger keeps exact decimal strings for posting amounts, costs, assignments,
+assertions and report arithmetic. The number of separators determines whether
+a declaration is needed to distinguish grouping from a decimal fraction.
+
+| Input         | No declaration | `decimal-mark .` | `decimal-mark ,` |
+| ------------- | -------------- | ---------------- | ---------------- |
+| `1.234`       | `1.234`        | `1.234`          | `1234`           |
+| `1,234`       | `1.234`        | `1234`           | `1.234`          |
+| `1.234.567`   | `1234567`      | `1234567`        | `1234567`        |
+| `1,23,456.78` | `123456.78`    | `123456.78`      | `123456.78`      |
+| `12.34,56`    | `1234.56`      | `1234.56`        | `1234.56`        |
+
+- A single dot or comma marks a decimal fraction unless the active style
+  specifies the other mark. Declare a style for a single grouping separator.
+- Several occurrences of one separator group the integer digits. Group sizes
+  can vary. With both punctuation marks, the final separator marks the decimal
+  fraction and all preceding separators must be the other kind.
+- Digits must surround every separator. Adjacent punctuation, mixed grouping
+  styles such as `1,23.45,67`, leading or trailing separators, and space or
+  apostrophe grouping yield diagnostics.
+
+## Compact amounts and signs
+
+A name made of letters or a single `$`, `€` or `£` may touch the quantity.
+`USD12.50` and `12.50USD` both mean 12.50 USD. Use a single sign before
+the amount or directly before the digits, as in `-USD 2`, `USD-2` or
+`-2USD`. Both reference readers agree on the [compact fixture](../packages/core/fixtures/compatibility/format-compact.journal).
+An explicit plus sign follows hledger. Ledger rejects `+USD 1`.
+
+jledger rejects two signs even when both readers cancel them. It also
+rejects `USD- 1`, which hledger reads as negative and Ledger rejects.
+Quote literal names ending in a hyphen or containing digits to avoid
+ambiguity. In a declaration, `commodity USD1.00` sets the format for USD.
+Use `commodity "USD1.00"` for a literal identifier.
+
+## Declaring a style
 
 ```journal
 commodity EUR
   format 1.000,00 EUR
 
 2026-01-01 Opening
-  assets:cash  2.000,00 EUR = 2.000,00 EUR
+  assets:cash  2.000 EUR = 2.000,00 EUR
   equity:opening
 ```
 
-A compact `commodity 1.000,00 EUR` declaration is supported too. A bare
-`commodity EUR` declaration resets that commodity to the default parsing style
-(the active `D` fallback if present, otherwise strict dot decimals).
-A simple `format` subdirective must immediately follow its commodity declaration
-(or ordinary line comments) and name the same commodity. Other indented attributes are errors.
+Both amounts mean 2000 EUR. The compact `commodity 1.000,00 EUR` declaration
+works too. A bare `commodity EUR` resets the commodity to the active fallback.
+A `format` subdirective must follow the declaration and name the same
+commodity. Unsigned numeric examples need a decimal separator. A single
+separator interpreted as grouping by the active style cannot define a new
+style. Use both marks to make the decimal separator unambiguous.
 
-Alternatively, `decimal-mark ,` or `decimal-mark .` selects a mark for all amounts
-read in that file, including commodityless amounts. Later declarations affect later
-amounts only. Without an explicit mark or commodity format, amounts retain the
-existing strict dot-decimal interpretation: commas and grouping are not guessed.
-
-## Supported subset
-
-- Exact signed integers and fractions with an integer part. Suffix commodities and
-  unquoted identifier prefixes require whitespace; `$`, `€`, and `£` prefixes can
-  be adjacent to quantities. [Quoted names](quoted-commodities.md) can contain
-  spaces/digits and can be adjacent to prefix/suffix quantities.
-- A numeric commodity example must contain a fractional separator. Its last dot or
-  comma determines the decimal mark; any other separator is grouping. Its numeric
-  precision does not round postings, assertions, balances, or explorer totals.
-- Under an explicit mark, the opposite separator can group the integer part in
-  three-digit groups, with one to three digits in the first group. Ungrouped
-  integers can be any length. Fractions cannot contain grouping separators.
-- Leading-fraction forms, trailing separators, space/apostrophe grouping, Indian
-  grouping, integer-only format examples, expressions, costs, and other financial
-  syntax outside the compatibility contract remain errors.
-- A format example must agree with an active `decimal-mark`. Conflicting examples
-  are rejected rather than interpreted with a guessed style. hledger can accept
-  some such conflicts or irregular grouping; these are intentional restrictions.
-
-For example, with comma as the explicit mark, `1.234 EUR` means exactly `1234 EUR`,
-while `1,234 EUR` means exactly `1.234 EUR`. Without an explicit format, `1.234 EUR`
-retains its dot-decimal meaning and `1,234 EUR` is rejected. Both posting amounts
-and assertion quantities use the context active when their source line is read.
+Prefix and suffix commodity names require whitespace unless they are
+[quoted](quoted-commodities.md) or a supported currency prefix such as
+`$`, `€` or `£`. Amounts use the context active on their source line.
+Later declarations do not change earlier readings.
 
 ## Includes and independent roots
 
@@ -59,9 +70,8 @@ These rules follow the sampled hledger 1.52 behavior:
 - An explicit file-local mark takes precedence over commodity-specific formats.
 - [Default commodity `D` directives](default-commodities.md) supply a file-local
   fallback format for amounts without a commodity-specific style, as well as a
-  currency for bare quantities. Both defaults restore after includes; `D` itself
-  does not change the shared commodity-format map. Conflicting later directive
-  examples remain deliberately unsupported in this slice.
+  currency for bare quantities. Both defaults restore after includes. The
+  shared commodity-format map is independent of `D`.
 - Independently selected graph roots start with independent parsing contexts, as
   hledger does when reading independent `-f` files. Select a shared definitions
   file through an include when it must affect a root's input interpretation.
@@ -86,7 +96,7 @@ Declarations control reading; their display precision, grouping, and prefix
 preferences are not applied to reports. Original formatting remains in source
 drill-down. A failed declaration, amount, or assertion disables every report.
 
-The pinned corpus now covers explicit marks, inline examples, format blocks, named
+The pinned corpus covers inferred and explicit marks, variable grouping, inline examples, format blocks, named
 and symbol prefixes, declaration changes, includes, and precision beyond a declared
 format's display scale. It distinguishes acceptance from accounting parity: Ledger
 3.3.2 can accept hledger inline declarations or `decimal-mark` yet interpret some

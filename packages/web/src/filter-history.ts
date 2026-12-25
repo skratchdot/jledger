@@ -3,15 +3,77 @@ import type { Filters } from './report-filters';
 
 export const FILTER_HISTORY_LIMIT = 50;
 export const FILTER_EDIT_GROUP_MS = 750;
-const keys: (keyof Filters)[] = [
+export const emptyAdvancedFilters = {
+  payee: '',
+  description: '',
+  source: '',
+  excludeAccount: '',
+  minimum: '',
+  maximum: '',
+  tag: undefined,
+} satisfies Partial<Filters>;
+
+export type AdvancedFilterChip =
+  | 'payee'
+  | 'description'
+  | 'source'
+  | 'excludeAccount'
+  | 'amount'
+  | 'tag';
+
+export function clearAdvancedFilter(key: AdvancedFilterChip): Partial<Filters> {
+  if (key === 'tag') return { tag: undefined };
+  if (key === 'amount') return { minimum: '', maximum: '' };
+  return { [key]: '' };
+}
+
+const advancedFields = [
+  'payee',
+  'description',
+  'source',
+  'excludeAccount',
+  'minimum',
+  'maximum',
+] as const;
+export function hasAdvancedFilters(filters: Filters) {
+  return (
+    Boolean(filters.tag) || advancedFields.some((key) => Boolean(filters[key]))
+  );
+}
+
+const textFields = [
   'query',
   'account',
   'month',
   'dateFrom',
   'dateTo',
   'commodity',
+  'budgetMonth',
   'status',
-];
+  ...advancedFields,
+] as const;
+
+/** A preset is applied as a patch, so it must explicitly reset absent fields. */
+export function snapshotFilters(filters: Filters): Filters {
+  return {
+    ...emptyAdvancedFilters,
+    budgetMonth: undefined,
+    ...filters,
+    realOnly: filters.realOnly ?? false,
+    tag: filters.tag ? { ...filters.tag } : undefined,
+  };
+}
+
+/** Compare values rather than object identity. Omitted fields use their defaults. */
+export function sameFilters(left: Filters, right: Filters) {
+  return (
+    (left.realOnly ?? false) === (right.realOnly ?? false) &&
+    left.tag?.name === right.tag?.name &&
+    left.tag?.value === right.tag?.value &&
+    textFields.every((key) => (left[key] ?? '') === (right[key] ?? ''))
+  );
+}
+
 export interface FilterHistory {
   present: Filters;
   past: Filters[];
@@ -54,7 +116,17 @@ export function filterHistoryReducer(
   }
   if (action.type !== 'edit') return state;
   const next = { ...state.present, ...action.patch };
-  if (keys.every((key) => next[key] === state.present[key])) return state;
+  // A new target starts a new scope. Date and search edits can still
+  // compare the same plan against another period.
+  if (
+    !('budgetMonth' in action.patch) &&
+    state.present.budgetMonth &&
+    (next.account !== state.present.account ||
+      next.commodity !== state.present.commodity ||
+      !next.realOnly)
+  )
+    next.budgetMonth = undefined;
+  if (sameFilters(next, state.present)) return state;
   const grouped = Boolean(
     action.group &&
     state.last?.group === action.group &&
@@ -63,7 +135,7 @@ export function filterHistoryReducer(
     state.past.length &&
     !state.future.length,
   );
-  if (grouped && keys.every((key) => next[key] === state.past.at(-1)![key])) {
+  if (grouped && sameFilters(next, state.past.at(-1)!)) {
     return {
       present: next,
       past: state.past.slice(0, -1),
@@ -81,7 +153,7 @@ export function filterHistoryReducer(
   };
 }
 
-/** History contains seven-field configurations only; reports still run in the worker. */
+/** History contains only report filters. Reports run in the worker. */
 export function useFilterHistory() {
   const [state, dispatch] = useReducer(
     filterHistoryReducer,
@@ -93,6 +165,7 @@ export function useFilterHistory() {
       dateTo: '',
       commodity: '',
       status: 'all',
+      realOnly: false,
     },
     createFilterHistory,
   );

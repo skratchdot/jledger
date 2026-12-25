@@ -121,7 +121,7 @@ test('income breakdown follows typed aliases, split dates, status, currency and 
     .getByLabel('Import journal files')
     .setInputFiles(
       file(
-        '2024-01-01 Invalid\n  income:salary  -1 USD @ 2 EUR\n  assets:cash\n',
+        '2024-01-01 Invalid\n  income:salary  -1 USD @@@ 2 EUR\n  assets:cash\n',
       ),
     );
   await expect(page.getByRole('alert')).toContainText('Reports paused');

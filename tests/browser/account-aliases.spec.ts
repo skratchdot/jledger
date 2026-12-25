@@ -64,7 +64,7 @@ test('literal aliases drive classification, exact reports, original-name search 
   );
 });
 
-test('unsupported alias forms and failed assertions hide all reports, and fresh imports clear alias context', async ({
+test('pattern aliases and literal suffixes survive import and invalid replacements hide reports', async ({
   page,
 }) => {
   await page.goto('./');
@@ -77,11 +77,14 @@ test('unsupported alias forms and failed assertions hide all reports, and fresh 
     });
   await upload('alias food = expenses:food\n' + text);
   await expect(page.getByLabel('Filtered totals')).toContainText('0.10 USD');
-  await upload('alias /food/ = expenses:food\n' + text);
+  await upload('alias /^FOOD$/ = expenses:meal\n' + text);
+  await expect(page.getByRole('table')).toContainText('expenses:meal');
+  await expect(page.getByLabel('Filtered totals')).toContainText('0.10 USD');
+  await upload('alias food = expenses:food ; note\n' + text);
+  await expect(page.getByRole('table')).toContainText('expenses:food ; note');
+  await upload('alias /food.*/ = expenses:food\n' + text);
   await expect(page.getByRole('alert')).toContainText('account-alias');
   await expect(page.getByRole('table')).toHaveCount(0);
-  await upload('alias food = expenses:food ; note\n' + text);
-  await expect(page.getByRole('alert')).toContainText('account-alias');
   await expect(page.getByLabel('Filtered totals')).toHaveCount(0);
   await upload(
     'alias food = expenses:food\n' +
@@ -95,4 +98,27 @@ test('unsupported alias forms and failed assertions hide all reports, and fresh 
   await expect(page.getByLabel('Filtered totals')).toContainText('0.00 USD');
   await page.getByRole('button', { name: '· Purchase', exact: true }).click();
   await expect(page.getByRole('dialog')).not.toContainText('original account');
+});
+
+test('scoped declarations classify only prefixed meals and preserve the source posting', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await page
+    .getByLabel('Import journal files')
+    .setInputFiles(
+      'packages/core/fixtures/compatibility/account-scope.journal',
+    );
+  await expect(page.getByLabel('Filtered totals')).toContainText('5.00 USD');
+  await page
+    .getByRole('button', { name: 'Filter home:food', exact: true })
+    .click();
+  await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '2');
+  await page.getByRole('button', { name: '· Meal', exact: true }).click();
+  await expect(page.getByRole('dialog')).toContainText(
+    'declared on home:food at account-scope.journal:2',
+  );
+  await expect(page.getByRole('dialog').locator('pre')).toContainText(
+    'food  5 USD',
+  );
 });

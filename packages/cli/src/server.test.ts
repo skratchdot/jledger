@@ -1,3 +1,4 @@
+import { realpathSync } from 'node:fs';
 import { mkdtemp, mkdir, rm, writeFile, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -5,9 +6,11 @@ import { request, type Server } from 'node:http';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { parseJournal } from '@jledger/core';
 import { createJournalServer } from './server.js';
+// macOS tmpdir() can start with /var, a symlink to /private/var.
+const tempRoot = realpathSync(tmpdir());
 let root: string, base: string, server: Server;
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), 'jledger-server-'));
+  root = await mkdtemp(join(tempRoot, 'jledger-server-'));
   await mkdir(join(root, 'public'));
   await writeFile(join(root, 'public/index.html'), '<h1>Explorer</h1>');
   await writeFile(join(root, 'private.journal'), '2024-01-01\n  a  1\n  b\n');
@@ -38,6 +41,24 @@ describe('private read-only server', () => {
     expect(await (await fetch(`${base}/api/journals`)).json()).toEqual([
       { name: 'private.journal', text: 'updated' },
     ]);
+  });
+  it('leaves yearless source intact for the explorer to resolve at import time', async () => {
+    const text = '1/2 New year\n  a  1 USD\n  b\n';
+    await writeFile(join(root, 'private.journal'), text);
+    const response = await fetch(`${base}/api/journals`);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    const sources = await response.json();
+    expect(sources).toEqual([{ name: 'private.journal', text }]);
+    for (const defaultYear of ['2024', '2025']) {
+      const journal = parseJournal(sources, { defaultYear });
+      expect(journal.transactions[0]).toMatchObject({
+        date: defaultYear + '-01-02',
+        fallbackYear: defaultYear,
+      });
+    }
+    expect((await fetch(`${base}/api/journals?defaultYear=2024`)).status).toBe(
+      400,
+    );
   });
   it('rejects writes, arbitrary path requests, cross-origin requests and rebinding hosts', async () => {
     expect(

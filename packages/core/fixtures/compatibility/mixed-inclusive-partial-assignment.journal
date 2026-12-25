@@ -1,0 +1,11 @@
+2026-02-01 Opening
+  A  5 EUR
+  A:C  3 EUR
+  E  -8 EUR
+  A  8 USD
+  A:C  2 USD
+  E  -10 USD
+
+2026-02-02 Adjust
+  A  =* 18 USD
+  B

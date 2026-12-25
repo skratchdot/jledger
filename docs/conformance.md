@@ -24,17 +24,16 @@ Three separate questions are tested:
 | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ------------ | ------------------------------ |
 | Salary, refunds, exact quantities, currencies, simple/nested includes, common plain assertions; bracket posting dates; compatible explicit formats | Posting and direct-balance parity                         | Accepted     | Accepted                       |
 | Direct total / partial inclusive assertions; out-of-source-date or single-commodity assertion differences                                          | hledger semantics                                         | Accepted     | Rejected                       |
-| Costs, repeated includes, balance assignment; secondary/header/duplicate date samples                                                              | Reports disabled                                          | Accepted     | Accepted                       |
+| Repeated includes                                                                                                                                  | Each directive contributes its target                     | Accepted     | Accepted                       |
 | Month/day brackets with differing default/transaction years                                                                                        | hledger dates; exact quantities and direct balances agree | Accepted     | Accepted, different year       |
 | Hledger `date:` posting tag                                                                                                                        | hledger dates; explicit Ledger difference                 | Accepted     | Accepted, tag ignored          |
 | Some inline commodity examples and decimal-mark cases                                                                                              | hledger quantities; explicit Ledger difference            | Accepted     | Accepted, different quantities |
-| Conflicting format example                                                                                                                         | Reports disabled                                          | Accepted     | Accepted                       |
-| Irregular grouping; strict child-only extra-commodity assertion sample                                                                             | Reports disabled                                          | Accepted     | Rejected                       |
+| Global decimal mark with a mixed-separator format example                                                                                          | hledger quantity                                          | Accepted     | Accepted, different quantity   |
+| Strict child-only extra-commodity assertion sample                                                                                                 | Reports disabled                                          | Accepted     | Rejected                       |
 | Unbalanced postings, failed/precision/unitless assertions, missing include                                                                         | Reports disabled                                          | Rejected     | Rejected                       |
 
-Account-type fixtures additionally distinguish supported declarations/defaults from
-conflicting repeated declarations, duplicate/alternate tags, and ambiguous spacing
-that jledger deliberately rejects. Invalid type values fail in hledger but are
+Account-type fixtures compare declarations and defaults, including repeated
+declarations, duplicate tags, alternate capitalization and comment spacing. Invalid type values fail in hledger but are
 accepted as tags by Ledger. Only hledger classification sets are compared; ordinary
 posting/balance comparisons against both tools remain separate.
 
@@ -90,24 +89,25 @@ are evidence from the tools, never generated from jledger's own expected results
 ## Selected-source includes and remaining scope
 
 The [source-preserving syntax layer](syntax.md) and [selected-source include graph](includes.md)
-are implemented. The corpus now contains 238 cases, including posting and direct
+are implemented. The [current corpus](compatibility-chart.md) contains synthetic cases, including posting and direct
 balance parity for simple and nested includes, plus acceptance-only captures for
-missing and repeated includes. Included sources are supplied explicitly in fixture
+missing includes. Repeated includes now compare complete projections. Included sources are supplied explicitly in fixture
 metadata; references read the root journal and follow its real relative paths.
 The independent-root account-type case explicitly lists `referenceFiles` to pass
 both files with repeated `-f` switches. Ordinary tests supply the same named bundle
 to core. This preserves the distinction between selected includes and independent roots.
 
-Repeated includes are deliberately rejected even though both reference tools accept
-the sample repeated-child case. This is a documented restriction, not parity.
+Repeated includes preserve directive order and the state of the including file at
+each visit.
 Cycle, path, ambiguity, and graph-limit tests are jledger safety checks rather than
 claims about every reference edge case.
 
 The first adapters use a selected-file allowlist, which is narrower than automatic
 filesystem traversal under a permitted root. Optional CLI directory discovery would
-need explicit allowed-root authorization and additional containment tests. Globs,
-quoted names, repeat-inclusion semantics, and explicit root selection remain future
-work. No authoring feature is enabled by retaining source text or resolving includes.
+need explicit allowed-root authorization and additional containment tests. The wildcard cases compare same-day posting order across `*` and `?` matches.
+Ledger rejects the directory wildcard example accepted by hledger. Both tools
+reject missing matches and quoted patterns. Explicit root selection remains
+future work. No authoring feature is enabled by retaining source text or resolving includes.
 
 ## Plain assertions and explicit reference differences
 
@@ -164,8 +164,8 @@ unchanged defaults after full headers, nested includes, independent roots, canon
 year boundaries and full posting overrides. Supported fixtures compare resolved
 posting dates and exact direct balances. Inline directive comments, year 0001 and
 out-of-source-date assertions explicitly mark Ledger rejection; supported hledger
-projections still compare completely. Y0000/Y10000, short years, missing defaults
-and invalid leap days keep reports disabled. Unanchored reference samples record acceptance only, without clock-dependent date captures.
+projections still compare completely. Five-digit and short directive years and invalid leap days remain
+diagnostics. The caller-year cases below use a pinned clock.
 
 ## Month/day posting dates
 
@@ -191,7 +191,7 @@ identities, explicit format/quote aliases, significant spaces and exact assertio
 Ledger's CSV transport escaping and rendered commodity quotes are normalized before
 comparison; the original 96 captures remain unchanged. Inline-style and include-reset
 quantity differences use the existing explicit `ledgerParity: false` contract.
-Unsupported empty, malformed, escaped, delimiter-containing names and costs retain
+Unsupported empty, malformed, escaped, delimiter-containing names and cost cases initially retained
 acceptance-only evidence and disable every jledger report.
 
 ## Literal account aliases
@@ -341,12 +341,9 @@ Twelve cases bring the corpus to **206**, alongside promotion of the original
 markers, lowercase tags, ordinary comment chains, inferred final postings,
 inherited format/include scope and date-ordered assertions. The existing explicit
 Ledger tag-date, partial-bracket-year and assertion acceptance differences apply.
-Secondary, duplicate, header, malformed and separated/orphaned markers remain
-unsupported, with acceptance-only evidence. Header markers can have different
-reference meaning; jledger rejects them instead of silently interpreting them as
-posting dates. Only the promoted case changes among the original 194 captures.
-See [posting dates](posting-dates.md#continuation-comments) for attachment and source
-provenance; no secondary-date, authoring or general comment-grammar support is implied.
+At this stage the corpus retained acceptance evidence only for secondary,
+duplicate, header and separated markers. The later secondary date comparison
+below records their current behavior. See [posting dates](posting-dates.md).
 
 ## Explicit default commodities
 
@@ -359,7 +356,7 @@ survives a bare commodity declaration; dedicated cases protect those semantics.
 Supported complete projections compare against hledger. Ledger bare-quantity/style
 differences use explicit `ledgerParity: false`; its bare-assertion rejection is
 separate. The explicit-currency case compares fully against both tools. Unsupported
-integer/empty/unitless/conflicting directives and costs retain acceptance-only
+integer/empty/unitless/conflicting directives and cost cases initially retained acceptance-only
 captures. Directive provenance is jledger metadata checked in core/worker/browser
 cases, separately from reference arithmetic. No valuation or currency conversion is added.
 
@@ -378,3 +375,195 @@ rejection while jledger fails the strict total check. A child-only EUR balance i
 not zero merely because the USD target matches. This is an intentional acceptance
 difference, not a change to report arithmetic or a claim of full hledger `==*`
 compatibility. See [strict total inclusive assertions](assertions.md#strict-total-inclusive-assertions).
+
+## Derived compatibility tests
+
+The [variant suite](../packages/core/src/compatibility-variants.test.ts) runs
+each bundle with BOM plus LF, CRLF alone and BOM plus CRLF. It compares the
+entire parsed model including diagnostics and provenance, allowing only the
+source text to change. It also checks balance equality or report refusal.
+Twelve mixed journals surround invalid or unsupported constructs with valid
+salary entries to guard against publishing plausible partial totals.
+These are local invariants. They do not increase the reference case count.
+The [compatibility chart](compatibility-chart.md) groups the original cases once per feature.
+
+## Explicit costs and direct assignments
+
+Seven new cases bring the corpus to 245. Four existing cases now compare
+postings and balances, covering simple, quoted and default-commodity costs
+plus a direct assignment. Ledger omits the default commodity in the sampled
+cost, so its distinct posting projection is recorded separately.
+
+Marked cost cases additionally compare the posting index, unit or total kind,
+commodity and signed quantity against hledger JSON. For total costs we apply
+the units' sign to the written cost before comparison. Ledger CSV checks the
+original units and counterpart amounts. The new examples cover fractional
+unit prices, total purchases, both kinds of refunds, malformed and unbalanced
+costs, and assigning a cash balance after earlier activity.
+
+## Assignment scopes and household regression
+
+Three promoted and five new cases bring the corpus to 250. The scoped cases
+compare direct and descendant balances with hledger. Ledger rejects these
+assignment operators. The later [mixed amounts](#mixed-amounts) cases cover
+resets that require several currencies on one posting.
+
+For an unchanged inclusive assignment, hledger JSON gives an empty amount
+array. The exact CSV comparison must confirm the original posting identity
+and a unitless zero before accepting it. The household case opts into Ledger
+`csv --empty` so the zero-amount closing assertion and its counterpart remain
+in the ordered posting comparison. The browser imports the same two files.
+
+For marked cost examples Ledger's direct balance expression strips lot
+annotations before extracting the commodity and quantity. This lets a
+purchase and refund at different rates contribute to the same EUR balance.
+Posting comparisons retain original units and cash legs independently.
+
+## Secondary dates and account declarations
+
+Twelve cases now compare posting amounts and balances in addition to acceptance.
+Five new examples bring the total to 255. On marked journals the harness stores
+hledger's explicit secondary dates for transactions and postings in source order,
+including nulls. Ledger's `csv --effective` dates are compared separately after
+checking that all non-date fields match its ordinary CSV. Differences in tag
+handling and partial years are explicit. Primary reports still use primary dates.
+
+Account-type queries cover the first exact `type:` key, single-space names and
+repeated declarations. The precedence example reverses adjacent pairs of all
+eight types and checks classification inherited by children. Invalid type values
+and invalid leap dates remain diagnostics even where Ledger accepts them.
+
+## Quoted names, amount formats and aliases
+
+Ten promotions and twelve additions bring the corpus to 267 cases. Quoted
+names distinguish explicit unitless values from bare quantities under a default.
+A name containing `=` participates in both a priced posting and an assertion.
+Ledger's differing backslash interpretation is checked separately. Additional
+cases cover inferred decimal commas, repeated and mixed separators, grouping
+width, explicit versus default styles, literal alias suffixes and anchored or
+global account rewrites. The chart counts account and commodity identity
+differences alongside quantity and date differences.
+
+## Repeated includes and caller years
+
+Three new and four promoted examples bring the corpus to 270. Both reference
+tools expand the nested parent twice and its child four times. A repeated
+annual fee uses the current year and default commodity at each directive.
+Ledger agrees on dates but leaves those amounts unitless.
+
+Caller-year fixtures pin the same calendar year via `--today` for hledger,
+`--now` for Ledger and `defaultYear` for core. A leap day followed by an explicit
+year verifies the override. Year 0000 is compared against hledger alone because
+Ledger rejects it.
+
+## Mixed amounts
+
+The `commodities-inference` journal checks one omitted counterpart against
+both engines. A later settlement isolates the final balances for Ledger's
+single-commodity report capture. The seven mixed assignment fixtures compare
+hledger's ordered amount arrays with each expanded posting and check the
+resulting balances. Ledger rejects those assignment examples. The partial
+inclusive example also protects the distinction between a parent's own
+foreign balance and the amount held by its descendants.
+
+## Virtual posting groups
+
+The virtual fixtures compare hledger's posting type with the account
+delimiters emitted by Ledger CSV. Direct reports use the underlying name.
+Both engines include virtual postings in default balances. Ledger accepts
+cross-group cancellation and can infer a cash amount that absorbs a budget
+shortfall. hledger rejects both cases and accepts a separate omitted
+counterpart in each group. jledger follows hledger here.
+
+## Payee and tag declarations
+
+Metadata fixtures compare the distinct names from hledger’s `payees --declared`
+and `tags --declared` commands with the parsed declarations. The `payees --used`
+and `notes` commands independently check header fields, including empty values.
+Ledger coverage here checks acceptance, full descriptions, postings and balances.
+
+## Attached tags
+
+Seven journals compare ordered transaction and posting pairs against hledger
+JSON, including repeated declarations, empty values, duplicates, indented
+continuations and descendant accounts. These fixtures also compare postings
+and balances against Ledger. They make no claim about Ledger tag queries.
+
+## Assignments with priced counterparts
+
+Five examples combine a balance target with a separate priced posting.
+Both tools accept unit and total costs, a residual in the price commodity
+and a mixed residual. The mixed example settles the counterpart the next
+day to isolate the final balances in Ledger. Both tools reject the shortfall
+when every amount is specified. The inspector regression checks a 4 USD
+cash reduction, 3 EUR lunch at 1.25 USD per EUR and a 0.25 USD fee.
+
+## Implicit exchanges
+
+The exchange cases compare inferred cost kind, signed amount, commodity and
+posting position against hledger. The fixture manifest independently records
+whether a price was written. Both references accept a repeated first commodity
+whose unit price is two thirds. jledger requires exact prices and rejects that
+example. The ten-place cap follows the precision available in the pinned JSON
+capture. A reference may compute more digits internally.
+
+## Market prices
+
+Eight examples check price syntax, including an 18-place quantity, decimal
+commas, quoted names, optional times and out-of-order dates. The harness
+compares the full hledger `prices` output and checks source order and time
+separately because the report sorts by date and omits time. Ledger rejects
+the short time form in this set. Its comparisons cover journal acceptance
+and original postings and balances. Both tools reject the invalid date
+and malformed price examples.
+
+A daily hledger valuation probe with 5 EUR and two same-day quotes of
+2 USD at 21:30 and 3 USD at 09:00 in that source order yields 15 USD.
+The corresponding unit test checks that the second quote wins.
+
+## Full example journals
+
+In addition to the chart fixtures, `pnpm test:compatibility` compares
+the [two bundled demo journals](../packages/examples/) to both pinned readers.
+The hledger demo has 1,037 transactions, 3,206 postings and 56 nonzero direct
+balances. Paisa has 2,333 transactions, 4,666 postings and 21 nonzero direct
+balances. Ledger register counts include zero postings. Balance comparisons
+use original units and extra display precision for INR. The comparison
+excludes exact zeros, which the default reference balance reports omit.
+The demos are checked separately from the small syntax examples.
+For November 2024 the harness also compares all six Paisa expense targets
+and their actual amounts with hledger's flat budget report. Its root and
+grand total include unbudgeted accounts, so those rows are outside the
+[planned-account comparison](reporting.md#monthly-expense-budgets).
+
+## Automatic and periodic rules
+
+The harness captures default posting lists and direct balances for accepted
+rule samples even though jledger rejects these files. The fixed fee produces
+a cash balance of −10 USD in hledger and −11 USD in Ledger. A separate
+hledger `--auto` probe applies the fee and rejects the unbalanced variant.
+Both default reports omit scheduled monthly rent. The malformed period
+is rejected by both tools. The harness keeps these examples out of the
+supported posting-parity count.
+
+## Financial statements
+
+The [household statement fixture](../packages/core/fixtures/compatibility/statement-household.journal)
+adds three hledger CSV captures beginning February 1, 2025. Tests compare
+direct positions and net holdings to `bs --flat`, closing net assets to
+`bs --flat -V` and period cash movement to `cf --flat`. The two tools also
+check underlying postings and direct account balances. A separate quote
+capture verifies the price used for the three shares. Unit tests cover
+date overrides, virtual transactions, unknown account types, future or
+stale prices and exact high-precision products.
+
+### Exchange precision
+
+The [fine unit price](../packages/core/fixtures/compatibility/explicit-fine-cost.journal)
+has one explicit cost. hledger 1.52 print JSON returns 0.0004882812 USD.
+The harness preserves that value in `jsonUnitCost` and uses `prices --infer-market-prices`
+for the eleven-place rate. It verifies the single price row against the posting
+date, units and cost commodity before comparing the exact rate with jledger.
+Ledger verifies original quantities and balances. The [rounded settlement](../packages/core/fixtures/compatibility/rounded-unit-cost.journal)
+retains the exact explicit unit price and cash posting. A split exchange
+that needs a rounded inferred price still produces a diagnostic.

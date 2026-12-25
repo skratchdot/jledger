@@ -1,0 +1,7 @@
+account expenses  ; category:food
+  ; owner:Alex
+account expenses:food
+  ; section:grocery, category:food
+2026-05-01 Market
+  expenses:food  4 USD  ; owner:Alex
+  assets:cash

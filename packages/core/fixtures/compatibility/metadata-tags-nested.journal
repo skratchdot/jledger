@@ -1,0 +1,5 @@
+account expenses  ; group:living, budget:essential
+account expenses:food  ; group:groceries, aisle:fresh
+2026-05-01 Market
+  expenses:food:produce  4 USD  ; group:fruit
+  assets:cash

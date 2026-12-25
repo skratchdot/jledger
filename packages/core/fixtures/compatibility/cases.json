@@ -1,4 +1,5 @@
 [
+  { "id": "account-parentheses", "supported": true },
   {
     "id": "everyday",
     "supported": true
@@ -17,7 +18,8 @@
   },
   {
     "id": "cost",
-    "supported": false
+    "supported": true,
+    "costs": true
   },
   {
     "id": "posting-date",
@@ -55,7 +57,7 @@
   },
   {
     "id": "include-repeat",
-    "supported": false,
+    "supported": true,
     "sources": ["include-repeat.journal", "include-child.journal"]
   },
   {
@@ -116,7 +118,7 @@
   },
   {
     "id": "assertion-assignment",
-    "supported": false
+    "supported": true
   },
   {
     "id": "assertion-includes",
@@ -145,7 +147,8 @@
   },
   {
     "id": "posting-date-secondary",
-    "supported": false
+    "supported": true,
+    "secondaryDates": true
   },
   {
     "id": "posting-date-continuation",
@@ -166,7 +169,7 @@
   },
   {
     "id": "posting-date-duplicate",
-    "supported": false
+    "supported": true
   },
   {
     "id": "posting-date-includes",
@@ -218,11 +221,15 @@
   },
   {
     "id": "format-grouping-rejected",
-    "supported": false
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    }
   },
   {
     "id": "format-conflict-rejected",
-    "supported": false
+    "supported": true,
+    "ledgerParity": false
   },
   {
     "id": "format-includes",
@@ -270,7 +277,7 @@
   },
   {
     "id": "account-type-single-space",
-    "supported": false,
+    "supported": true,
     "accountTypes": true,
     "referenceAcceptance": {
       "hledger": true,
@@ -288,7 +295,7 @@
   },
   {
     "id": "account-type-repeated",
-    "supported": false,
+    "supported": true,
     "accountTypes": true,
     "referenceAcceptance": {
       "hledger": true,
@@ -369,7 +376,7 @@
   },
   {
     "id": "account-type-duplicate-tags",
-    "supported": false,
+    "supported": true,
     "accountTypes": true,
     "referenceAcceptance": {
       "hledger": true,
@@ -378,7 +385,7 @@
   },
   {
     "id": "account-type-reverse-repeat",
-    "supported": false,
+    "supported": true,
     "accountTypes": true,
     "referenceAcceptance": {
       "hledger": true,
@@ -436,7 +443,7 @@
   },
   {
     "id": "account-type-alternate-key",
-    "supported": false,
+    "supported": true,
     "accountTypes": true,
     "referenceAcceptance": {
       "hledger": true,
@@ -546,19 +553,21 @@
   },
   {
     "id": "default-year-missing",
-    "supported": false,
+    "supported": true,
     "referenceAcceptance": {
       "hledger": true,
       "ledger": true
-    }
+    },
+    "defaultYear": "2025"
   },
   {
     "id": "default-year-full-not-anchor",
-    "supported": false,
+    "supported": true,
     "referenceAcceptance": {
       "hledger": true,
       "ledger": true
-    }
+    },
+    "defaultYear": "2025"
   },
   {
     "id": "default-year-bad-leap",
@@ -570,7 +579,7 @@
   },
   {
     "id": "default-year-zero",
-    "supported": false,
+    "supported": true,
     "referenceAcceptance": {
       "hledger": true,
       "ledger": false
@@ -632,7 +641,7 @@
   },
   {
     "id": "posting-partial-day-only",
-    "supported": false,
+    "supported": true,
     "referenceAcceptance": {
       "hledger": true,
       "ledger": false
@@ -688,7 +697,8 @@
   },
   {
     "id": "quoted-cost",
-    "supported": false
+    "supported": true,
+    "costs": true
   },
   {
     "id": "quoted-malformed",
@@ -712,7 +722,7 @@
   },
   {
     "id": "quoted-empty",
-    "supported": false,
+    "supported": true,
     "referenceAcceptance": {
       "hledger": true,
       "ledger": false
@@ -720,7 +730,7 @@
   },
   {
     "id": "quoted-equals",
-    "supported": false,
+    "supported": true,
     "referenceAcceptance": {
       "hledger": true,
       "ledger": true
@@ -728,11 +738,12 @@
   },
   {
     "id": "quoted-whitespace-only",
-    "supported": false
+    "supported": true
   },
   {
     "id": "quoted-backslash",
-    "supported": false
+    "supported": true,
+    "ledgerParity": false
   },
   {
     "id": "quoted-assertion-failure",
@@ -799,11 +810,12 @@
   },
   {
     "id": "alias-comment",
-    "supported": false
+    "supported": true
   },
   {
     "id": "alias-regex",
-    "supported": false
+    "supported": true,
+    "ledgerParity": false
   },
   {
     "id": "alias-empty",
@@ -892,7 +904,10 @@
   },
   {
     "id": "total-assignment",
-    "supported": false
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    }
   },
   {
     "id": "total-inclusive",
@@ -1016,7 +1031,7 @@
   },
   {
     "id": "inclusive-assignment",
-    "supported": false,
+    "supported": true,
     "referenceAcceptance": {
       "hledger": true,
       "ledger": false
@@ -1271,15 +1286,18 @@
   },
   {
     "id": "continuation-date-secondary",
-    "supported": false
+    "supported": true,
+    "secondaryDates": true
   },
   {
     "id": "continuation-date-duplicate",
-    "supported": false
+    "supported": true,
+    "ledgerPostingDatesDiffer": true
   },
   {
     "id": "continuation-date-header",
-    "supported": false
+    "supported": true,
+    "ledgerPostingDatesDiffer": true
   },
   {
     "id": "continuation-date-invalid",
@@ -1287,7 +1305,10 @@
   },
   {
     "id": "continuation-date-orphan",
-    "supported": false
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    }
   },
   {
     "id": "continuation-date-separated",
@@ -1359,7 +1380,8 @@
   },
   {
     "id": "default-commodity-style-change",
-    "supported": false
+    "supported": true,
+    "ledgerParity": false
   },
   {
     "id": "default-commodity-integer",
@@ -1371,7 +1393,8 @@
   },
   {
     "id": "default-commodity-unitless",
-    "supported": false
+    "supported": true,
+    "ledgerParity": false
   },
   {
     "id": "default-commodity-conflict",
@@ -1383,7 +1406,9 @@
   },
   {
     "id": "default-commodity-cost",
-    "supported": false
+    "supported": true,
+    "ledgerParity": false,
+    "costs": true
   },
   {
     "id": "default-commodity-format-fallback",
@@ -1470,10 +1495,11 @@
   },
   {
     "id": "inclusive-total-assignment",
-    "supported": false,
+    "supported": true,
     "referenceAcceptance": {
       "ledger": false
-    }
+    },
+    "exactHledger": true
   },
   {
     "id": "inclusive-total-dates",
@@ -1492,5 +1518,788 @@
       "inclusive-total-includes.journal",
       "parts/inclusive-total-child.journal"
     ]
+  },
+  {
+    "id": "fractional-unit-cost",
+    "supported": true,
+    "costs": true
+  },
+  {
+    "id": "refund-unit-cost",
+    "supported": true,
+    "costs": true
+  },
+  {
+    "id": "purchase-total-cost",
+    "supported": true,
+    "costs": true
+  },
+  {
+    "id": "refund-total-cost",
+    "supported": true,
+    "costs": true
+  },
+  {
+    "id": "unbalanced-cost",
+    "supported": false
+  },
+  {
+    "id": "malformed-cost",
+    "supported": false
+  },
+  {
+    "id": "prior-activity-assignment",
+    "supported": true
+  },
+  {
+    "id": "direct-total-prior-assignment",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    },
+    "hierarchy": ["hledger"]
+  },
+  {
+    "id": "inclusive-prior-assignment",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    },
+    "hierarchy": ["hledger"]
+  },
+  {
+    "id": "inclusive-total-prior-assignment",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    },
+    "hierarchy": ["hledger"]
+  },
+  {
+    "id": "mixed-reset-assignment",
+    "supported": true,
+    "referenceAcceptance": {
+      "hledger": true,
+      "ledger": false
+    },
+    "hierarchy": ["hledger"]
+  },
+  {
+    "id": "household-assignment",
+    "supported": true,
+    "sources": ["household-assignment.journal", "trip.journal"],
+    "costs": true,
+    "exactHledger": true,
+    "emptyPostings": true
+  },
+  {
+    "id": "posting-date-secondary-header",
+    "supported": true,
+    "secondaryDates": true
+  },
+  {
+    "id": "posting-date-secondary-tag",
+    "supported": true,
+    "secondaryDates": true,
+    "ledgerSecondaryDatesDiffer": true
+  },
+  {
+    "id": "posting-date-secondary-partial",
+    "supported": true,
+    "secondaryDates": true,
+    "ledgerSecondaryDatesDiffer": true
+  },
+  {
+    "id": "posting-date-secondary-invalid",
+    "supported": false,
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": false
+    }
+  },
+  {
+    "id": "account-type-precedence",
+    "supported": true,
+    "accountTypes": true
+  },
+  {
+    "id": "quoted-empty-default",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    }
+  },
+  {
+    "id": "quoted-backslash-identities",
+    "supported": true,
+    "ledgerParity": false
+  },
+  {
+    "id": "quoted-equals-assertion-cost",
+    "supported": true,
+    "costs": true
+  },
+  {
+    "id": "alias-regex-global",
+    "supported": true,
+    "ledgerParity": false
+  },
+  {
+    "id": "alias-regex-anchors",
+    "supported": true,
+    "ledgerParity": false
+  },
+  {
+    "id": "format-grouping-indian",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    }
+  },
+  {
+    "id": "format-grouping-comma",
+    "supported": true
+  },
+  {
+    "id": "default-commodity-format-order",
+    "supported": true,
+    "ledgerParity": false
+  },
+  {
+    "id": "format-inferred-comma",
+    "supported": true
+  },
+  {
+    "id": "format-inferred-grouping",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    }
+  },
+  {
+    "id": "format-inferred-mixed",
+    "supported": true
+  },
+  {
+    "id": "default-commodity-empty-quoted",
+    "supported": true
+  },
+  {
+    "id": "include-repeat-context",
+    "supported": true,
+    "ledgerParity": false,
+    "sources": [
+      "include-repeat-context.journal",
+      "parts/repeat-context.journal"
+    ]
+  },
+  {
+    "id": "include-repeat-nested",
+    "supported": true,
+    "sources": [
+      "include-repeat-nested.journal",
+      "parts/repeat-parent.journal",
+      "parts/repeat-child.journal"
+    ]
+  },
+  {
+    "id": "default-year-reference-override",
+    "supported": true,
+    "defaultYear": "2024"
+  },
+  {
+    "id": "mixed-direct-total-assignment",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    },
+    "hierarchy": ["hledger"]
+  },
+  {
+    "id": "mixed-inclusive-partial-assignment",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    },
+    "hierarchy": ["hledger"]
+  },
+  {
+    "id": "mixed-inclusive-total-assignment",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    },
+    "hierarchy": ["hledger"]
+  },
+  {
+    "id": "mixed-target-first-assignment",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    },
+    "hierarchy": ["hledger"]
+  },
+  {
+    "id": "mixed-explicit-counterpart-assignment",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    },
+    "hierarchy": ["hledger"]
+  },
+  {
+    "id": "mixed-unchanged-assignment",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    },
+    "hierarchy": ["hledger"],
+    "exactHledger": true
+  },
+  {
+    "id": "commodities-inference",
+    "supported": true
+  },
+  {
+    "id": "virtual-memo",
+    "supported": true
+  },
+  {
+    "id": "virtual-only",
+    "supported": true
+  },
+  {
+    "id": "virtual-only-balanced",
+    "supported": true
+  },
+  {
+    "id": "virtual-shared",
+    "supported": true
+  },
+  {
+    "id": "virtual-inferred",
+    "supported": true
+  },
+  {
+    "id": "virtual-mixed",
+    "supported": true,
+    "referenceAcceptance": {
+      "hledger": true,
+      "ledger": false
+    }
+  },
+  {
+    "id": "virtual-assertion",
+    "supported": true
+  },
+  {
+    "id": "virtual-cross-group",
+    "supported": false,
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": true
+    }
+  },
+  {
+    "id": "virtual-unbalanced",
+    "supported": false,
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": true
+    }
+  },
+  {
+    "id": "virtual-explicit-unbalanced",
+    "supported": false,
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": false
+    }
+  },
+  {
+    "id": "virtual-double-omission",
+    "supported": false,
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": false
+    }
+  },
+  {
+    "id": "virtual-real-assignment",
+    "supported": true
+  },
+  {
+    "id": "virtual-balanced-assignment",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    }
+  },
+  {
+    "id": "virtual-singleton-assignment",
+    "supported": true
+  },
+  {
+    "id": "virtual-shared-assignment",
+    "supported": true,
+    "referenceAcceptance": {
+      "ledger": false
+    }
+  },
+  {
+    "id": "metadata-payee",
+    "supported": true,
+    "metadata": true
+  },
+  {
+    "id": "metadata-tag",
+    "supported": true,
+    "metadata": true
+  },
+  {
+    "id": "metadata-header",
+    "supported": true,
+    "metadata": true
+  },
+  {
+    "id": "metadata-comments",
+    "supported": true,
+    "metadata": true
+  },
+  {
+    "id": "metadata-empty-fields",
+    "supported": true,
+    "metadata": true
+  },
+  {
+    "id": "metadata-include",
+    "supported": true,
+    "metadata": true,
+    "sources": ["metadata-include.journal", "metadata-child.journal"]
+  },
+  {
+    "id": "metadata-empty-payee",
+    "supported": false,
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": false
+    }
+  },
+  {
+    "id": "metadata-empty-tag",
+    "supported": false,
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": false
+    }
+  },
+  {
+    "id": "metadata-tags-inline",
+    "supported": true,
+    "attachedTags": true
+  },
+  {
+    "id": "metadata-tags-continuation",
+    "supported": true,
+    "attachedTags": true
+  },
+  {
+    "id": "metadata-tags-duplicate",
+    "supported": true,
+    "attachedTags": true
+  },
+  {
+    "id": "metadata-tags-empty",
+    "supported": true,
+    "attachedTags": true
+  },
+  {
+    "id": "metadata-tags-nested",
+    "supported": true,
+    "attachedTags": true
+  },
+  {
+    "id": "metadata-tags-repeated",
+    "supported": true,
+    "attachedTags": true
+  },
+  {
+    "id": "metadata-tags-account-continuation",
+    "supported": true,
+    "attachedTags": true
+  },
+  {
+    "id": "cost-unit-assignment",
+    "supported": true,
+    "costs": true
+  },
+  {
+    "id": "cost-total-assignment",
+    "supported": true,
+    "costs": true
+  },
+  {
+    "id": "cost-inferred-assignment",
+    "supported": true,
+    "costs": true
+  },
+  {
+    "id": "cost-mixed-assignment",
+    "supported": true,
+    "costs": true
+  },
+  {
+    "id": "cost-imbalance-assignment",
+    "supported": false,
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": false
+    }
+  },
+  {
+    "id": "implicit-first-cost",
+    "supported": true,
+    "costs": true,
+    "inferredCosts": true
+  },
+  {
+    "id": "implicit-reversed-cost",
+    "supported": true,
+    "costs": true,
+    "inferredCosts": true
+  },
+  {
+    "id": "implicit-split-cost",
+    "supported": true,
+    "costs": true,
+    "inferredCosts": true
+  },
+  {
+    "id": "implicit-positive-cost",
+    "supported": false,
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": false
+    }
+  },
+  {
+    "id": "implicit-three-cost",
+    "supported": false,
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": false
+    }
+  },
+  {
+    "id": "implicit-multiple-cost",
+    "supported": true,
+    "referenceAcceptance": {
+      "hledger": true,
+      "ledger": true
+    },
+    "costs": true,
+    "inferredCosts": true
+  },
+  {
+    "id": "implicit-fine-cost",
+    "supported": true,
+    "costs": true,
+    "inferredCosts": true
+  },
+  {
+    "id": "implicit-repeating-cost",
+    "supported": false,
+    "referenceAcceptance": {
+      "hledger": true,
+      "ledger": true
+    }
+  },
+  {
+    "id": "include-glob-star",
+    "supported": true,
+    "sources": [
+      "include-glob-star.journal",
+      "wild-star/zeta.journal",
+      "wild-star/middle.journal",
+      "wild-star/alpha.journal"
+    ]
+  },
+  {
+    "id": "include-glob-question",
+    "supported": true,
+    "sources": [
+      "include-glob-question.journal",
+      "wild-question/3.journal",
+      "wild-question/2.journal",
+      "wild-question/10.journal",
+      "wild-question/1.journal"
+    ]
+  },
+  {
+    "id": "include-glob-directory",
+    "supported": true,
+    "sources": [
+      "include-glob-directory.journal",
+      "wild-directory/zeta/part.journal",
+      "wild-directory/middle/part.journal",
+      "wild-directory/alpha/part.journal"
+    ],
+    "referenceAcceptance": {
+      "ledger": false
+    }
+  },
+  {
+    "id": "include-glob-missing",
+    "supported": false,
+    "sources": ["include-glob-missing.journal", "wild-missing/alpha.journal"],
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": false
+    }
+  },
+  {
+    "id": "include-glob-quoted",
+    "supported": false,
+    "sources": [
+      "include-glob-quoted.journal",
+      "wild-quoted/zeta.journal",
+      "wild-quoted/alpha.journal"
+    ],
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": false
+    }
+  },
+  {
+    "id": "price-standard",
+    "supported": true,
+    "prices": true
+  },
+  {
+    "id": "price-timed",
+    "supported": true,
+    "prices": true
+  },
+  {
+    "id": "price-short",
+    "supported": true,
+    "prices": true,
+    "referenceAcceptance": {
+      "ledger": false
+    }
+  },
+  {
+    "id": "price-quoted",
+    "supported": true,
+    "prices": true
+  },
+  {
+    "id": "price-comma",
+    "supported": true,
+    "prices": true,
+    "priceDecimalMark": ","
+  },
+  {
+    "id": "price-order",
+    "supported": true,
+    "prices": true
+  },
+  {
+    "id": "price-invalid-date",
+    "supported": false,
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": false
+    }
+  },
+  {
+    "id": "price-invalid-amount",
+    "supported": false,
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": false
+    }
+  },
+  {
+    "id": "rule-automatic",
+    "supported": false,
+    "captureReferenceReports": true,
+    "referenceAcceptance": {
+      "hledger": true,
+      "ledger": true
+    }
+  },
+  {
+    "id": "rule-monthly",
+    "supported": false,
+    "captureReferenceReports": true,
+    "referenceAcceptance": {
+      "hledger": true,
+      "ledger": true
+    }
+  },
+  {
+    "id": "rule-invalid-automatic",
+    "supported": false,
+    "captureReferenceReports": true,
+    "referenceAcceptance": {
+      "hledger": true,
+      "ledger": false
+    }
+  },
+  {
+    "id": "rule-invalid-period",
+    "supported": false,
+    "captureReferenceReports": true,
+    "referenceAcceptance": {
+      "hledger": false,
+      "ledger": false
+    }
+  },
+  {
+    "id": "statement-household",
+    "supported": true,
+    "prices": true,
+    "statementsFrom": "2025-02-01"
+  },
+  { "id": "assertion-standalone", "supported": true, "emptyPostings": true },
+  {
+    "id": "assertion-standalone-failed",
+    "supported": false,
+    "emptyPostings": true
+  },
+  {
+    "id": "posting-tag-brackets",
+    "supported": true,
+    "ledgerUsesTransactionDates": true,
+    "secondaryDates": true,
+    "ledgerSecondaryDatesDiffer": true
+  },
+  { "id": "comment-headings", "supported": true },
+  { "id": "format-compact", "supported": true },
+  {
+    "id": "implicit-neutral-cost",
+    "supported": true,
+    "costs": true,
+    "inferredCosts": true
+  },
+  {
+    "id": "implicit-rounded-cost",
+    "supported": false,
+    "costs": true,
+    "inferredCosts": true,
+    "captureReferenceReports": true,
+    "referenceAcceptance": { "hledger": true, "ledger": true }
+  },
+  {
+    "id": "rounded-unit-cost",
+    "supported": true,
+    "costs": true,
+    "referenceAcceptance": { "hledger": true, "ledger": true }
+  },
+  {
+    "id": "explicit-fine-cost",
+    "exactUnitCost": true,
+    "supported": true,
+    "costs": true
+  },
+  { "id": "account-scope", "supported": true, "accountTypes": true },
+  {
+    "id": "account-scope-alias",
+    "supported": true,
+    "accountTypes": true,
+    "ledgerParity": false
+  },
+  {
+    "id": "account-strict-declared",
+    "supported": true,
+    "strictAccounts": true
+  },
+  { "id": "account-strict-parent", "supported": true, "strictAccounts": true },
+  { "id": "account-strict-late", "supported": true, "strictAccounts": true },
+  {
+    "id": "account-strict-virtual",
+    "supported": true,
+    "strictAccounts": true
+  },
+  { "id": "account-notes", "supported": true, "accountTypes": true },
+  { "id": "account-note-type", "supported": true, "accountTypes": true },
+  {
+    "id": "account-local-alias",
+    "supported": false,
+    "captureReferenceReports": true,
+    "referenceAcceptance": { "hledger": true, "ledger": true }
+  },
+  {
+    "id": "account-local-assert",
+    "supported": false,
+    "captureReferenceReports": true,
+    "referenceAcceptance": { "hledger": true, "ledger": false }
+  },
+  {
+    "id": "include-reader",
+    "supported": true,
+    "sources": ["include-reader.journal", "space parts/child journal.journal"],
+    "referenceAcceptance": { "hledger": true, "ledger": false }
+  },
+  {
+    "id": "include-reader-glob",
+    "supported": true,
+    "sources": [
+      "include-reader-glob.journal",
+      "wild-star/zeta.journal",
+      "wild-star/middle.journal",
+      "wild-star/alpha.journal"
+    ],
+    "referenceAcceptance": { "hledger": true, "ledger": false }
+  },
+  { "id": "dated-counterpart-assignment", "supported": true },
+  { "id": "dated-explicit-assignment", "supported": true },
+  {
+    "id": "dated-dependent-assignment",
+    "supported": false,
+    "captureReferenceReports": true,
+    "referenceAcceptance": { "hledger": true, "ledger": true }
+  },
+  {
+    "id": "dated-target-assignment",
+    "supported": false,
+    "captureReferenceReports": true,
+    "referenceAcceptance": { "hledger": false, "ledger": true }
+  },
+  { "id": "metadata-check-names", "supported": true, "checkMetadata": true },
+  { "id": "metadata-check-missing", "supported": true, "checkMetadata": true },
+  { "id": "metadata-check-late", "supported": true, "checkMetadata": true },
+  {
+    "id": "exchange-first-assignment",
+    "supported": true,
+    "costs": true,
+    "inferredCosts": true
+  },
+  {
+    "id": "exchange-last-assignment",
+    "supported": true,
+    "costs": true,
+    "inferredCosts": true
+  },
+  {
+    "id": "exchange-both-assignment",
+    "supported": true,
+    "costs": true,
+    "inferredCosts": true
+  },
+  {
+    "id": "exchange-split-assignment",
+    "supported": true,
+    "costs": true,
+    "inferredCosts": true
+  },
+  {
+    "id": "exchange-repeating-assignment",
+    "supported": false,
+    "costs": true,
+    "inferredCosts": true,
+    "captureReferenceReports": true,
+    "referenceAcceptance": { "hledger": true, "ledger": true }
   }
 ]

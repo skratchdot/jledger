@@ -1,0 +1,158 @@
+.monthly-budget {
+  container-type: inline-size;
+  min-width: 0;
+  padding: clamp(14px, 3vw, 22px);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.monthly-budget p {
+  color: #5f6d5b;
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 5px 0 0;
+}
+
+.monthly-budget dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 16px 0;
+  border-radius: 9px;
+  background: #f5f7f1;
+}
+
+.monthly-budget dl div {
+  padding: 14px 16px;
+  border-radius: inherit;
+}
+
+.monthly-budget dt {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.monthly-budget dd {
+  font: normal clamp(19px, 2.8cqi, 28px) / 1.25 var(--serif);
+  margin: 4px 0 0;
+}
+
+.monthly-budget .budget-over,
+.monthly-budget p[role='alert'] {
+  color: #933f24;
+}
+
+.monthly-budget dl .budget-over {
+  background: #fbeee4;
+}
+
+.monthly-budget .budget-remaining {
+  color: var(--green);
+}
+
+.monthly-budget dl .budget-remaining {
+  background: #e5efdf;
+}
+
+.monthly-budget table {
+  table-layout: fixed;
+  text-align: right;
+}
+
+.monthly-budget th,
+.monthly-budget td {
+  padding: 10px 8px;
+  font-size: 12px;
+  vertical-align: middle;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  letter-spacing: normal;
+}
+
+.monthly-budget th:first-child {
+  width: 34%;
+  text-align: left;
+}
+
+.monthly-budget thead {
+  color: #63705f;
+}
+
+.monthly-budget tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+.monthly-budget th button {
+  max-width: 100%;
+  margin-left: -6px;
+  padding: 4px 6px;
+  text-align: left;
+  white-space: normal;
+  color: var(--green);
+  font-weight: 600;
+}
+
+.monthly-budget td:last-child {
+  font-weight: 600;
+}
+
+.monthly-budget td span {
+  display: none;
+}
+
+.budget-pages {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.budget-pages p {
+  margin: 0 auto 0 0;
+}
+
+@container (max-width: 610px) {
+  .monthly-budget dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .monthly-budget dl div,
+  .monthly-budget td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    text-align: right;
+  }
+  .monthly-budget dl div {
+    padding: 9px 12px;
+  }
+  .monthly-budget dd {
+    margin: 0;
+  }
+  .monthly-budget thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .monthly-budget tbody tr {
+    display: block;
+    padding: 10px 0;
+  }
+  .monthly-budget tbody th:first-child {
+    display: block;
+    width: 100%;
+    padding: 2px 0;
+    font-weight: 600;
+  }
+  .monthly-budget td {
+    padding: 3px 0;
+  }
+  .monthly-budget td span {
+    display: block;
+    color: #63705f;
+    font-weight: 400;
+  }
+}

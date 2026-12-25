@@ -1,0 +1,7 @@
+account cash
+commodity USD
+account expenses:food
+2025-01-01 Meal
+  expenses:food  1 USD
+  cash
+  (memo)  1 USD

@@ -12,7 +12,7 @@ async function openAccounts(page: Page) {
     .getByLabel('Import journal files')
     .setInputFiles({ name: 'search.journal', mimeType: 'text/plain', buffer });
   await expect(page.getByRole('table')).toContainText('Food');
-  await page.getByRole('button', { name: /Accounts/ }).click();
+  await page.getByRole('link', { name: /Accounts/ }).click();
   await expect(
     page.getByRole('button', { name: 'assets:bank 13.00 USD', exact: true }),
   ).toBeVisible();
@@ -139,7 +139,7 @@ test('large account searches stay windowed, ignore stale replies, and browse thr
     buffer: Buffer.from(text),
   });
   await expect(page.getByLabel('Filtered totals')).toContainText('50.00 USD');
-  await page.getByRole('button', { name: /Accounts/ }).click();
+  await page.getByRole('link', { name: /Accounts/ }).click();
   await expect(
     page.getByRole('button', { name: 'expenses 50.00 USD', exact: true }),
   ).toBeVisible();
@@ -185,9 +185,9 @@ test('large account searches stay windowed, ignore stale replies, and browse thr
     'aria-rowcount',
     '5001',
   );
-  await page.getByRole('button', { name: /Overview/ }).click();
+  await page.getByRole('link', { name: /Overview/ }).click();
   await expect(page.getByLabel('Filtered totals')).toContainText('50.00 USD');
-  await page.getByRole('button', { name: /Accounts/ }).click();
+  await page.getByRole('link', { name: /Accounts/ }).click();
   await expect(page.getByLabel('Search accounts', { exact: true })).toHaveValue(
     'GroCeRiEs',
   );
@@ -249,7 +249,7 @@ test('failed reads retain search, successful same-name imports reset it, and off
   await page
     .getByLabel('Import journal files')
     .setInputFiles({ name: 'search.journal', mimeType: 'text/plain', buffer });
-  await page.getByRole('button', { name: /Accounts/ }).click();
+  await page.getByRole('link', { name: /Accounts/ }).click();
   await expect(page.getByLabel('Search accounts', { exact: true })).toHaveValue(
     '',
   );
@@ -271,7 +271,7 @@ test('narrow account search supports Unicode matching and keyboard clearing with
       `2026-01-01 Synthetic\n  ${account}:eur  0.10 EUR\n  equity:eur\n\n2026-01-02 Synthetic\n  ${account}:usd  0.20 USD\n  equity:usd`,
     ),
   });
-  await page.getByRole('button', { name: /Accounts/ }).click();
+  await page.getByRole('link', { name: /Accounts/ }).click();
   await page
     .getByLabel('Search accounts', { exact: true })
     .fill('épargne.current');

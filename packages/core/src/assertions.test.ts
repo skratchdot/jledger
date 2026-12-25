@@ -106,13 +106,14 @@ describe('plain balance assertions', () => {
     ['10 USD === 10 USD', 'balance-assertion-syntax'],
     ['10 USD =** 10 USD', 'balance-assertion-syntax'],
     ['10 USD ==** 10 USD', 'balance-assertion-syntax'],
-    ['= 10 USD', 'balance-assignment'],
+    ['== 10 USD @ 1 EUR', 'balance-assertion-syntax'],
     ['10 USD =', 'balance-assertion-syntax'],
     ['10 USD = 10 USD = 10 USD', 'balance-assertion-syntax'],
     ['10 USD = 10 USD @ 1 EUR', 'balance-assertion-syntax'],
-    ['10 USD = 1,000 USD', 'balance-assertion-syntax'],
+    ['10 USD = 1,000 USD', 'balance-assertion'],
+    ['10 USD = 1,,000 USD', 'balance-assertion-syntax'],
     ['10 USD = 5+5 USD', 'balance-assertion-syntax'],
-    ['10 USD @ 1 EUR = 10 EUR', 'amount'],
+    ['10 USD @ 1 EUR = 10 EUR', 'balance-assertion'],
   ])('keeps unsupported financial forms fail-closed: %s', (amount, code) => {
     rejected(
       `2026-01-01 Unsupported\n  assets:cash  ${amount}\n  equity:opening\n`,
@@ -148,5 +149,34 @@ describe('plain balance assertions', () => {
       '2026-01-01 Unbalanced\n  assets:cash  1 USD = 10 USD\n  equity:opening  -2 USD\n',
     );
     expect(journal.diagnostics.map((d) => d.code)).toEqual(['unbalanced']);
+  });
+});
+
+describe('standalone real postings', () => {
+  it('checks an explicit zero on its effective date without changing holdings', () => {
+    const check =
+      '2026-01-03 Review\n  assets:cash  0.00 USD = 10 USD  ; date:2026-01-02\n';
+    const spent = '2026-01-03 Food\n  assets:cash  -3 USD\n  expenses:food\n';
+    const journal = parse(opening + spent + check);
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.transactions[2]!.postings).toHaveLength(1);
+    expect(balances(journal)).toEqual(balances(parse(opening + spent)));
+    rejected(
+      opening + spent + check.replace('10 USD', '7 USD'),
+      'balance-assertion',
+    );
+  });
+  it('keeps an explicit zero even without an assertion', () => {
+    const journal = parse('2026-01-01 Empty account\n  assets:cash  0 USD');
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.transactions[0]!.postings[0]!.amount.quantity).toBe('0');
+  });
+  it.each([
+    '',
+    'assets:cash',
+    'assets:cash  1 USD',
+    'assets:cash  0 USD @ 2 EUR',
+  ])('rejects incomplete or priced entries %s', (row) => {
+    rejected('2026-01-01 Invalid\n  ' + row, 'postings');
   });
 });

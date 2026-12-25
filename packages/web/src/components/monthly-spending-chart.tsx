@@ -1,5 +1,5 @@
+import { Money } from './money';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { formatAmount } from '@jledger/core';
 import { chartPercentages } from '../chart-scale';
 import { Button } from './ui/button';
 
@@ -64,7 +64,7 @@ export function MonthlySpendingChart({
             }}
           >
             <span className="month-value">
-              {formatAmount({ quantity: row.value, commodity })}
+              <Money quantity={row.value} commodity={commodity} />
             </span>
             <div className="column-track">
               <div style={{ height: `${heights[start + i]}%` }} />

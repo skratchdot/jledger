@@ -131,23 +131,66 @@ describe('explicit default commodity directives', () => {
     expect(
       journal.transactions.map((t) => t.postings[0]!.amount.quantity),
     ).toEqual(['1.00', '1.234']);
-    const conflict = parse(
-      'D 1.00 USD\ncommodity USD\n  format 1.000,00 USD\n' + tx('Unsupported'),
+  });
+  it('chooses the punctuation style before supplying the default commodity', () => {
+    const journal = parse(
+      'D 1.00 USD\ncommodity USD\n  format 1.000,00 USD\n' +
+        tx('Bare', '1.234') +
+        tx('Named', '1.234 USD') +
+        tx('Both separators', '1.234,56') +
+        tx('Other', '1.234,56 EUR'),
     );
+    expect(journal.diagnostics).toEqual([]);
     expect(
-      conflict.diagnostics.some((d) => d.code === 'commodity-format'),
-    ).toBe(true);
-    expect(() => balances(conflict)).toThrow('reports are disabled');
+      journal.transactions.map((t) => t.postings[0]!.amount.quantity),
+    ).toEqual(['1.234', '1234', '1234.56', '1234.56']);
+  });
+  it('distinguishes an omitted commodity from an explicitly empty name on D', () => {
+    const journal = parse(
+      'D 1.00 USD\nD 1.00\n' +
+        tx('Inherited', '1.234') +
+        'D 1.00 ""\n' +
+        tx('Cleared', '1.234'),
+    );
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.transactions.map((t) => t.postings[0]!.amount)).toEqual([
+      {
+        quantity: '1.234',
+        commodity: 'USD',
+        commoditySource: { file: 'default.journal', line: 1 },
+      },
+      { quantity: '1.234', commodity: '' },
+    ]);
+    const unitless = parse('D 1,00\n' + tx('Unitless', '1.234'));
+    expect(unitless.diagnostics).toEqual([]);
+    expect(unitless.transactions[0]!.postings[0]!.amount).toEqual({
+      quantity: '1234',
+      commodity: '',
+    });
+  });
+  it('uses unitless formats for bare amounts but keeps the default commodity', () => {
+    const journal = parse(
+      'D 1.00 USD\ncommodity ""\n  format 1.000,00 ""\n' +
+        tx('Default', '1.234') +
+        tx('Explicit', '1.234 ""'),
+    );
+    expect(journal.diagnostics).toEqual([]);
+    expect(
+      journal.transactions.map((t) => t.postings[0]!.amount.commodity),
+    ).toEqual(['USD', '']);
+    expect(
+      journal.transactions.map((t) => t.postings[0]!.amount.quantity),
+    ).toEqual(['1234', '1234']);
   });
 
   it.each([
     'D',
     'D USD',
     'D 1 USD',
-    'D 1.00',
+    'D 1..00',
     'D -1.00 USD',
-    'D 1.00 ""',
-    'D 1.00 USD @ 2 EUR',
+    'D 1 ""',
+    'D 1.00 USD @@@ 2 EUR',
   ])(
     'rejects unsupported default directive %s without reports',
     (directive) => {
@@ -169,7 +212,7 @@ describe('explicit default commodity directives', () => {
     ).toBe(true);
     expect(() => balances(journal)).toThrow('reports are disabled');
   });
-  it.each(['1,23', '1 @ 2 EUR', '= 0.10'])(
+  it.each(['1,,23', '1 @@@ 2 EUR', '== 0.10 + 1'])(
     'does not enable unsupported financial amount %s',
     (amount) => {
       const journal = parse('D 1.00 USD\n' + tx('Invalid', amount));

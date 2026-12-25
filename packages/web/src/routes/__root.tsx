@@ -4,6 +4,7 @@ import {
   Link,
   Scripts,
 } from '@tanstack/react-router';
+import theme from '../dashboard.css?url';
 import styles from '../styles.css?url';
 
 export const Route = createRootRoute({
@@ -11,7 +12,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'jledger · Your money, in focus' },
+      { title: 'jledger · Journal explorer' },
       {
         name: 'description',
         content:
@@ -21,6 +22,7 @@ export const Route = createRootRoute({
     links: [
       { rel: 'stylesheet', href: styles },
       { rel: 'icon', href: import.meta.env.BASE_URL + 'favicon.svg' },
+      { rel: 'stylesheet', href: theme },
     ],
   }),
   notFoundComponent: () => (

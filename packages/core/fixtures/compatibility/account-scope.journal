@@ -1,0 +1,14 @@
+apply account home
+account food  ; type:X
+apply account shared
+2025-01-01 Rent
+  rent  500 USD
+  cash
+end apply account
+2025-01-02 Meal
+  food  5 USD
+  cash
+end apply account
+2025-01-03 Outside
+  food  2 USD
+  cash

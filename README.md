@@ -5,7 +5,7 @@ The web explorer is the primary product: open journal files, understand your mon
 and keep your financial data on your own device.
 
 **[Open jledger →](https://skratchdot.github.io/jledger/)** ·
-[Supported journal syntax](docs/compatibility.md) · [Run locally](#run-locally) ·
+[Compatibility chart](docs/compatibility-chart.md) · [Supported journal syntax](docs/compatibility.md) · [Run locally](#run-locally) ·
 [CLI](#cli)
 
 [![jledger explorer using synthetic sample data](docs/images/explorer.png)](https://skratchdot.github.io/jledger/)
@@ -35,23 +35,43 @@ Run these commands at the repository root:
 mise trust
 mise install
 pnpm install --frozen-lockfile
-pnpm build
+pnpm test
 pnpm dev
 ```
+
+### Example journals
+
+The [examples package](packages/examples/) includes two larger demos. Import
+either file in the explorer or run these commands after building.
+
+```sh
+pnpm jledger -f packages/examples/hledger-demo.journal check
+pnpm jledger -f packages/examples/paisa-demo.journal check
+```
+
+- [hledger demo](packages/examples/hledger-demo.journal) includes 1,037 transactions
+  and investment purchases [settled to cents](docs/compatibility.md#exact-costs-and-rounding).
+- [Paisa demo](packages/examples/paisa-demo.journal) includes 2,333 recorded
+  transactions. Its [recurring tags and budget](docs/compatibility.md#automatic-and-periodic-rules)
+  are retained separately from recorded amounts. Open **Finances** for
+  November 2024 in INR to compare [planned and actual spending](docs/reporting.md#monthly-expense-budgets).
 
 ### Import journals
 
 Import/drop one or more UTF-8 journals.
 Imports replace the currently open set; choose all files together. The current
-limit is 256 MiB total and 4,096 files. Literal relative includes resolve only
+limit is 256 MiB total and 4,096 files. Relative includes resolve only
 among selected files, including unquoted paths with spaces; select the root and
 every referenced journal together.
 For nested folders, choose **Import journal folder** where supported, preserving
 relative paths. The folder picker imports every file: choose a journal-only folder.
 A [progress indicator and Cancel import control](docs/imports.md) let you stop a
 pending replacement while keeping the open journal and its filters. Missing targets,
-cycles, ambiguous paths, and repeated includes disable reports.
-Globs, quoted include paths, and automatic disk/network discovery are not supported.
+cycles and ambiguous paths disable reports. Each explicit include counts
+the referenced file again, even if another directive names the same file.
+Wildcards such as `include months/*.journal` match selected paths in name order.
+Check that you selected every expected file. Quoted paths, recursive patterns
+and automatic disk or network discovery remain unsupported.
 See [include resolution](docs/includes.md) for the supported path subset.
 The development server listens on all interfaces for cloud development; it serves
 only the app and synthetic demo, and never automatically reads `LEDGER_FILE`.
@@ -63,6 +83,8 @@ From the repository root:
 
 ```sh
 pnpm jledger -f packages/examples/demo.journal check
+pnpm jledger -f packages/examples/demo.journal check --strict-accounts
+pnpm jledger -f packages/core/fixtures/compatibility/metadata-check-names.journal check --strict-payees --strict-tags
 pnpm jledger -f packages/examples/demo.journal balance
 pnpm jledger -f packages/examples/demo.journal server
 # The equivalent after building:
@@ -102,29 +124,40 @@ installation is a later milestone.
 
 ## What works
 
+- [Overview](docs/reporting.md#overview) compares yearly or monthly income and spending. Select a period and an expense category, then open the matching transactions.
+
+- [Workspace navigation and bookmarks](docs/explorer-filters.md#navigation-and-bookmarks) use local URL fragments. Expand a sidebar group to open individual pages. Use **Link to filtered view** to include report filters in a bookmark.
+
 - Browser-only imports and drag-and-drop, with no upload or account requirement.
 - Exact decimal balances, separated by commodity; no floating-point money arithmetic.
   Closed accounts and zero commodity balances remain browsable with their transactions.
-- [Explicit amount formats](docs/amount-formats.md): decimal marks, commodity format
-  examples/blocks, and three-digit grouping, with canonical exact report amounts.
+- [Amount formats](docs/amount-formats.md): decimal marks, commodity format
+  examples/blocks, and variable-width grouping, with canonical exact report amounts.
   [Quoted commodity names](docs/quoted-commodities.md) support literal spaces/digits
   in amounts, declarations, formats and balance assertions.
-- [Literal account aliases](docs/account-aliases.md) normalize posting/declaration
+- [Account aliases](docs/account-aliases.md) normalize posting/declaration
   names with include scope, original-name search and source explanations.
 - [Balance assertions](docs/assertions.md) with expected/calculated diagnostics;
   a failed assertion disables every report. Total `==` checks also require zero
   balances in all other direct-account commodities. Inclusive `=*` checks one
   commodity across an account and its descendants. Strict `==*` checks every
-  inclusive commodity, with a documented hledger acceptance difference. Assignments
-  remain unsupported.
+  inclusive commodity, with a documented hledger acceptance difference. [Assignments and costs](docs/compatibility.md#costs-and-assignments)
+  support direct and inclusive targets, unit prices and total prices. Mixed
+  assignments and omitted counterparts show each currency separately.
+- [Market prices](docs/compatibility.md#market-prices) support direct, dated
+  lookup in core. [Finances](docs/reporting.md#finances-in-the-explorer) shows monthly cash flow, closing balances and
+  net assets. Income and spending stay in original units.
+- [Activity](docs/explorer-filters.md#activity) shows a posting calendar and ranks payees and purchases by net spending. Select a payee or [tag and value](docs/explorer-filters.md#tag-directory) to filter the register or a purchase to inspect the source.
+- [Journal periods](docs/explorer-filters.md#journal-periods) use the latest posting in each commodity for month, 30-day and year-to-date shortcuts.
 - Interactive expense categories and monthly charts, plus inclusive [date ranges](docs/explorer-filters.md), status, commodity,
-  account, and text filters. [Posting status](docs/posting-status.md) overrides
+  account, and text filters. [More filters](docs/explorer-filters.md#more-filters) adds payee, description, source file,
+  account exclusions, exact amount bounds and tags. [Posting status](docs/posting-status.md) overrides
   transaction status, with inheritance explained in details. Income/spending follows [journal account types](docs/account-types.md),
   with inherited declarations, child overrides, and English-name defaults.
   Transaction details explain the classification source.
 - [Previous-month comparisons](docs/explorer-filters.md#previous-calendar-month-comparison)
   and [equal-length custom-range comparisons](docs/explorer-filters.md#previous-equal-length-range-comparison)
-  show exact income/spending changes under the same filters, with prior-period drill-down.
+  show exact changes in income, spending and [net surplus](docs/explorer-filters.md#net-surplus) under the same filters, with prior-period drill-down.
 - [Filter undo/redo](docs/explorer-filters.md#undo-and-redo-filter-changes) restores
   recent scopes, including complete month shortcuts and preset applications.
 - [Active filter chips and named presets](docs/explorer-filters.md) make report
@@ -133,11 +166,12 @@ installation is a later milestone.
   format fallback to bare posting/assertion quantities with file-local include scope
   and directive source explanations.
 - [Explicit default years](docs/default-years.md) for month/day transaction headers,
-  with include inheritance and directive source explanations. No clock-based year
-  guess or automatic rollover is applied.
+  with include inheritance and source explanations. Without a directive the
+  CLI and browser use the local year at import. Pin a year for reproducible reports.
 - [Primary posting dates](docs/posting-dates.md), including month/day overrides in
   the transaction year and attached continuation comments, for month filters, monthly charts,
-  and assertion checks; transaction and posting dates remain visible in drill-down.
+  and assertion checks. The inspector also shows secondary transaction and
+  posting dates without changing the reporting period.
 - [Income by account](docs/explorer-filters.md#income-by-account) shows exact net
   income, reversals and account drill-down in bounded, keyboard-accessible pages.
   [Income over time](docs/explorer-filters.md#monthly-income) adds exact monthly
@@ -147,6 +181,8 @@ installation is a later milestone.
 - [Spending data tables](docs/explorer-filters.md#charts-and-data-tables) with exact
   signed amounts, all matching categories, bounded pages and keyboard account/month
   drill-down alongside the charts.
+- The read-only [Journal viewer](docs/explorer-filters.md#journal-source-browser)
+  opens included files at a transaction or diagnostic line.
 - A transaction register with posting amounts and source references, transaction
   details, inferred amounts, and original source snippets.
 - An [account hierarchy](docs/account-hierarchy.md) with exact inclusive parent
@@ -200,8 +236,9 @@ JLEDGER_TEST_BASE_PATH=/jledger/ pnpm test:browser
 pnpm build                   # restore the root-path build for jledger server
 ```
 
-`pnpm typecheck` prepares core's declarations. On a fresh checkout, run `pnpm build`
-before the first typecheck so TanStack can generate its route tree.
+`pnpm dev`, `pnpm test` and `pnpm jledger` load core directly from TypeScript.
+`pnpm typecheck` prepares core's declarations and uses the checked-in route tree.
+Run `pnpm build` after changing routes to regenerate it and build production assets.
 
 CI and Pages run browser tests in the official Playwright container, with browsers
 and Linux dependencies preinstalled. The shared

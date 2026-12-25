@@ -32,32 +32,42 @@ describe('explicit amount formats', () => {
     },
   );
 
-  it('keeps undeclared amounts strict, while supporting unquoted named prefixes', () => {
-    expect(parseAmount('EUR -1.23')).toEqual({
-      quantity: '-1.23',
-      commodity: 'EUR',
-    });
-    for (const text of [
-      '1,23 EUR',
-      '1,234 USD',
-      '1.234,56 EUR',
-      '1 234,56 EUR',
-    ])
-      expect(parseAmount(text)).toBeNull();
-    expect(parseAmount('1.234 EUR')).toEqual({
-      quantity: '1.234',
-      commodity: 'EUR',
-    });
-  });
-
   it.each([
-    '12,34.56 USD',
-    '1,23,456.78 USD',
-    '1234,567.89 USD',
-    '1.2.3 USD',
+    ['EUR -1.23', '-1.23'],
+    ['1,23 EUR', '1.23'],
+    ['1,234 USD', '1.234'],
+    ['1.234,56 EUR', '1234.56'],
+    ['1,23,456.78 USD', '123456.78'],
+    ['1234,567.89 USD', '1234567.89'],
+    ['1.2.3 USD', '123'],
+    ['1,2,3 USD', '123'],
+    [
+      '-9,00,71,99,254,740,993.010000000000000001 USD',
+      '-9007199254740993.010000000000000001',
+    ],
+  ])('resolves separators in %s without a directive', (amount, expected) => {
+    expect(parseAmount(amount)?.quantity).toBe(expected);
+  });
+  it.each([
+    ['12,34.56 USD', '1234.56'],
+    ['1.234,56 USD', '1234.56'],
+    ['1.2.3 USD', '123'],
+    ['1,23 USD', '123'],
+  ])(
+    'uses a declared mark only to resolve a single separator in %s',
+    (amount, expected) => {
+      expect(parseAmount(amount, { decimalMark: '.' })?.quantity).toBe(
+        expected,
+      );
+    },
+  );
+  it.each([
+    '1 234,56 EUR',
+    '1.2,3.4 USD',
+    '1.234,56,78 USD',
+    '1,.234 USD',
     '1,234. USD',
     '1,,234.00 USD',
-    '1.234,56 USD',
     '.12 USD',
     '1 USD @ 2 EUR',
     '1 USD + 2 USD',
@@ -100,6 +110,15 @@ describe('explicit amount formats', () => {
       { quantity: '1234.56', commodity: 'EUR' },
       { quantity: '1234.56789', commodity: 'USD' },
     ]);
+  });
+
+  it('interprets format lines with the style that preceded the block', () => {
+    const prefix = 'commodity 1.000,00 EUR\ncommodity EUR\n  format ';
+    rejected(prefix + '1.00 EUR\n', 'commodity-format');
+    const changed = parse(prefix + '1,000.00 EUR\n' + tx('1.234 EUR'));
+    expect(changed.diagnostics).toEqual([]);
+    expect(changed.transactions[0]!.postings[0]!.amount.quantity).toBe('1.234');
+    rejected('commodity 1.00 EUR\n  format 1.000,00 EUR\n', 'posting');
   });
 
   it('validates assertions using the same context and leaves canonical quantities in metadata', () => {
@@ -157,12 +176,17 @@ describe('explicit amount formats', () => {
     expect(journal.transactions[0]!.postings[0]!.amount.quantity).toBe('1.234');
   });
 
-  it('requires explicit context for separators and checks declaration conflicts and unsupported directives', () => {
-    rejected(tx('1,234.56 USD'), 'amount');
-    rejected(
+  it('accepts mixed-separator declarations and rejects ambiguous conflicts', () => {
+    const journal = parse(
       'decimal-mark ,\ncommodity 1,000.00 USD\n' + tx('1.234 USD'),
+    );
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.transactions[0]!.postings[0]!.amount.quantity).toBe('1234');
+    rejected(
+      'decimal-mark ,\ncommodity 1.00 USD\n' + tx('1.234 USD'),
       'commodity-format',
     );
+    rejected('commodity 1.2.3 USD\n' + tx('1.234 USD'), 'commodity-format');
     rejected('decimal-mark :\n' + tx('1.23 USD'), 'decimal-mark');
     rejected('commodity "quoted;name"\n' + tx('1.23 USD'), 'commodity-format');
     rejected('commodity EUR\n  format 1.000,00 USD\n', 'commodity-format');
@@ -172,13 +196,47 @@ describe('explicit amount formats', () => {
 
   it('retains original formatted source and diagnostic locations under BOM/CRLF', () => {
     const text =
-      '\uFEFFcommodity 1.000,00 EUR\r\n2026-01-01 Bad grouping\r\n  expenses:food  12.34,56 EUR\r\n  assets:cash\r\n';
+      '\uFEFFcommodity 1.000,00 EUR\r\n2026-01-01 Bad grouping\r\n  expenses:food  12..34,56 EUR\r\n  assets:cash\r\n';
     const journal = parse(text);
     expect(journal.sources[0]!.text).toBe(text);
     expect(journal.diagnostics[0]).toMatchObject({
       file: 'test.journal',
       line: 3,
       code: 'amount',
+    });
+  });
+});
+
+describe('compact commodity amounts', () => {
+  it.each([
+    ['USD1', 'USD', '1'],
+    ['1USD', 'USD', '1'],
+    ['USD-1', 'USD', '-1'],
+    ['-USD 1', 'USD', '-1'],
+    ['+USD1', 'USD', '1'],
+    ['1€', '€', '1'],
+    ['-1£', '£', '-1'],
+    ['9007199254740993.01USD', 'USD', '9007199254740993.01'],
+    ['"USD-" 1', 'USD-', '1'],
+  ])(
+    'reads %s without losing signs or precision',
+    (input, commodity, quantity) => {
+      expect(parseAmount(input)).toEqual({ commodity, quantity });
+    },
+  );
+  it.each(['-USD-1', '+USD -1', 'USD- 1', 'USD--1', '1e3', '1USD2', '--1USD'])(
+    'blocks ambiguous %s',
+    (input) => {
+      expect(parseAmount(input)).toBeNull();
+      expect(() => balances(parse(tx(input)))).toThrow('reports are disabled');
+    },
+  );
+  it('uses compact formats in posting amounts and costs', () => {
+    const journal = parse('commodity USD1.00\n' + tx('2ABC @ USD1,234'));
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.transactions[0]?.postings[1]?.amount).toEqual({
+      commodity: 'USD',
+      quantity: '-2468',
     });
   });
 });

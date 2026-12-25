@@ -53,8 +53,9 @@ test('inclusive assertions explain scope through aliases/includes and fail close
   );
   await expect(page.getByRole('table')).toHaveCount(0);
   await upload(child.replace('0,01 "Meal Credits" =*', '=*'));
-  await expect(page.getByRole('alert')).toContainText('balance-assignment');
-  await expect(page.getByRole('table')).toHaveCount(0);
+  await page.getByRole('button', { name: '· Statement', exact: true }).click();
+  await expect(page.getByRole('dialog')).toContainText('assigned');
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
   await upload(child.replace('=*', '==**'));
   await expect(page.getByRole('alert')).toContainText(
     'balance-assertion-syntax',

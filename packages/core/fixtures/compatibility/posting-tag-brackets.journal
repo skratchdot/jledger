@@ -1,0 +1,8 @@
+2025-01-01=2025-01-05 Tagged dates
+  expenses:tea  1 USD ; project:tea [2025-02-02=2025-02-05]
+  expenses:bus  2 USD ; note:[2025-02-04]
+  expenses:food  3 USD ; date:2025-02-03 [2025-02-02]
+  expenses:rent  4 USD ; note: a [2025-02-02], date:2025-03-03
+  expenses:books  5 USD ; date:2/1[=3/1]
+  expenses:rail  6 USD ; date2:3/2[2/2]
+  assets:cash

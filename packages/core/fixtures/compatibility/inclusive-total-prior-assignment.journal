@@ -1,0 +1,9 @@
+2026-02-01 Opening
+  assets:bank  12.25 USD
+  assets:bank:checking  20 USD
+  assets:bank:savings:reserve  5 USD
+  equity:opening
+
+2026-02-02 Adjust parent with nested accounts
+  assets:bank  ==* 40 USD
+  income:interest

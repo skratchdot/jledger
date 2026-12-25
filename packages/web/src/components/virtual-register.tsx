@@ -1,47 +1,30 @@
+import { Money } from './money';
 import { useEffect, useId, useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { formatAmount } from '@jledger/core';
-import type { Row } from '../journal-engine';
-import { matchesPosting } from '../report-filters';
+import type { Report, Row } from '../journal-engine';
+import { ActivitySummary } from './activity-summary';
 import { Button } from './ui/button';
+import './activity-register.css';
 
 export function VirtualRegister({
   count,
+  activityReport,
   busy,
   window,
   filterKey,
-  currency,
-  account,
-  month,
-  dateFrom,
-  dateTo,
-  status,
   onRange,
   onAccount,
   onInspect,
 }: {
   count: number;
+  activityReport?: Report | undefined;
   busy: boolean;
   window: { start: number; rows: Row[] };
   filterKey: string;
-  currency: string;
-  account: string;
-  month: string;
-  dateFrom: string;
-  dateTo: string;
-  status: string;
   onRange: (range: { start: number; end: number }) => void;
   onAccount: (name: string) => void;
   onInspect: (id: number) => void;
 }) {
-  const filters = {
-    commodity: currency,
-    account,
-    month,
-    dateFrom,
-    dateTo,
-    status,
-  };
   const registerId = useId();
   const scroll = useRef<HTMLDivElement>(null);
   const virtualizer = useVirtualizer({
@@ -61,6 +44,40 @@ export function VirtualRegister({
   }, [filterKey]);
   return (
     <>
+      {activityReport && (
+        <ActivitySummary
+          label="Filtered transaction totals"
+          items={[
+            {
+              name: 'Income',
+              value: (
+                <Money
+                  quantity={activityReport.income}
+                  commodity={activityReport.commodity}
+                />
+              ),
+            },
+            {
+              name: 'Spending',
+              value: (
+                <Money
+                  quantity={activityReport.spending}
+                  commodity={activityReport.commodity}
+                />
+              ),
+            },
+            {
+              name: 'Net surplus',
+              value: (
+                <Money
+                  quantity={activityReport.surplus}
+                  commodity={activityReport.commodity}
+                />
+              ),
+            },
+          ]}
+        />
+      )}
       <div
         className="register-navigation"
         role="group"
@@ -86,11 +103,57 @@ export function VirtualRegister({
         >
           Last transaction
         </Button>
+        {activityReport && count > 0 && (
+          <form
+            className="register-jump"
+            key={filterKey}
+            onSubmit={(event) => {
+              event.preventDefault();
+              const position = Number(
+                new FormData(event.currentTarget).get('position'),
+              );
+              if (
+                !busy &&
+                Number.isInteger(position) &&
+                position >= 1 &&
+                position <= count
+              )
+                virtualizer.scrollToIndex(position - 1, { align: 'center' });
+            }}
+          >
+            <label>
+              Jump to row
+              <input
+                name="position"
+                type="number"
+                inputMode="numeric"
+                autoComplete="off"
+                required
+                min={1}
+                max={count}
+                disabled={busy}
+              />
+            </label>
+            <Button
+              type="submit"
+              variant="outline"
+              size="sm"
+              aria-controls={registerId}
+              disabled={busy}
+            >
+              Go
+            </Button>
+          </form>
+        )}
       </div>
       <div
         id={registerId}
         ref={scroll}
-        className="table-scroll virtual-register"
+        className={
+          activityReport
+            ? 'table-scroll virtual-register activity-register'
+            : 'table-scroll virtual-register'
+        }
         aria-label="Scrollable transaction register"
         tabIndex={0}
       >
@@ -141,9 +204,7 @@ export function VirtualRegister({
                     </td>
                   </tr>
                 );
-              const postings = tx.postings.filter((p) =>
-                matchesPosting(p, tx.date, filters, tx.status),
-              );
+              const { postings, matchingPostingCount } = tx;
               return (
                 <tr
                   role="row"
@@ -160,10 +221,16 @@ export function VirtualRegister({
                 >
                   <td role="cell" className="date-cell">
                     {tx.date}
+                    {activityReport && (
+                      <small className="register-position">
+                        #{(item.index + 1).toLocaleString()}
+                      </small>
+                    )}
                   </td>
                   <td role="cell">
                     <button
                       className="transaction-link"
+                      disabled={busy}
                       onClick={() => onInspect(tx.id)}
                     >
                       <span
@@ -185,28 +252,43 @@ export function VirtualRegister({
                     </small>
                   </td>
                   <td role="cell">
-                    {postings.slice(0, 3).map((p, i) => (
+                    {postings.map((p, i) => (
                       <button
                         key={i}
                         className="account-chip"
+                        disabled={busy}
                         onClick={() => onAccount(p.account)}
                       >
                         {p.account}
                       </button>
                     ))}
-                    {postings.length > 3 && (
+                    {matchingPostingCount > postings.length && (
                       <small className="muted">
-                        +{postings.length - 3} more in details
+                        +{matchingPostingCount - postings.length} more in
+                        details
                       </small>
                     )}
                   </td>
                   <td role="cell" className="posting-amounts">
-                    {postings.slice(0, 3).map((p, i) => (
+                    {postings.map((p, i) => (
                       <div key={i}>
-                        {formatAmount(p.amount)}
+                        <Money {...p.amount} />
                         {p.date && <small> posted {p.date}</small>}
                       </div>
                     ))}
+                    {tx.runningTotal !== undefined && (
+                      <div
+                        className="running-total"
+                        title="Sum of matching postings from zero, by transaction date then file order"
+                      >
+                        Running total
+                        <br />
+                        <Money
+                          quantity={tx.runningTotal}
+                          commodity={postings[0]!.amount.commodity}
+                        />
+                      </div>
+                    )}
                   </td>
                 </tr>
               );
