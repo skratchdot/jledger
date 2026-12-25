@@ -1,9 +1,13 @@
 # Working on jledger
 
-- For every new task, including audits, run `git fetch origin main` and start
-  from the freshly fetched `origin/main` unless the user specifies another ref.
-  If the fetch fails, report it before relying on a cached checkout.
-- When resuming work, preserve the existing branch and local changes.
+- For each new Cloud task, use the existing checkout only to fetch and create
+  a separate worktree. Run `git fetch origin main`, then
+  `git worktree add --no-track -b codex/<task> /workspace/jledger-<task> origin/main`
+  with a unique task name. Use another base only when explicitly requested.
+- Work in the new worktree. Verify HEAD matches the fetched base and reread
+  AGENTS.md there before starting. If setup fails, report the blocker instead
+  of working from a cached checkout.
+- Resume an existing task in its own worktree and branch, preserving local changes.
 - Use mise and pnpm with the versions declared in the repository.
 - Keep journals private and read-only. Use synthetic test data. Never upload
   or cache journal contents.
