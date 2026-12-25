@@ -300,3 +300,19 @@ Validate category filtering, clearing filters, and multi-commodity journals.
 
 No project license has been selected yet. Choose one before public distribution;
 links to other projects are references, not a grant to reuse their implementation.
+
+## Reproduce a visual audit
+
+Check the target revision before building. For a new audit of main, run
+`git fetch origin main` and compare `git rev-parse HEAD origin/main` in a clean
+checkout. Resolve any mismatch before describing the result as current main.
+For a branch review, use the requested branch and record any uncommitted changes.
+
+With dependencies and Playwright Chromium installed, run `pnpm audit:ui`.
+Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use a system Chromium.
+The command builds the app, serves the static output on localhost port 4317
+and captures the empty screen, sample overview and invalid import in fresh
+desktop (1440 × 900) and mobile (390 × 844) contexts. Inspect the full-page
+PNGs under `test-results/` before the next Playwright run replaces them.
+Names include the checkout SHA. The README image is illustrative and can lag
+behind the running application.

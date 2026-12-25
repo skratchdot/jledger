@@ -8,6 +8,7 @@
     "typecheck": "pnpm --filter @jledger/core build && pnpm -r typecheck",
     "test": "vitest run",
     "test:browser": "playwright test",
+    "audit:ui": "pnpm build && playwright test -c playwright.audit.config.ts",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "jledger": "tsx --conditions=development packages/cli/src/index.ts",
     "format": "oxfmt --write .",
