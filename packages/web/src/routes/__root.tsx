@@ -1,4 +1,9 @@
-import { createRootRoute, HeadContent, Scripts } from '@tanstack/react-router';
+import {
+  createRootRoute,
+  HeadContent,
+  Link,
+  Scripts,
+} from '@tanstack/react-router';
 import theme from '../dashboard.css?url';
 import styles from '../styles.css?url';
 
@@ -16,9 +21,18 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: 'stylesheet', href: styles },
+      { rel: 'icon', href: import.meta.env.BASE_URL + 'favicon.svg' },
       { rel: 'stylesheet', href: theme },
     ],
   }),
+  notFoundComponent: () => (
+    <main className="p-6">
+      <h1 className="text-xl font-semibold">Page not found</h1>
+      <Link className="underline" to="/">
+        Return to the journal explorer
+      </Link>
+    </main>
+  ),
   shellComponent: ({ children }) => (
     <html lang="en">
       <head>
