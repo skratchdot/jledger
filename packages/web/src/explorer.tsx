@@ -451,8 +451,14 @@ export function Explorer() {
     >
       <aside className="sidebar">
         <a className="brand" href="#/">
-          <span className="brand-mark">j.</span> jledger{' '}
-          <span className="alpha">alpha</span>
+          <img
+            className="brand-mark"
+            src={import.meta.env.BASE_URL + 'favicon.svg'}
+            width="32"
+            height="32"
+            alt=""
+          />{' '}
+          jledger <span className="alpha">alpha</span>
         </a>
         <p className="nav-label">YOUR WORKSPACE</p>
         <WorkspaceNav view={view} path={path} accountCount={accountCount} />

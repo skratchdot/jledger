@@ -91,17 +91,8 @@ a {
   margin-bottom: 51px;
 }
 .brand-mark {
-  display: inline-flex;
-  background: var(--green);
-  color: white;
-  border-radius: 9px;
-  width: 32px;
-  height: 35px;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: 29px;
+  flex: none;
+  height: auto;
 }
 .alpha {
   font-family: ui-monospace, monospace;
@@ -1105,9 +1096,7 @@ footer {
     font-size: 21px;
   }
   .brand-mark {
-    height: 29px;
     width: 28px;
-    font-size: 24px;
   }
   .sidebar .nav-label,
   .sidebar-divider,

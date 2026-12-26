@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#065f46"/>
-  <path d="M10 6v20M15 10h10M15 16h10M15 22h6" fill="none" stroke="white" stroke-width="2.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <title>jledger</title>
+  <rect width="32" height="32" rx="8" fill="#2459db"/>
+  <path fill="#fff" d="M20 6h6v11a10 10 0 0 1-20 0h6a4 4 0 0 0 8 0Z"/>
+  <path fill="#8ff5ea" d="M6 6h10v4H6zM6 12h8v3H6z"/>
 </svg>
