@@ -1,6 +1,7 @@
 name: ci
 on:
   push:
+    branches: [main]
   pull_request:
 permissions:
   contents: read
@@ -11,11 +12,7 @@ jobs:
   playwright-image:
     uses: ./.github/workflows/playwright-image.yml
   check:
-    needs: playwright-image
     runs-on: ubuntu-latest
-    container:
-      image: ${{ needs.playwright-image.outputs.image }}
-      options: --ipc=host
     env:
       # Keep Vite preview binding and Node prerender fetches on the same loopback family.
       NODE_OPTIONS: --dns-result-order=ipv4first
@@ -28,9 +25,30 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm format:check
-      - run: pnpm test:browser
-      - run: JLEDGER_BASE_PATH=/jledger/ pnpm --filter @jledger/web build
-      - run: JLEDGER_TEST_BASE_PATH=/jledger/ pnpm test:browser
+
+  browser:
+    name: browser (${{ matrix.base || 'CLI' }}, ${{ matrix.shard }}/2)
+    needs: playwright-image
+    strategy:
+      fail-fast: false
+      matrix:
+        # CLI-only tests use an empty base to select the loopback server.
+        base: ['', '/jledger/']
+        shard: [1, 2]
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ needs.playwright-image.outputs.image }}
+      options: --ipc=host
+    env:
+      NODE_OPTIONS: --dns-result-order=ipv4first
+      JLEDGER_BASE_PATH: ${{ matrix.base }}
+      JLEDGER_TEST_BASE_PATH: ${{ matrix.base }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm test:browser --shard=${{ matrix.shard }}/2
 
   compatibility:
     runs-on: ubuntu-latest
