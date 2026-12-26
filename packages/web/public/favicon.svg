@@ -1,6 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
   <title>jledger</title>
   <rect width="32" height="32" rx="8" fill="#2459db"/>
-  <path fill="#fff" d="M20 6h6v11a10 10 0 0 1-20 0h6a4 4 0 0 0 8 0Z"/>
-  <path fill="#8ff5ea" d="M6 6h10v4H6zM6 12h8v3H6z"/>
+  <g transform="matrix(1 0 -.2 1 3.2 0)">
+    <path fill="#98f6e6" d="M7 6h10v3H7zM7 12h10v3H7z"/>
+    <path fill="#fff" d="M20 6h5v12a9 9 0 0 1-18 0h5a4 4 0 0 0 8 0Z"/>
+  </g>
 </svg>
