@@ -13,13 +13,6 @@
   font-weight: 750;
   letter-spacing: -0.04em;
 }
-.sidebar .brand-mark {
-  color: white;
-  background: var(--nav-accent);
-  font-family: inherit;
-  font-size: 1.45rem;
-  font-weight: 750;
-}
 .sidebar .alpha {
   font-size: 0.8rem;
   color: #364c71;
