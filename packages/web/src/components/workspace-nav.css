@@ -1,6 +1,7 @@
 .app .sidebar {
   --nav-accent: #2459db;
   --nav-muted: #54627a;
+  --muted: var(--nav-muted);
   --nav-hover: #eef4ff;
   --nav-border: #dce3ee;
   background: white;
