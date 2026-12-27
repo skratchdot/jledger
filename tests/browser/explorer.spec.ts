@@ -12,6 +12,15 @@ test('static import stays local, charts filter the register, and details explain
   const requests: string[] = [];
   page.on('request', (req) => requests.push(req.url()));
   await page.goto('./');
+  const project = page
+    .locator('header.topbar')
+    .getByRole('link', { name: /View jledger on GitHub/ });
+  await expect(project).toBeVisible();
+  await expect(project).toHaveAttribute(
+    'href',
+    'https://github.com/skratchdot/jledger',
+  );
+  await expect(project).toHaveAttribute('target', '_blank');
   await expect(
     page.getByRole('heading', { name: 'Meet your journal’s better half.' }),
   ).toBeVisible();
