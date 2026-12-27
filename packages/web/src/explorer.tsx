@@ -53,6 +53,7 @@ import { VirtualRegister } from './components/virtual-register';
 import { VirtualAccounts } from './components/virtual-accounts';
 import { Button } from './components/ui/button';
 
+const SIDEBAR_FILE_COUNT = 5;
 const BASE = import.meta.env.BASE_URL;
 const palette = ['#2459db', '#6c54ce', '#008493', '#ba4d83', '#5185e8'];
 function metric(value: string, commodity: string) {
@@ -138,7 +139,7 @@ export function Explorer() {
     detail: selected,
     setDetail: setSelected,
   } = engine;
-  const sources = summary.names.map((name) => ({ name }));
+  const sources = summary.names;
   const valid = !summary.diagnosticCount;
   const accountCount = includeSubaccounts
     ? summary.accountRollupCount
@@ -463,14 +464,17 @@ export function Explorer() {
         {preferences.showFileNames && (
           <div className="source-list">
             {sources.length ? (
-              sources.map((s, i) => (
-                <div key={`${s.name}-${i}`} className="source">
+              sources.slice(0, SIDEBAR_FILE_COUNT).map((name, i) => (
+                <div key={`${name}-${i}`} className="source">
                   <span>▤</span>
-                  <span title={s.name}>{s.name}</span>
+                  <span title={name}>{name}</span>
                 </div>
               ))
             ) : (
               <p className="muted">No journals open yet</p>
+            )}
+            {sources.length > SIDEBAR_FILE_COUNT && (
+              <a href="#/journal/files">View all {sources.length} files</a>
             )}
           </div>
         )}

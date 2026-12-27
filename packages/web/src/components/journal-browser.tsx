@@ -1,3 +1,4 @@
+import { FileSelect } from './file-select';
 import {
   useId,
   useLayoutEffect,
@@ -136,20 +137,12 @@ export function JournalBrowser({
           </label>
         </header>
         <div className="journal-actions">
-          <label>
-            Journal file
-            <select
-              disabled={importing}
-              value={fileIndex}
-              onChange={(e) => jump(Number(e.target.value), 1)}
-            >
-              {names.map((name, i) => (
-                <option key={i} value={i}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <FileSelect
+            names={names}
+            index={fileIndex}
+            onSelect={(i) => jump(i, 1)}
+            disabled={importing}
+          />
           <form onSubmit={submit}>
             <label>
               Line number

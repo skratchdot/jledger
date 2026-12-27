@@ -120,7 +120,7 @@ indexing, and reports in its worker; React still receives only summaries and row
 
 ## Limits and evidence
 
-Adapters accept at most 4,096 files. Core
+There is no fixed count or byte limit on selected files. Core
 limits include depth to 32 files, unique directive locations to 8,192 and
 expanded include visits to 8,192. Wildcards share a 16,777,216 unit budget
 for pattern and candidate path lengths plus matching steps. Each match counts

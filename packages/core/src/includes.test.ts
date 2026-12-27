@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   balances,
   MAX_INCLUDE_DEPTH,
-  MAX_JOURNAL_SOURCES,
   parseJournal,
   resolveIncludes,
 } from './index.js';
@@ -293,7 +292,25 @@ describe('selected-source include graphs', () => {
     }
   });
 
-  it('bounds depth and source count without stack overflow or incomplete reports', () => {
+  it('accepts many independent journals and still detects disconnected cycles', () => {
+    const files = Array.from({ length: 10000 }, (_, i) => ({
+      name: `entry-${i}`,
+      text: i === 9999 ? transaction('last') : '',
+    }));
+    const journal = parseJournal(files);
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.transactions).toHaveLength(1);
+    invalid(
+      [
+        ...files,
+        { name: 'a', text: 'include b' },
+        { name: 'b', text: 'include a' },
+      ],
+      'include-cycle',
+    );
+  });
+
+  it('bounds depth and directive count without stack overflow or incomplete reports', () => {
     const chain = (count: number) =>
       Array.from({ length: count }, (_, i) => ({
         name: `${i}`,
@@ -301,7 +318,6 @@ describe('selected-source include graphs', () => {
       }));
     expect(parseJournal(chain(MAX_INCLUDE_DEPTH)).diagnostics).toEqual([]);
     invalid(chain(MAX_INCLUDE_DEPTH + 1), 'include-limit');
-    invalid(chain(MAX_JOURNAL_SOURCES + 1), 'include-limit');
     invalid(
       [{ name: 'main', text: 'include missing\n'.repeat(8193) }],
       'include-limit',

@@ -3,7 +3,6 @@ import { constants } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { homedir } from 'node:os';
 import {
-  MAX_JOURNAL_SOURCES,
   parseJournal,
   type ParseJournalOptions,
   type Source,
@@ -17,6 +16,17 @@ export function selectFiles(
 ): string[] {
   if (explicit?.length) return explicit;
   return [environment?.trim() ? environment : join(home, '.hledger.journal')];
+}
+
+// Keep the number of in-flight filesystem requests independent of bundle size.
+async function canonicalPaths(files: string[]) {
+  const paths: string[] = [];
+  const batchSize = 64;
+  for (let i = 0; i < files.length; i += batchSize) {
+    const batch = files.slice(i, i + batchSize);
+    paths.push(...(await Promise.all(batch.map((file) => realpath(file)))));
+  }
+  return paths;
 }
 
 export async function resolveFiles(
@@ -44,17 +54,15 @@ export async function resolveFiles(
       result.push(resolve(matches[0]!));
     } else result.push(resolve(expanded));
   }
-  const canonical = await Promise.all(result.map((file) => realpath(file)));
+  const canonical = await canonicalPaths(result);
   if (new Set(canonical).size !== canonical.length)
     throw new Error('The same journal was selected more than once.');
   return canonical;
 }
 
 export async function readSources(files: string[]): Promise<Source[]> {
-  if (files.length > MAX_JOURNAL_SOURCES)
-    throw new Error(`Select at most ${MAX_JOURNAL_SOURCES} journal files.`);
   if (!files.length) return [];
-  const canonical = await Promise.all(files.map((file) => realpath(file)));
+  const canonical = await canonicalPaths(files);
   if (canonical.some((file, i) => file !== resolve(files[i]!)))
     throw new Error(
       'A selected journal path changed or is a symbolic link. Reselect the journals.',

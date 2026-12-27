@@ -61,11 +61,7 @@ import {
 } from './dates.js';
 export { effectivePostingDate } from './dates.js';
 export { effectivePostingStatus } from './statuses.js';
-export {
-  resolveIncludes,
-  MAX_INCLUDE_DEPTH,
-  MAX_JOURNAL_SOURCES,
-} from './includes.js';
+export { resolveIncludes, MAX_INCLUDE_DEPTH } from './includes.js';
 export type { IncludeEdge, IncludeGraph } from './includes.js';
 export {
   scanJournalLines,
