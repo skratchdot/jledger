@@ -1,0 +1,7 @@
+2025-01-10 | Cash withdrawal
+  assets:cash  20 USD
+  assets:bank
+
+2025-01-11 Grocery Store |
+  expenses:food  5 USD
+  assets:cash

@@ -118,16 +118,6 @@ describe('selected-source include graphs', () => {
     }
     invalid(
       [
-        {
-          name: 'main',
-          text: 'include child journal\ninclude ./child journal\n',
-        },
-        { name: 'child journal', text: transaction('selected') },
-      ],
-      'include-repeat',
-    );
-    invalid(
-      [
         { name: 'main journal', text: 'include child journal\n' },
         { name: 'child journal', text: 'include main journal\n' },
       ],
@@ -138,7 +128,7 @@ describe('selected-source include graphs', () => {
         { name: 'main', text: 'include child journal\n' },
         {
           name: 'child journal',
-          text: transaction('cost').replace('1.00 USD', '1 USD @ 2 EUR'),
+          text: transaction('cost').replace('1.00 USD', '1 USD @@@ 2 EUR'),
         },
       ],
       'amount',
@@ -181,7 +171,8 @@ describe('selected-source include graphs', () => {
     'https://example.com/x',
     '~/.journal',
     'a\\child',
-    'child*',
+    'child**',
+    'parts/*/../child',
     'a?[x]',
     '"child"',
     '',
@@ -241,7 +232,7 @@ describe('selected-source include graphs', () => {
     }
   });
 
-  it('rejects repeated includes, aliases and shared children across roots', () => {
+  it('expands one copy per directive even for normalized paths and shared children', () => {
     for (const sources of [
       [
         { name: 'main', text: 'include child\ninclude ./child\n' },
@@ -252,8 +243,54 @@ describe('selected-source include graphs', () => {
         { name: 'b', text: 'include child\n' },
         { name: 'child', text: transaction('child') },
       ],
-    ])
-      invalid(sources, 'include-repeat');
+    ]) {
+      const journal = parseJournal(sources);
+      expect(journal.diagnostics).toEqual([]);
+      expect(journal.transactions.map((t) => t.source)).toEqual([
+        { file: 'child', line: 1 },
+        { file: 'child', line: 1 },
+      ]);
+      expect(balances(journal)).toContainEqual({
+        account: 'expenses:food',
+        amounts: [{ quantity: '2.00', commodity: 'USD' }],
+      });
+    }
+  });
+
+  it('resolves the same source in its current context every time', () => {
+    const journal = parseJournal([
+      {
+        name: 'main',
+        text: 'Y2024\ninclude child journal\nY2025\ninclude ./child journal\n',
+      },
+      {
+        name: 'child journal',
+        text: '1/1 Annual\n  expenses:fee  1 USD\n  assets:bank\n',
+      },
+    ]);
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.transactions.map((t) => t.date)).toEqual([
+      '2024-01-01',
+      '2025-01-01',
+    ]);
+  });
+
+  it('bounds expansion count and repeated text before interpreting transactions', () => {
+    const chain = Array.from({ length: 16 }, (_, i) => ({
+      name: String(i),
+      text: i === 15 ? transaction('leaf') : `include ${i + 1}\n`.repeat(2),
+    }));
+    for (const sources of [
+      chain,
+      [
+        { name: 'main', text: 'include child\n'.repeat(18) },
+        { name: 'child', text: ';'.repeat(1024 * 1024) },
+      ],
+    ]) {
+      const journal = invalid(sources, 'include-limit');
+      expect(journal.transactions).toEqual([]);
+      expect(journal.diagnostics).toHaveLength(1);
+    }
   });
 
   it('bounds depth and source count without stack overflow or incomplete reports', () => {
@@ -287,11 +324,140 @@ describe('selected-source include graphs', () => {
         { name: 'main', text: 'include child\n' },
         {
           name: 'child',
-          text: transaction('cost').replace('1.00 USD', '1 USD @ 2 EUR'),
+          text: transaction('cost').replace('1.00 USD', '1 USD @@@ 2 EUR'),
         },
       ],
       'amount',
     );
     expect(journal.diagnostics[0]!.file).toBe('child');
+  });
+});
+
+describe('selected wildcard includes', () => {
+  it('expands each match in code point order with local context and repeat provenance', () => {
+    const sources = [
+      {
+        name: 'parent/main',
+        text: 'Y2024\ninclude ../parts/?/*.journal ; first\nY2025\ninclude ../parts/a/a*.journal',
+      },
+      ...['💡', 'Ａ', 'b', 'a'].map((name) => ({
+        name: 'parts/a/' + name + '.journal',
+        text: '1/1 ' + name + '\n  A  1 USD\n  B',
+      })),
+    ];
+    const journal = parseJournal(sources);
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.transactions.map((t) => [t.description, t.date])).toEqual([
+      ['a', '2024-01-01'],
+      ['b', '2024-01-01'],
+      ['Ａ', '2024-01-01'],
+      ['💡', '2024-01-01'],
+      ['a', '2025-01-01'],
+    ]);
+    expect(resolveIncludes(sources).edges.map((e) => e.line)).toEqual([
+      2, 2, 2, 2, 4,
+    ]);
+    expect(journal.transactions.at(-1)!.source).toEqual({
+      file: 'parts/a/a.journal',
+      line: 1,
+    });
+  });
+  it('matches within individual segments and requires an explicit leading dot', () => {
+    const graph = resolveIncludes([
+      {
+        name: 'main',
+        text: 'include p/*?*.journal\ninclude p/.*.journal\ninclude p/?.journal',
+      },
+      ...['.a', 'sub/a', 'a', '😀', 'aa'].map((name) => ({
+        name: 'p/' + name + '.journal',
+        text: '',
+      })),
+    ]);
+    expect(graph.diagnostics).toEqual([]);
+    expect(graph.edges.map((e) => e.to)).toEqual([
+      'p/a.journal',
+      'p/aa.journal',
+      'p/😀.journal',
+      'p/.a.journal',
+      'p/a.journal',
+      'p/😀.journal',
+    ]);
+    expect(graph.entryPoints).toEqual(['main', 'p/sub/a.journal']);
+  });
+  it('rejects cycles, missing matches, traversal and excessive fan-out before interpretation', () => {
+    invalid([{ name: 'main', text: 'include m*' }], 'include-cycle');
+    for (const target of ['absent/../p/*', 'p/missing*', 'p/*/', 'p/*/.'])
+      invalid(
+        [
+          { name: 'main', text: 'include ' + target },
+          { name: 'p/file', text: transaction('a') },
+        ],
+        'include-missing',
+      );
+    invalid([{ name: 'main', text: 'include ../p/*' }], 'include-path');
+    const journal = invalid(
+      [
+        { name: 'main', text: 'include p/*\n'.repeat(9) },
+        ...Array.from({ length: 1024 }, (_, i) => ({
+          name: 'p/' + i,
+          text: '',
+        })),
+      ],
+      'include-limit',
+    );
+    expect(journal.transactions).toEqual([]);
+    expect(journal.diagnostics[0]?.line).toBe(9);
+  });
+});
+
+describe('explicit journal reader', () => {
+  it('resolves relative to the including file without changing source spans or scopes', () => {
+    const text =
+      'apply account home\ninclude journal:parts/a b.journal ; local\n';
+    const sources = [
+      { name: 'root/main', text },
+      { name: 'root/parts/a b.journal', text: transaction('Meal') },
+    ];
+    const graph = resolveIncludes(sources);
+    expect(graph.entryPoints).toEqual(['root/main']);
+    expect(graph.edges).toHaveLength(1);
+    const edge = graph.edges[0]!;
+    expect(text.slice(edge.start, edge.end).trim()).toBe(
+      'include journal:parts/a b.journal ; local',
+    );
+    const journal = parseJournal(sources);
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.transactions[0]?.postings[0]?.account).toBe(
+      'home:expenses:food',
+    );
+  });
+  it.each([
+    'journal:',
+    'journal: child',
+    'journal:../child',
+    'journal:/child',
+    'journal:journal:child',
+    'journal:csv:child',
+    'journal:https://example.invalid',
+    'journal:**/child',
+    'journal:"child"',
+    "journal:'child'",
+    'JOURNAL:child',
+    'csv:child',
+  ])('rejects %s even with a matching child', (target) => {
+    invalid(
+      [
+        { name: 'main', text: 'include ' + target },
+        { name: 'child', text: transaction('Child') },
+      ],
+      'include-path',
+    );
+  });
+  it('requires a selected file and detects cycles through the prefix', () => {
+    invalid(
+      [{ name: 'main', text: 'include journal:child' }],
+      'include-missing',
+    );
+    invalid([{ name: 'main', text: 'include journal:main' }], 'include-cycle');
   });
 });

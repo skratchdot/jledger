@@ -69,25 +69,38 @@ test('included continuation dates drive filters and comparisons and explain fina
   );
 });
 
-test('duplicate, secondary and orphaned continuation dates pause every report with the comment location', async ({
+test('the first date on a posting controls filtering and header comments stay separate', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await page.getByLabel('Import journal files').setInputFiles({
+    name: 'dates.journal',
+    mimeType: 'text/plain',
+    buffer: Buffer.from(
+      '2024-01-01 Duplicate\n    ; [4/1]\n  expenses:food  1 USD ; [2/1]\n    ; [3/1]\n  assets:cash\n',
+    ),
+  });
+  await page.getByLabel('Month', { exact: true }).selectOption('2024-02');
+  await expect(page.getByLabel('Filtered totals')).toContainText('1.00 USD');
+  await expect(
+    page.getByRole('table', { name: 'Transaction register' }),
+  ).toContainText('posted 2024-02-01');
+});
+
+test('malformed continuation dates pause reports at the offending line', async ({
   page,
 }) => {
   await page.goto('./');
   for (const [name, text, line] of [
     [
-      'duplicate',
-      '2024-01-01 Duplicate\n  expenses:food  1 USD ; [2/1]\n    ; [2/2]\n  assets:cash\n',
+      'invalid',
+      '2024-01-01 Bad\n  expenses:food  1 USD\n    ; [2/30]\n  assets:cash\n',
       3,
     ],
     [
       'secondary',
-      '2024-01-01 Secondary\n  expenses:food  1 USD\n    ; [=2/1]\n  assets:cash\n',
+      '2024-01-01 Bad\n  expenses:food  1 USD\n    ; [=2/30]\n  assets:cash\n',
       3,
-    ],
-    [
-      'orphan',
-      '2024-01-01 Orphan\n    ; [2/1]\n  expenses:food  1 USD\n  assets:cash\n',
-      2,
     ],
   ] as const) {
     await page.getByLabel('Import journal files').setInputFiles({

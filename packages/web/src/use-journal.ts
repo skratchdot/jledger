@@ -1,6 +1,16 @@
 import type { AccountAction, AccountView, AccountWindow } from './account-view';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Detail, Filters, Report, Row, Summary } from './journal-engine';
+import type {
+  ActivityRequest,
+  Detail,
+  Filters,
+  Report,
+  Row,
+  Summary,
+  SourcePage,
+  StatementRequest,
+  StatementPage,
+} from './journal-engine';
 import type { ImportProgress, Request } from './journal.worker';
 import { JournalWorkers } from './journal-workers';
 
@@ -9,6 +19,7 @@ const emptySummary: Summary = {
   diagnostics: [],
   diagnosticCount: 0,
   transactionCount: 0,
+  hasVirtualPostings: false,
   accountCount: 0,
   accountRollupCount: 0,
   commodities: [],
@@ -19,9 +30,16 @@ const emptyReport: Report = {
   count: 0,
   income: '0',
   spending: '0',
+  surplus: '0',
   categories: [],
   incomeAccounts: [],
   monthly: [],
+  annual: [],
+  stacks: { keys: [], years: {}, other: false },
+  annualIncome: [],
+  annualSurplus: [],
+  savingsRate: null,
+  mix: { rows: [], total: '0' },
   monthlyIncome: [],
   monthlySurplus: [],
 };
@@ -41,14 +59,22 @@ export function useJournal(
   range: { start: number; end: number },
   accountRange: { start: number; end: number },
   includeSubaccounts: boolean,
+  activity: ActivityRequest = false,
+  spendingStacks = false,
 ) {
   const worker = useRef<JournalWorkers | null>(null),
     sequence = useRef(0),
     latestLoad = useRef(0),
     latestQuery = useRef(0),
+    latestSource = useRef(0),
+    latestStatement = useRef(0),
     committedLoad = useRef(0),
     latestAccountView = useRef(0),
     latestAccountRows = useRef(0);
+  const [sourcePage, setSourcePage] = useState<SourcePage>();
+  const [sourceError, setSourceError] = useState<string>();
+  const [statement, setStatement] = useState<StatementPage>();
+  const [statementError, setStatementError] = useState<string>();
   const [accountSearch, setAccountSearch] = useState('');
   const [accountView, setAccountView] = useState(emptyAccountView);
   const [accountWindow, setAccountWindow] = useState<AccountWindow>({
@@ -86,6 +112,12 @@ export function useJournal(
           setImportProgress(data.progress);
         } else if (data.type === 'loaded' && data.id === latestLoad.current) {
           committedLoad.current = data.id;
+          latestSource.current = 0;
+          setSourcePage(undefined);
+          setSourceError(undefined);
+          latestStatement.current = 0;
+          setStatement(undefined);
+          setStatementError(undefined);
           setAccountSearch('');
           setAccountView(emptyAccountView);
           setAccountWindow({ start: 0, rows: [] });
@@ -97,6 +129,20 @@ export function useJournal(
           setDetail(null);
           setMessage('');
           setRevision((r) => r + 1);
+        } else if (
+          (data.type === 'source' || data.type === 'source-error') &&
+          data.id === latestSource.current &&
+          data.loadId === committedLoad.current
+        ) {
+          setSourcePage(data.sourcePage);
+          setSourceError(data.message);
+        } else if (
+          (data.type === 'statement' || data.type === 'statement-error') &&
+          data.id === latestStatement.current &&
+          data.loadId === committedLoad.current
+        ) {
+          setStatement(data.statement);
+          setStatementError(data.message);
         } else if (data.type === 'report' && data.id === latestQuery.current) {
           setReport(data.report);
           setReportId(data.id);
@@ -134,7 +180,8 @@ export function useJournal(
           setLoading(false);
           setImportProgress(null);
           if (data.id === latestLoad.current) setAccountBusy(false);
-          if (data.code !== 'date-range') setMessage(data.message);
+          if (data.code !== 'date-range' && data.code !== 'amount-range')
+            setMessage(data.message);
           setReport(emptyReport);
           setWindow({ start: 0, rows: [] });
           setDetail(null);
@@ -142,6 +189,12 @@ export function useJournal(
         }
       },
       () => {
+        latestSource.current = 0;
+        setSourcePage(undefined);
+        setSourceError('The journal worker failed. Reload the application.');
+        latestStatement.current = 0;
+        setStatement(undefined);
+        setStatementError('The journal worker failed. Reload the application.');
         setMessage(
           'The journal worker failed. Reload the application and try again.',
         );
@@ -157,6 +210,55 @@ export function useJournal(
       worker.current = null;
     };
   }, []);
+  const cancelSource = useCallback(() => {
+    const id = latestSource.current;
+    if (id) post({ type: 'cancel-source', id, loadId: committedLoad.current });
+    latestSource.current = 0;
+    setSourcePage(undefined);
+    setSourceError(undefined);
+  }, [post]);
+  const requestSource = useCallback(
+    (fileIndex: number, line: number) => {
+      if (!revision || loading || !committedLoad.current) return;
+      const id = ++sequence.current;
+      latestSource.current = id;
+      setSourcePage(undefined);
+      setSourceError(undefined);
+      post({
+        type: 'source',
+        id,
+        loadId: committedLoad.current,
+        fileIndex,
+        line,
+      });
+      return () => {
+        if (id === latestSource.current) cancelSource();
+      };
+    },
+    [post, revision, loading, cancelSource],
+  );
+  const cancelStatement = useCallback(() => {
+    const id = latestStatement.current;
+    if (id)
+      post({ type: 'cancel-statement', id, loadId: committedLoad.current });
+    latestStatement.current = 0;
+    setStatement(undefined);
+    setStatementError(undefined);
+  }, [post]);
+  const requestStatement = useCallback(
+    (options: StatementRequest) => {
+      if (!revision || loading || !committedLoad.current) return;
+      const id = ++sequence.current;
+      latestStatement.current = id;
+      setStatement(undefined);
+      setStatementError(undefined);
+      post({ type: 'statement', id, loadId: committedLoad.current, options });
+      return () => {
+        if (id === latestStatement.current) cancelStatement();
+      };
+    },
+    [post, revision, loading, cancelStatement],
+  );
   const requestAccounts = useCallback(
     (action?: AccountAction, delay = 0) => {
       if (!committedLoad.current || loading) return;
@@ -211,8 +313,6 @@ export function useJournal(
       end: accountRange.end,
     });
   }, [accountView.id, accountRange.start, accountRange.end, loading, post]);
-  const { query, month, dateFrom, dateTo, account, commodity, status } =
-    filters;
   useEffect(() => {
     if (!revision || loading) return;
     const id = ++sequence.current;
@@ -223,16 +323,13 @@ export function useJournal(
         post({
           type: 'query',
           id,
+          activity,
+          spendingStacks,
           filters: {
-            query,
-            month,
-            dateFrom,
-            dateTo,
-            account,
-            commodity: summary.commodities.includes(commodity)
-              ? commodity
-              : (summary.commodities[0] ?? ''),
-            status,
+            ...filters,
+            commodity: summary.commodities.includes(filters.commodity)
+              ? filters.commodity
+              : (summary.everydayCommodity ?? summary.commodities[0] ?? ''),
           },
         }),
       100,
@@ -241,15 +338,12 @@ export function useJournal(
   }, [
     revision,
     loading,
-    query,
-    month,
-    dateFrom,
-    dateTo,
-    account,
-    commodity,
-    status,
+    filters,
+    activity,
+    spendingStacks,
     post,
     summary.commodities,
+    summary.everydayCommodity,
   ]);
   useEffect(() => {
     if (reportId && reportId === latestQuery.current)
@@ -257,6 +351,8 @@ export function useJournal(
   }, [reportId, range.start, range.end, post]);
   const load = useCallback(
     (input: Omit<Extract<Request, { type: 'load' }>, 'type' | 'id'>) => {
+      cancelSource();
+      cancelStatement();
       const id = ++sequence.current;
       latestLoad.current = id;
       latestQuery.current = id;
@@ -274,7 +370,7 @@ export function useJournal(
       );
       worker.current?.load({ type: 'load', id, ...input });
     },
-    [post],
+    [cancelSource, cancelStatement],
   );
   const cancelImport = useCallback(() => {
     if (!worker.current?.cancel()) return;
@@ -291,6 +387,12 @@ export function useJournal(
   }, []);
   return {
     summary,
+    sourcePage,
+    sourceError,
+    requestSource,
+    statement,
+    statementError,
+    requestStatement,
     journalRevision: revision,
     accountSearch,
     setAccountSearch,

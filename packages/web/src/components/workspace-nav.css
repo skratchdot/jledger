@@ -1,0 +1,211 @@
+.app .sidebar,
+.workspace-drawer {
+  --nav-accent: #2459db;
+  --nav-muted: #54627a;
+  --muted: var(--nav-muted);
+  --nav-hover: #eef4ff;
+  --nav-border: #dce3ee;
+  background: white;
+  border-color: var(--nav-border);
+  color: #182336;
+}
+.sidebar .brand {
+  color: #102043;
+  font-family: inherit;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+.sidebar .alpha {
+  font-size: 0.8rem;
+  color: #364c71;
+  border: 0;
+  background: var(--nav-hover);
+}
+.sidebar .nav-label {
+  font-size: 0.8rem;
+  letter-spacing: 0.09em;
+  color: var(--nav-muted);
+}
+.workspace-nav {
+  gap: 4px;
+}
+.workspace-row {
+  display: flex;
+  border-radius: 9px;
+  align-items: center;
+  color: #30415b;
+}
+.workspace-row.current {
+  background: var(--nav-accent);
+  color: white;
+}
+.workspace-row .nav-item,
+.workspace-row .workspace-toggle {
+  background: transparent;
+  color: inherit;
+}
+.workspace-row :is(.nav-item, .workspace-toggle):hover,
+.workspace-links a:hover {
+  background: var(--nav-hover);
+}
+.workspace-row.current :is(.nav-item, .workspace-toggle):hover {
+  background: #ffffff26;
+}
+.workspace-row .nav-item {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 550;
+  padding: 11px 6px 11px 12px;
+  gap: 10px;
+}
+.workspace-row .nav-item small {
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.workspace-row .workspace-toggle {
+  width: 34px;
+  height: 40px;
+  padding: 0;
+}
+.workspace-toggle[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+.workspace-links:not([hidden]) {
+  display: grid;
+  margin: 4px 0 6px 22px;
+  border-left: 1px solid var(--nav-border);
+  padding-left: 8px;
+}
+.workspace-links a {
+  text-decoration: none;
+  color: var(--nav-muted);
+  padding: 8px 12px;
+  font-size: 0.95rem;
+  border-radius: 6px;
+}
+.workspace-links a[aria-current] {
+  font-weight: 650;
+  color: var(--nav-accent);
+  background: var(--nav-hover);
+}
+.sidebar .sidebar-divider {
+  border-color: var(--nav-border);
+}
+.sidebar .source,
+.sidebar .privacy-card :is(p, small) {
+  color: var(--nav-muted);
+  font-size: 0.875rem;
+}
+.sidebar .sidebar-import {
+  border: 1px solid var(--nav-border);
+  color: var(--nav-accent);
+  background: white;
+  font-size: 0.95rem;
+}
+.sidebar .sidebar-import:hover {
+  background: var(--nav-hover);
+}
+.sidebar .privacy-card {
+  margin-top: 20px;
+  background: #f6f8fb;
+  border-color: var(--nav-border);
+  font-size: 0.95rem;
+}
+.sidebar .sidebar-bottom {
+  display: none;
+}
+@media (min-width: 701px) {
+  .app .sidebar {
+    position: sticky;
+    height: 100dvh;
+    overflow-y: auto;
+    padding: 24px 14px;
+  }
+  .sidebar .brand {
+    margin: 0 8px 30px;
+  }
+  .sidebar .nav-label {
+    padding-inline: 8px;
+  }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  .workspace-row .nav-item {
+    padding-left: 6px;
+    gap: 6px;
+    font-size: 0.95rem;
+  }
+  .workspace-row .nav-item small {
+    display: none;
+  }
+  .sidebar .sidebar-import {
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 700px) {
+  .app .sidebar {
+    padding: 6px 12px 6px 18px;
+  }
+  .sidebar > .workspace-nav {
+    display: none;
+  }
+}
+.menu-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+}
+.menu-button:hover {
+  background: var(--nav-hover);
+}
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(15 28 50 / 40%);
+  z-index: 100;
+}
+.workspace-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 101;
+  width: min(320px, 90vw);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 12px max(16px, env(safe-area-inset-bottom));
+}
+.drawer-heading {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: white;
+  padding: 8px 0 8px 12px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--nav-border);
+  z-index: 1;
+}
+.drawer-heading h2 {
+  margin: 0;
+  font: inherit;
+  font-weight: 600;
+}
+.workspace-drawer .workspace-toggle {
+  width: 44px;
+  height: 44px;
+}
+.workspace-drawer a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  scroll-margin-top: 68px;
+}
+.workspace-row a.nav-item {
+  text-decoration: none;
+}

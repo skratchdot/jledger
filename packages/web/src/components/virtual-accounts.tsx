@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { Money } from './money';
+import { Fragment, useEffect, useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { formatAmount } from '@jledger/core';
 import type { AccountView, AccountWindow } from '../account-view';
@@ -139,7 +140,12 @@ export function VirtualAccounts({
                       )}
                     </span>
                     <strong>
-                      {balance.amounts.map(formatAmount).join(' · ')}
+                      {balance.amounts.map((amount, i) => (
+                        <Fragment key={amount.commodity}>
+                          {i > 0 && ' · '}
+                          <Money {...amount} />
+                        </Fragment>
+                      ))}
                     </strong>
                   </button>
                 </>

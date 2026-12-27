@@ -1,14 +1,46 @@
+import {
+  SettingsPages,
+  defaultPreferences,
+  type Preferences,
+} from './components/settings-pages';
+import { Reports } from './components/reports';
+import { JournalFiles, JournalChecks } from './components/journal-index';
+import { PeriodTrend } from './components/period-trend';
+import './page-design.css';
+import { useWorkspace, navigate } from './use-workspace';
+import { ReportLink } from './components/report-link';
+
+import { descriptions, WorkspacePage } from './components/workspace-page';
+import { Totals, OverviewCharts } from './components/overview';
+import { AnnualSpending } from './components/annual-spending';
+import { Money } from './components/money';
+import { commodityLabel } from './commodity-label';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  amountRangeError,
   ACCOUNT_TYPE_LABELS,
   effectivePostingStatus,
-  formatAmount,
   type Source,
+  type Location,
 } from '@jledger/core';
 import demo from '@jledger/examples/demo.journal?raw';
 import { chartPercentages } from './chart-scale';
+import { JournalPeriods } from './components/journal-periods';
+import { JournalBrowser } from './components/journal-browser';
+import { ActivityCalendar } from './components/activity-calendar';
+import { TagDirectory } from './components/tag-directory';
+import { Activity } from './components/activity';
+import { WorkspaceNav } from './components/workspace-nav';
+import { Finances } from './finances';
 import { useJournal } from './use-journal';
-import { useFilterHistory } from './filter-history';
+import { AdvancedFilters } from './components/advanced-filters';
+import {
+  emptyAdvancedFilters,
+  snapshotFilters,
+  hasAdvancedFilters,
+  clearAdvancedFilter,
+  useFilterHistory,
+} from './filter-history';
 import { dateRangeError, monthBounds, type Filters } from './report-filters';
 import { ActiveFilters, type FilterChip } from './components/active-filters';
 import { SavedFilters } from './components/saved-filters';
@@ -22,9 +54,9 @@ import { VirtualAccounts } from './components/virtual-accounts';
 import { Button } from './components/ui/button';
 
 const BASE = import.meta.env.BASE_URL;
-const palette = ['#c58a4b', '#758b64', '#a0798e', '#6f929e', '#c1ab66'];
+const palette = ['#2459db', '#6c54ce', '#008493', '#ba4d83', '#5185e8'];
 function metric(value: string, commodity: string) {
-  return formatAmount({ quantity: value, commodity });
+  return <Money quantity={value} commodity={commodity} />;
 }
 
 export function Explorer() {
@@ -32,15 +64,37 @@ export function Explorer() {
   const filters = history.filters;
   const { query, account, month, dateFrom, dateTo, commodity, status } =
     filters;
+  const realOnly = filters.realOnly ?? false;
   const setQuery = (value: string) => history.change({ query: value }, 'query');
   const setAccount = (value: string) => history.change({ account: value });
   const setCommodity = (value: string) => history.change({ commodity: value });
   const setStatus = (value: string) => history.change({ status: value });
-  const [view, setView] = useState<'overview' | 'accounts'>('overview');
-  const [spendingDisplay, setSpendingDisplay] = useState<'charts' | 'tables'>(
-    'charts',
-  );
-  const [includeSubaccounts, setIncludeSubaccounts] = useState(true);
+  const [sourceTarget, setSourceTarget] = useState<{
+    revision: number;
+    location: Location & { fileIndex?: number };
+  }>();
+  const {
+    hash,
+    path,
+    view,
+    statement,
+    title,
+    section,
+    standalone,
+    search,
+    linkedFilters,
+  } = useWorkspace();
+  const [linkError, setLinkError] = useState('');
+  const [tagPage, setTagPage] = useState({ search: '', offset: 0 });
+  useEffect(() => {
+    setTagPage((previous) =>
+      previous.offset ? { ...previous, offset: 0 } : previous,
+    );
+  }, [filters]);
+  const [preferences, setPreferences] =
+    useState<Preferences>(defaultPreferences);
+  const { includeSubaccounts, spendingDisplay } = preferences;
+  const manualImport = useRef(false);
   const [offline, setOffline] = useState(false),
     [local, setLocal] = useState(false);
   const [accountRange, updateAccountRange] = useState({ start: 0, end: 40 });
@@ -64,7 +118,16 @@ export function Explorer() {
     [],
   );
   const invalidDateRange = dateRangeError(dateFrom, dateTo);
-  const engine = useJournal(filters, range, accountRange, includeSubaccounts);
+  const amountError = amountRangeError(filters.minimum, filters.maximum);
+  const invalidRange = invalidDateRange || amountError;
+  const engine = useJournal(
+    filters,
+    range,
+    accountRange,
+    includeSubaccounts,
+    view === 'activity' ? tagPage : false,
+    path === '/finances/spending',
+  );
   const {
     summary,
     journalRevision,
@@ -84,7 +147,8 @@ export function Explorer() {
     months = summary.months;
   const currency = commodities.includes(commodity)
     ? commodity
-    : (commodities[0] ?? '');
+    : (summary.everydayCommodity ?? commodities[0] ?? '');
+  const latestDate = summary.latestPostingDates?.get(currency);
   const reportCurrency = report.commodity;
   const accountMatches = engine.accountView.matchCount;
   const accountAncestors = engine.accountView.count - accountMatches;
@@ -101,8 +165,9 @@ export function Explorer() {
     (comparison
       ? `${comparison.previousDateFrom} through ${comparison.previousDateTo}`
       : '');
-  const signedAmount = (value: string) =>
-    `${value.startsWith('-') ? '' : '+'}${metric(value, reportCurrency)}`;
+  const signedAmount = (value: string) => (
+    <Money quantity={value} commodity={reportCurrency} showPlus />
+  );
   const categoryWidths = chartPercentages(
     categories.map(([, value]) => value),
     1,
@@ -110,6 +175,7 @@ export function Explorer() {
   const accountSearchInput = useRef<HTMLInputElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const fromDateInput = useRef<HTMLInputElement>(null);
+  const realOnlyInput = useRef<HTMLInputElement>(null);
   const statusInput = useRef<HTMLSelectElement>(null);
   const monthInput = useRef<HTMLSelectElement>(null);
   const nextLocal = useRef(false);
@@ -119,17 +185,19 @@ export function Explorer() {
   const folderInput = useRef<HTMLInputElement>(null);
   function resetFilters() {
     history.change({
+      ...emptyAdvancedFilters,
       query: '',
       account: '',
       month: '',
       dateFrom: '',
       dateTo: '',
       status: 'all',
+      realOnly: false,
     });
     setSelected(null);
   }
   function applyFilters(next: Filters) {
-    history.change(next);
+    history.change(snapshotFilters(next));
     setSelected(null);
   }
   function clearFilter(filter: FilterChip) {
@@ -137,14 +205,30 @@ export function Explorer() {
       if (filter === 'query') history.change({ query: '' });
       else setAccount('');
       searchInput.current?.focus();
+    } else if (filter === 'budgetMonth') {
+      history.change({ budgetMonth: undefined });
+      searchInput.current?.focus();
+    } else if (filter === 'realOnly') {
+      history.change({ realOnly: false });
+      realOnlyInput.current?.focus();
     } else if (filter === 'status') {
       setStatus('all');
       statusInput.current?.focus();
-    } else {
+    } else if (filter === 'dates') {
       selectMonth('');
       fromDateInput.current?.focus();
-    }
+    } else history.change(clearAdvancedFilter(filter));
     setSelected(null);
+  }
+  function selectYear(year: string, nextAccount = account) {
+    history.change({
+      account: nextAccount,
+      month: '',
+      dateFrom: dateFrom.startsWith(year) ? dateFrom : year + '-01-01',
+      dateTo: dateTo.startsWith(year) ? dateTo : year + '-12-31',
+    });
+    setSelected(null);
+    fromDateInput.current?.focus({ preventScroll: true });
   }
   function selectMonth(next: string) {
     const bounds = next ? monthBounds(next) : { dateFrom: '', dateTo: '' };
@@ -164,35 +248,75 @@ export function Explorer() {
   function replaceSources(next: Source[]) {
     nextLocal.current = false;
     importFilters.current = filters;
+    manualImport.current = false;
     load({ sources: next });
   }
   function importFiles(files: File[]) {
     if (!files.length) return;
     nextLocal.current = false;
     importFilters.current = filters;
+    manualImport.current = path === '/' && !search;
     load({ files });
   }
   function loadLocal() {
+    manualImport.current = false;
     nextLocal.current = true;
     importFilters.current = filters;
     load({ localUrl: `${BASE}api/journals` });
   }
+  useEffect(() => {
+    setSelected(null);
+    if (view !== 'journal') setSourceTarget(undefined);
+  }, [path]);
+  useEffect(() => {
+    setLinkError('');
+    if (!search || !valid || !sources.length) return;
+    const link = linkedFilters(commodities);
+    if (link.filters) history.change(link.filters);
+    if (link.error) setLinkError(link.error);
+  }, [hash]);
   useEffect(() => {
     if (journalRevision) {
       // Clear the previous scope without erasing input entered during parsing.
       const before = importFilters.current;
       const nextFilters = {
         ...filters,
+        ...emptyAdvancedFilters,
+        budgetMonth: undefined,
+        commodity:
+          commodity !== before.commodity ||
+          (journalRevision > 1 && local && nextLocal.current)
+            ? currency
+            : (summary.everydayCommodity ?? commodities[0] ?? ''),
         query: query === before.query ? '' : query,
         account: account === before.account ? '' : account,
         month: month === before.month ? '' : month,
         dateFrom: dateFrom === before.dateFrom ? '' : dateFrom,
         dateTo: dateTo === before.dateTo ? '' : dateTo,
+        realOnly: false,
         status: status === before.status ? 'all' : status,
       };
+      setLinkError('');
+      if (search && journalRevision === 1 && valid && sources.length) {
+        const link = linkedFilters(commodities);
+        if (link.filters) Object.assign(nextFilters, link.filters);
+        if (link.error) setLinkError(link.error);
+      } else if (search) navigate(path);
+      if (
+        manualImport.current &&
+        path === '/' &&
+        !search &&
+        valid &&
+        sources.length &&
+        preferences.startPage !== '/'
+      )
+        navigate(preferences.startPage);
+      manualImport.current = false;
       history.reset(nextFilters);
+      setTagPage({ search: '', offset: 0 });
       importFilters.current = nextFilters;
       setSelected(null);
+      setSourceTarget(undefined);
       setLocal(nextLocal.current);
     }
   }, [journalRevision]);
@@ -217,51 +341,139 @@ export function Explorer() {
     }
   }, []);
 
+  const overview = view === 'overview' && !standalone;
+  const selectors = (
+    <>
+      <label>
+        <span className="sr-only">Month</span>
+        <select
+          ref={monthInput}
+          aria-label="Month"
+          value={month}
+          onChange={(e) => selectMonth(e.target.value)}
+        >
+          <option value="">All dates / custom range</option>
+          {month && !months.includes(month) && (
+            <option value={month}>{month} (no journal postings)</option>
+          )}
+          {months.map((m) => (
+            <option key={m}>{m}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <span className="sr-only">Commodity</span>
+        <select
+          aria-label="Commodity"
+          title={
+            currency === summary.everydayCommodity && commodities.length > 1
+              ? 'Most transactions with income or spending'
+              : undefined
+          }
+          value={currency}
+          onChange={(e) => setCommodity(e.target.value)}
+        >
+          {commodities.map((c) => (
+            <option key={c} value={c}>
+              {commodityLabel(c)}
+            </option>
+          ))}
+        </select>
+      </label>
+    </>
+  );
+  const scope = (
+    <>
+      {latestDate && (
+        <JournalPeriods
+          latestDate={latestDate}
+          commodity={currency}
+          filters={filters}
+          onSelect={(period) => {
+            history.change(period);
+            setSelected(null);
+          }}
+        />
+      )}
+      <ActiveFilters
+        filters={{ ...filters, commodity: currency }}
+        onClear={clearFilter}
+      />
+    </>
+  );
+  const undoControls = (
+    <div className="filter-history" role="group" aria-label="Filter history">
+      <Button
+        variant="outline"
+        disabled={!history.canUndo}
+        focusableWhenDisabled
+        aria-label="Undo filter change"
+        onClick={() => {
+          history.undo();
+          setSelected(null);
+        }}
+      >
+        Undo
+      </Button>
+      <Button
+        variant="outline"
+        disabled={!history.canRedo}
+        focusableWhenDisabled
+        aria-label="Redo filter change"
+        onClick={() => {
+          history.redo();
+          setSelected(null);
+        }}
+      >
+        Redo
+      </Button>
+    </div>
+  );
   return (
     <div
       className="app"
+      data-contrast={preferences.highContrast}
+      data-large={preferences.largeText}
       onDragOver={(e) => {
         e.preventDefault();
       }}
       onDrop={(e) => {
         e.preventDefault();
-        void importFiles(Array.from(e.dataTransfer.files));
+        if (preferences.allowDrop)
+          void importFiles(Array.from(e.dataTransfer.files));
       }}
     >
       <aside className="sidebar">
-        <a className="brand" href={BASE}>
-          <span className="brand-mark">j.</span> jledger{' '}
-          <span className="alpha">alpha</span>
+        <a className="brand" href="#/">
+          <img
+            className="brand-mark"
+            src={import.meta.env.BASE_URL + 'favicon.svg'}
+            width="32"
+            height="32"
+            alt=""
+          />{' '}
+          jledger <span className="alpha">alpha</span>
         </a>
         <p className="nav-label">YOUR WORKSPACE</p>
-        <Button
-          className={`nav-item ${view === 'overview' ? 'active' : ''}`}
-          onClick={() => setView('overview')}
-        >
-          <span>◫</span> Overview
-        </Button>
-        <Button
-          className={`nav-item ${view === 'accounts' ? 'active' : ''}`}
-          onClick={() => setView('accounts')}
-        >
-          <span>≡</span> Accounts <small>{accountCount}</small>
-        </Button>
+        <WorkspaceNav view={view} path={path} accountCount={accountCount} />
         <div className="sidebar-divider" />
         <p className="nav-label">
           OPEN JOURNALS <span>{sources.length}</span>
         </p>
-        <div className="source-list">
-          {sources.length ? (
-            sources.map((s, i) => (
-              <div key={`${s.name}-${i}`} className="source">
-                <span>▤</span>
-                <span title={s.name}>{s.name}</span>
-              </div>
-            ))
-          ) : (
-            <p className="muted">No journals open yet</p>
-          )}
-        </div>
+        {preferences.showFileNames && (
+          <div className="source-list">
+            {sources.length ? (
+              sources.map((s, i) => (
+                <div key={`${s.name}-${i}`} className="source">
+                  <span>▤</span>
+                  <span title={s.name}>{s.name}</span>
+                </div>
+              ))
+            ) : (
+              <p className="muted">No journals open yet</p>
+            )}
+          </div>
+        )}
         <Button
           ref={importTrigger}
           className="sidebar-import"
@@ -296,41 +508,57 @@ export function Explorer() {
         </div>
         <div className="sidebar-bottom">Plain text. Clear perspective.</div>
       </aside>
-      <main>
+      <main
+        className={
+          view === 'overview' && valid && sources.length
+            ? 'overview'
+            : undefined
+        }
+      >
         <header className="topbar">
           <span>
-            Workspace <span className="crumb">/</span>{' '}
-            {view === 'overview' ? 'Overview' : 'Accounts'}
+            Workspace <span className="crumb">/</span> {section.label}
+            {title !== section.label && (
+              <>
+                {' '}
+                <span className="crumb">/</span> {title}
+              </>
+            )}
           </span>
-          <span className="private-badge">
-            <span className="privacy-dot" />{' '}
-            {local ? 'Local server' : 'On your device'}
-          </span>
+          <div className="header-actions">
+            {local && (
+              <span className="private-badge">
+                <span className="privacy-dot" /> Local server
+              </span>
+            )}
+            <a
+              className="github-link"
+              href="https://github.com/skratchdot/jledger"
+              aria-label="View jledger on GitHub (opens in a new tab)"
+              title="View jledger on GitHub"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {/* Primer Octicons mark-github-16. See octicons-LICENSE.txt. */}
+              <svg
+                aria-hidden="true"
+                fill="currentColor"
+                width="20"
+                height="20"
+                viewBox="0 0 16 16"
+              >
+                <path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656" />
+              </svg>
+            </a>
+          </div>
         </header>
         <div className="content">
           <div className="page-heading">
             <div>
-              {sources.length ? (
-                <>
-                  <div className="eyebrow">
-                    A LITTLE CLARITY FOR YOUR FINANCES
-                  </div>
-                  <h1>
-                    {view === 'overview'
-                      ? 'Your money, in focus.'
-                      : 'Every account, accounted for.'}
-                  </h1>
-                  <p className="muted">
-                    Explore the story in your journals. It stays yours.
-                  </p>
-                </>
-              ) : (
-                <h1>
-                  {view === 'overview'
-                    ? 'Income and spending'
-                    : 'Account balances'}
-                </h1>
-              )}
+              <h1 tabIndex={-1}>{title}</h1>
+              <p className="muted">
+                {descriptions[path] ?? section.description}
+              </p>
             </div>
             <Button
               className="primary"
@@ -391,12 +619,32 @@ export function Explorer() {
               </div>
             )
           )}
-          {message && !invalidDateRange && (
+          {message && !invalidRange && (
             <div className="notice" role="alert">
               {message}
             </div>
           )}
-          {!sources.length ? (
+          {linkError && (
+            <p className="notice" role="alert">
+              {linkError}
+            </p>
+          )}
+          {[
+            '/settings/general',
+            '/settings/defaults',
+            '/settings/appearance',
+          ].includes(path) ? (
+            <SettingsPages
+              preferences={preferences}
+              onChange={setPreferences}
+              summary={summary}
+              path={path}
+              local={local}
+              offline={offline}
+            />
+          ) : standalone ? (
+            <WorkspacePage path={path} />
+          ) : !sources.length ? (
             <section className="welcome panel">
               <div className="welcome-symbol" aria-hidden="true">
                 ▤
@@ -446,7 +694,87 @@ export function Explorer() {
                   Close journals
                 </Button>
               </div>
-              {!valid ? (
+              {valid && !statement && !!summary.priceCount && (
+                <p className="muted">
+                  Journal prices loaded ({summary.priceCount}). Reports show
+                  original units without market conversion.
+                </p>
+              )}
+              {valid && !!summary.automaticRuleCount && (
+                <p className="muted">
+                  Automatic rules ({summary.automaticRuleCount}) are stored as
+                  metadata only. Their tags are not applied to transactions.
+                </p>
+              )}
+              {valid && !!summary.templateCount && (
+                <p className="muted">
+                  Scheduled templates ({summary.templateCount}) are excluded
+                  from recorded totals. Compare monthly spending in Finances.
+                </p>
+              )}
+              {valid && !!summary.roundedCostCount && (
+                <p className="muted">
+                  Balance checks rounded the total cost at the cash amount’s
+                  precision in {summary.roundedCostCount}{' '}
+                  {summary.roundedCostCount === 1
+                    ? 'transaction'
+                    : 'transactions'}
+                  . Unit prices and posting amounts are unchanged.
+                </p>
+              )}
+              {valid && summary.hasWildcardIncludes && (
+                <p className="muted">
+                  Wildcard includes match only selected files. Check that you
+                  selected every expected file. Unreferenced files also
+                  contribute to totals.
+                </p>
+              )}
+              {valid && summary.hasVirtualPostings && (
+                <p className="muted">
+                  {realOnly && !statement
+                    ? 'Filtered reports and register amounts exclude virtual postings. Account balances and Finances still include them.'
+                    : 'Reports include virtual postings.'}{' '}
+                  Parentheses mark postings that need no counterpart. Brackets
+                  mark postings that balance separately.
+                </p>
+              )}
+              {valid && summary.fallbackYear && (
+                <p className="muted">
+                  Dates without a year use {summary.fallbackYear}, the local
+                  year at import. Set a Y directive to pin the year.
+                </p>
+              )}
+              {path === '/journal/diagnostics' && valid ? (
+                <JournalChecks summary={summary} />
+              ) : path === '/journal/files' ? (
+                <JournalFiles
+                  key={journalRevision}
+                  summary={summary}
+                  importing={engine.importing}
+                  onOpen={(name, fileIndex) => {
+                    setSourceTarget({
+                      revision: journalRevision,
+                      location: { file: name, fileIndex, line: 1 },
+                    });
+                    navigate('/journal/source');
+                  }}
+                />
+              ) : view === 'journal' ? (
+                <JournalBrowser
+                  key={journalRevision}
+                  engine={engine}
+                  initialLocation={
+                    sourceTarget?.revision === journalRevision
+                      ? sourceTarget.location
+                      : undefined
+                  }
+                  onFilter={(source) => {
+                    history.change({ source });
+                    setSourceTarget(undefined);
+                    navigate('/');
+                  }}
+                />
+              ) : !valid ? (
                 <section className="panel diagnostics" role="alert">
                   <div className="eyebrow">LET’S CHECK A FEW THINGS</div>
                   <h2>Reports paused to keep your totals honest.</h2>
@@ -467,8 +795,70 @@ export function Explorer() {
                     ))}
                   </ul>
                 </section>
+              ) : statement ? (
+                <Finances
+                  path={path}
+                  key={journalRevision}
+                  engine={engine}
+                  onAccount={(account, commodity, through, budgetMonth) => {
+                    applyFilters({
+                      account,
+                      commodity,
+                      dateFrom: budgetMonth
+                        ? monthBounds(budgetMonth).dateFrom
+                        : '',
+                      dateTo: through,
+                      month: budgetMonth ?? '',
+                      status: 'all',
+                      realOnly: !!budgetMonth,
+                      budgetMonth,
+                      query: '',
+                    });
+                    navigate('/');
+                  }}
+                />
               ) : (
                 <>
+                  {overview && (
+                    <>
+                      <div className="overview-rail">
+                        <div className="filters overview-period">
+                          {selectors}
+                        </div>
+                        {scope}
+                        {undoControls}
+                      </div>
+                      {!invalidRange && (
+                        <>
+                          <Totals report={report} busy={busy} />
+                          <OverviewCharts
+                            key={journalRevision}
+                            report={report}
+                            busy={busy}
+                            account={account}
+                            onAccount={setAccount}
+                            onPeriod={(period) => {
+                              if (period.length === 4) selectYear(period);
+                              else {
+                                const bounds = monthBounds(period);
+                                history.change({
+                                  month: period,
+                                  dateFrom: dateFrom.startsWith(period)
+                                    ? dateFrom
+                                    : bounds.dateFrom,
+                                  dateTo: dateTo.startsWith(period)
+                                    ? dateTo
+                                    : bounds.dateTo,
+                                });
+                                setSelected(null);
+                              }
+                            }}
+                          />
+                          <h2 className="detail-heading">Spending details</h2>
+                        </>
+                      )}
+                    </>
+                  )}
                   <section className="filters" aria-label="Report filters">
                     <label className="search">
                       <span>⌕</span>
@@ -480,25 +870,7 @@ export function Explorer() {
                         onChange={(e) => setQuery(e.target.value)}
                       />
                     </label>
-                    <label>
-                      <span className="sr-only">Month</span>
-                      <select
-                        ref={monthInput}
-                        aria-label="Month"
-                        value={month}
-                        onChange={(e) => selectMonth(e.target.value)}
-                      >
-                        <option value="">All dates / custom range</option>
-                        {month && !months.includes(month) && (
-                          <option value={month}>
-                            {month} (no journal postings)
-                          </option>
-                        )}
-                        {months.map((m) => (
-                          <option key={m}>{m}</option>
-                        ))}
-                      </select>
-                    </label>
+                    {!overview && selectors}
                     <fieldset className="date-range">
                       <legend className="sr-only">Posting date range</legend>
                       <label>
@@ -550,20 +922,6 @@ export function Explorer() {
                       </Button>
                     )}
                     <label>
-                      <span className="sr-only">Commodity</span>
-                      <select
-                        aria-label="Commodity"
-                        value={currency}
-                        onChange={(e) => setCommodity(e.target.value)}
-                      >
-                        {commodities.map((c) => (
-                          <option key={c} value={c}>
-                            {c || 'No commodity'}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label>
                       <span className="sr-only">Status</span>
                       <select
                         ref={statusInput}
@@ -578,7 +936,22 @@ export function Explorer() {
                         <option value="">Unmarked</option>
                       </select>
                     </label>
-                    {(query ||
+                    {summary.hasVirtualPostings && (
+                      <label className="real-only">
+                        <input
+                          ref={realOnlyInput}
+                          type="checkbox"
+                          checked={realOnly}
+                          onChange={(e) =>
+                            history.change({ realOnly: e.target.checked })
+                          }
+                        />
+                        Real postings only
+                      </label>
+                    )}
+                    {(hasAdvancedFilters(filters) ||
+                      realOnly ||
+                      query ||
                       month ||
                       dateFrom ||
                       dateTo ||
@@ -589,128 +962,276 @@ export function Explorer() {
                       </Button>
                     )}
                   </section>
-                  <p id="date-range-help" className="date-range-help">
-                    From and Through include both boundary dates. Filters use
-                    posting dates. Choose a month shortcut to compare with the
-                    previous calendar month. Status uses posting markers, then
-                    transaction status. Register icons show transaction status.
-                  </p>
-                  <ActiveFilters
-                    filters={{ ...filters, commodity: currency }}
-                    onClear={clearFilter}
-                  />
-                  <div
-                    className="filter-history"
-                    role="group"
-                    aria-label="Filter history"
-                  >
-                    <Button
-                      variant="outline"
-                      disabled={!history.canUndo}
-                      focusableWhenDisabled
-                      aria-label="Undo filter change"
-                      onClick={() => {
-                        history.undo();
-                        setSelected(null);
-                      }}
-                    >
-                      Undo
-                    </Button>
-                    <Button
-                      variant="outline"
-                      disabled={!history.canRedo}
-                      focusableWhenDisabled
-                      aria-label="Redo filter change"
-                      onClick={() => {
-                        history.redo();
-                        setSelected(null);
-                      }}
-                    >
-                      Redo
-                    </Button>
-                    <span className="muted">
-                      Recent changes for this journal
-                    </span>
+                  {!overview && scope}
+                  <div className="report-tools">
+                    {!overview && undoControls}{' '}
+                    <AdvancedFilters
+                      key={`advanced-${journalRevision}`}
+                      amountError={amountError}
+                      filters={filters}
+                      sources={summary.names}
+                      onChange={history.change}
+                    />
+                    <SavedFilters
+                      key={journalRevision}
+                      filters={{ ...filters, commodity: currency }}
+                      busy={busy}
+                      invalidRange={Boolean(invalidRange)}
+                      onApply={applyFilters}
+                    />
+                    <ReportLink
+                      path={path}
+                      filters={{ ...filters, commodity: currency }}
+                    />
+                    <details>
+                      <summary>Filter help</summary>{' '}
+                      <p id="date-range-help" className="date-range-help">
+                        From and Through include both boundary dates. Filters
+                        use posting dates. Choose a month shortcut to compare
+                        with the previous calendar month. Status uses posting
+                        markers, then transaction status. Register icons show
+                        transaction status.
+                      </p>
+                    </details>
                   </div>
-                  <SavedFilters
-                    key={journalRevision}
-                    filters={{ ...filters, commodity: currency }}
-                    busy={busy}
-                    invalidRange={Boolean(invalidDateRange)}
-                    onApply={applyFilters}
-                  />
-                  {invalidDateRange ? (
-                    <section
-                      className="panel date-range-error"
-                      id="date-range-error"
-                      role="alert"
-                    >
-                      {invalidDateRange}
+                  {invalidRange ? (
+                    <section className="panel date-range-error" role="alert">
+                      {invalidDateRange && (
+                        <p id="date-range-error">{invalidDateRange}</p>
+                      )}
+                      {amountError && (
+                        <p id="amount-range-error">{amountError}</p>
+                      )}
                     </section>
                   ) : (
                     <>
-                      {view === 'overview' ? (
+                      {view === 'overview' || view === 'finances' ? (
                         <>
-                          <section
-                            className="metrics"
-                            aria-label="Filtered totals"
-                            aria-busy={busy}
-                          >
-                            <div className="metric panel">
-                              <span>INCOME</span>
-                              <strong>
-                                {metric(report.income, reportCurrency)}
-                              </strong>
-                              <small>Credits shown as positive</small>
-                            </div>
-                            <div className="metric panel">
-                              <span>SPENDING</span>
-                              <strong>
-                                {metric(report.spending, reportCurrency)}
-                              </strong>
-                              <small>Net expense postings</small>
-                            </div>
-                            <div className="metric panel">
-                              <span>TRANSACTIONS</span>
-                              <strong>{report.count.toLocaleString()}</strong>
-                              <small>
-                                {busy
-                                  ? 'Report updating'
-                                  : 'Matching your filters'}
-                              </small>
-                            </div>
-                          </section>
-                          <IncomeAccounts
-                            key={journalRevision}
-                            rows={report.incomeAccounts}
-                            commodity={reportCurrency}
-                            account={account}
-                            busy={busy}
-                            onSelect={(next) => {
-                              setAccount(next);
-                              setSelected(null);
-                            }}
-                          />
-                          <MonthlyIncome
-                            key={`monthly-income-${journalRevision}`}
-                            rows={report.monthlyIncome}
-                            commodity={reportCurrency}
-                            month={month}
-                            busy={busy}
-                            onSelect={(next) =>
-                              selectMonth(month === next ? '' : next)
-                            }
-                          />
-                          <MonthlySurplus
-                            key={`monthly-surplus-${journalRevision}`}
-                            rows={report.monthlySurplus}
-                            commodity={reportCurrency}
-                            month={month}
-                            busy={busy}
-                            onSelect={(next) =>
-                              selectMonth(month === next ? '' : next)
-                            }
-                          />
+                          {view === 'finances' && (
+                            <Totals report={report} busy={busy} />
+                          )}
+                          {(path === '/finances/income' ||
+                            path === '/finances/savings') && (
+                            <PeriodTrend
+                              key={path}
+                              report={report}
+                              savings={path === '/finances/savings'}
+                              busy={busy}
+                              onSelect={(period) =>
+                                period.length === 4
+                                  ? selectYear(period)
+                                  : selectMonth(month === period ? '' : period)
+                              }
+                            />
+                          )}
+                          {path === '/finances/spending' && (
+                            <AnnualSpending
+                              rows={report.annual}
+                              stacks={report.stacks}
+                              scope={account}
+                              onAccount={setAccount}
+                              commodity={reportCurrency}
+                              busy={busy}
+                              onSelect={selectYear}
+                            />
+                          )}
+                          {(view === 'overview' ||
+                            path === '/finances/spending') && (
+                            <>
+                              <div
+                                className="spending-display"
+                                role="group"
+                                aria-label="Spending display"
+                              >
+                                <Button
+                                  variant="outline"
+                                  aria-pressed={spendingDisplay === 'charts'}
+                                  aria-controls="spending-panels"
+                                  onClick={() =>
+                                    setPreferences({
+                                      ...preferences,
+                                      spendingDisplay: 'charts',
+                                    })
+                                  }
+                                >
+                                  Charts
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  aria-pressed={spendingDisplay === 'tables'}
+                                  aria-controls="spending-panels"
+                                  onClick={() =>
+                                    setPreferences({
+                                      ...preferences,
+                                      spendingDisplay: 'tables',
+                                    })
+                                  }
+                                >
+                                  Tables
+                                </Button>
+                              </div>
+                              <section
+                                className="chart-grid"
+                                id="spending-panels"
+                                aria-busy={busy}
+                              >
+                                <div className="panel chart-panel">
+                                  <div className="section-title">
+                                    <h2>Where it goes</h2>
+                                    <span>By expense account</span>
+                                  </div>
+                                  {spendingDisplay === 'tables' ? (
+                                    <ReportDataTable
+                                      rows={report.categories}
+                                      caption="Expense categories"
+                                      column="Account"
+                                      commodity={reportCurrency}
+                                      label={(row) => row[0]}
+                                      value={(row) => row[1]}
+                                      selected={account}
+                                      onSelect={setAccount}
+                                      busy={busy}
+                                    />
+                                  ) : categories.length ? (
+                                    <div className="bars">
+                                      {categories.map(([name, value], i) => (
+                                        <Button
+                                          className="bar-row"
+                                          key={name}
+                                          onClick={() => setAccount(name)}
+                                          aria-label={`Filter ${name}`}
+                                          aria-current={
+                                            account === name
+                                              ? 'true'
+                                              : undefined
+                                          }
+                                        >
+                                          <div className="bar-label">
+                                            <span>
+                                              <i
+                                                style={{
+                                                  background:
+                                                    palette[i % palette.length],
+                                                }}
+                                              />
+                                              {name
+                                                .replace(/^expenses?:/i, '')
+                                                .replaceAll(':', ' / ')}
+                                            </span>
+                                            <strong>
+                                              {metric(value, reportCurrency)}
+                                            </strong>
+                                          </div>
+                                          <div className="bar-track">
+                                            <div
+                                              style={{
+                                                width: `${categoryWidths[i]}%`,
+                                                background:
+                                                  palette[i % palette.length],
+                                              }}
+                                            />
+                                          </div>
+                                        </Button>
+                                      ))}
+                                    </div>
+                                  ) : (
+                                    <p className="empty">
+                                      No expense postings match these filters.
+                                    </p>
+                                  )}
+                                  <p className="chart-hint">
+                                    {spendingDisplay === 'tables'
+                                      ? 'All matching expense accounts, 25 per page. Select an account to explore it and its descendants.'
+                                      : 'Top 30 categories. Select one to explore its transactions. Bar lengths use absolute values.'}{' '}
+                                    Net values include refunds.
+                                  </p>
+                                </div>
+                                <div className="panel chart-panel">
+                                  <div className="section-title">
+                                    <h2>Spending over time</h2>
+                                    <span>Monthly</span>
+                                  </div>
+                                  {spendingDisplay === 'tables' ? (
+                                    <ReportDataTable
+                                      rows={report.monthly}
+                                      caption="Monthly spending"
+                                      column="Month"
+                                      commodity={reportCurrency}
+                                      label={(row) => row.month}
+                                      value={(row) => row.value}
+                                      selected={month}
+                                      toggleSelection
+                                      onSelect={(next) =>
+                                        selectMonth(month === next ? '' : next)
+                                      }
+                                      busy={busy}
+                                    />
+                                  ) : (
+                                    <MonthlySpendingChart
+                                      key={journalRevision}
+                                      rows={report.monthly}
+                                      commodity={reportCurrency}
+                                      selected={month}
+                                      busy={busy}
+                                      onSelect={(next) =>
+                                        selectMonth(month === next ? '' : next)
+                                      }
+                                    />
+                                  )}
+                                  <p className="chart-hint">
+                                    Charts show up to 12 months per page; bar
+                                    heights share the full report scale. Select
+                                    a month to focus the explorer. No currency
+                                    conversion is applied. Values follow the
+                                    current filters; boundary months may be
+                                    partial.
+                                  </p>
+                                </div>
+                              </section>
+                            </>
+                          )}
+                          {(view === 'overview' ||
+                            path === '/finances/income') && (
+                            <>
+                              <IncomeAccounts
+                                initiallyOpen={view === 'finances'}
+                                key={path + journalRevision}
+                                rows={report.incomeAccounts}
+                                commodity={reportCurrency}
+                                account={account}
+                                busy={busy}
+                                onSelect={(next) => {
+                                  setAccount(next);
+                                  setSelected(null);
+                                }}
+                              />
+                              <MonthlyIncome
+                                initiallyOpen={view === 'finances'}
+                                key={`monthly-income-${path}-${journalRevision}`}
+                                rows={report.monthlyIncome}
+                                commodity={reportCurrency}
+                                month={month}
+                                busy={busy}
+                                onSelect={(next) =>
+                                  selectMonth(month === next ? '' : next)
+                                }
+                              />
+                            </>
+                          )}
+                          {(view === 'overview' ||
+                            path === '/finances/savings') && (
+                            <MonthlySurplus
+                              initiallyOpen={view === 'finances'}
+                              key={`monthly-surplus-${path}-${journalRevision}`}
+                              rows={report.monthlySurplus}
+                              commodity={reportCurrency}
+                              month={month}
+                              busy={busy}
+                              onSelect={(next) =>
+                                selectMonth(month === next ? '' : next)
+                              }
+                            />
+                          )}
                           {comparison && (
                             <section
                               className="panel comparison-panel"
@@ -750,6 +1271,16 @@ export function Explorer() {
                                     <span>
                                       Change:{' '}
                                       {signedAmount(comparison.spendingChange)}
+                                    </span>
+                                  </dd>
+                                </div>
+                                <div>
+                                  <dt>Previous net surplus</dt>
+                                  <dd>
+                                    {metric(comparison.surplus, reportCurrency)}
+                                    <span>
+                                      Change:{' '}
+                                      {signedAmount(comparison.surplusChange)}
                                     </span>
                                   </dd>
                                 </div>
@@ -797,275 +1328,226 @@ export function Explorer() {
                               </Button>
                             </section>
                           )}
-                          <div
-                            className="spending-display"
-                            role="group"
-                            aria-label="Spending display"
-                          >
-                            <Button
-                              variant="outline"
-                              aria-pressed={spendingDisplay === 'charts'}
-                              aria-controls="spending-panels"
-                              onClick={() => setSpendingDisplay('charts')}
-                            >
-                              Charts
-                            </Button>
-                            <Button
-                              variant="outline"
-                              aria-pressed={spendingDisplay === 'tables'}
-                              aria-controls="spending-panels"
-                              onClick={() => setSpendingDisplay('tables')}
-                            >
-                              Tables
-                            </Button>
-                          </div>
-                          <section
-                            className="chart-grid"
-                            id="spending-panels"
-                            aria-busy={busy}
-                          >
-                            <div className="panel chart-panel">
-                              <div className="section-title">
-                                <h2>Where it goes</h2>
-                                <span>By expense account</span>
-                              </div>
-                              {spendingDisplay === 'tables' ? (
-                                <ReportDataTable
-                                  rows={report.categories}
-                                  caption="Expense categories"
-                                  column="Account"
-                                  commodity={reportCurrency}
-                                  label={(row) => row[0]}
-                                  value={(row) => row[1]}
-                                  selected={account}
-                                  onSelect={setAccount}
-                                  busy={busy}
-                                />
-                              ) : categories.length ? (
-                                <div className="bars">
-                                  {categories.map(([name, value], i) => (
-                                    <Button
-                                      className="bar-row"
-                                      key={name}
-                                      onClick={() => setAccount(name)}
-                                      aria-label={`Filter ${name}`}
-                                      aria-current={
-                                        account === name ? 'true' : undefined
-                                      }
-                                    >
-                                      <div className="bar-label">
-                                        <span>
-                                          <i
-                                            style={{
-                                              background:
-                                                palette[i % palette.length],
-                                            }}
-                                          />
-                                          {name
-                                            .replace(/^expenses?:/i, '')
-                                            .replaceAll(':', ' / ')}
-                                        </span>
-                                        <strong>
-                                          {metric(value, reportCurrency)}
-                                        </strong>
-                                      </div>
-                                      <div className="bar-track">
-                                        <div
-                                          style={{
-                                            width: `${categoryWidths[i]}%`,
-                                            background:
-                                              palette[i % palette.length],
-                                          }}
-                                        />
-                                      </div>
-                                    </Button>
-                                  ))}
-                                </div>
-                              ) : (
-                                <p className="empty">
-                                  No expense postings match these filters.
-                                </p>
-                              )}
-                              <p className="chart-hint">
-                                {spendingDisplay === 'tables'
-                                  ? 'All matching expense accounts, 25 per page. Select an account to explore it and its descendants.'
-                                  : 'Top 30 categories. Select one to explore its transactions. Bar lengths use absolute values.'}{' '}
-                                Net values include refunds.
-                              </p>
-                            </div>
-                            <div className="panel chart-panel">
-                              <div className="section-title">
-                                <h2>Spending over time</h2>
-                                <span>Monthly</span>
-                              </div>
-                              {spendingDisplay === 'tables' ? (
-                                <ReportDataTable
-                                  rows={report.monthly}
-                                  caption="Monthly spending"
-                                  column="Month"
-                                  commodity={reportCurrency}
-                                  label={(row) => row.month}
-                                  value={(row) => row.value}
-                                  selected={month}
-                                  toggleSelection
-                                  onSelect={(next) =>
-                                    selectMonth(month === next ? '' : next)
-                                  }
-                                  busy={busy}
-                                />
-                              ) : (
-                                <MonthlySpendingChart
-                                  key={journalRevision}
-                                  rows={report.monthly}
-                                  commodity={reportCurrency}
-                                  selected={month}
-                                  busy={busy}
-                                  onSelect={(next) =>
-                                    selectMonth(month === next ? '' : next)
-                                  }
-                                />
-                              )}
-                              <p className="chart-hint">
-                                Charts show up to 12 months per page; bar
-                                heights share the full report scale. Select a
-                                month to focus the explorer. No currency
-                                conversion is applied. Values follow the current
-                                filters; boundary months may be partial.
-                              </p>
-                            </div>
-                          </section>
+                        </>
+                      ) : view === 'reports' ? (
+                        <Reports
+                          custom={path === '/reports/custom'}
+                          report={report}
+                          filters={filters}
+                          busy={busy}
+                          onApply={applyFilters}
+                        />
+                      ) : view === 'activity' ? (
+                        <>
+                          {(path === '/activity' ||
+                            path === '/activity/calendar') && (
+                            <ActivityCalendar
+                              report={report}
+                              busy={busy}
+                              months={months}
+                              filters={filters}
+                              onMonth={selectMonth}
+                              onDay={(date) => {
+                                history.change({
+                                  month: '',
+                                  dateFrom: date,
+                                  dateTo: date,
+                                });
+                                setSelected(null);
+                              }}
+                            />
+                          )}
+                          {(path === '/activity' ||
+                            path === '/activity/payees') && (
+                            <Activity
+                              report={report}
+                              busy={busy}
+                              onPayee={(payee) => history.change({ payee })}
+                              onInspect={engine.inspect}
+                            />
+                          )}
+                          {(path === '/activity' ||
+                            path === '/activity/tags') && (
+                            <TagDirectory
+                              directory={report.activity?.tags}
+                              busy={busy}
+                              search={tagPage.search}
+                              onSearch={(search) =>
+                                setTagPage({ search, offset: 0 })
+                              }
+                              onPage={(offset) =>
+                                setTagPage({ ...tagPage, offset })
+                              }
+                              onFilter={(tag) => {
+                                history.change({ tag });
+                                setSelected(null);
+                                navigate('/');
+                              }}
+                            />
+                          )}
                         </>
                       ) : (
-                        <section className="panel accounts-panel">
-                          <div className="section-title">
-                            <h2>Account balances</h2>
-                            <span>
-                              All dates ·{' '}
-                              {includeSubaccounts
-                                ? 'includes subaccounts'
-                                : 'direct postings only'}{' '}
-                              · click to filter the register
-                            </span>
+                        <>
+                          <div
+                            className="account-overview"
+                            aria-label="Journal account summary"
+                          >
+                            {[
+                              ['Posted accounts', summary.accountCount],
+                              [
+                                'With parent accounts',
+                                summary.accountRollupCount,
+                              ],
+                              ['Commodities', commodities.length],
+                              ['Transactions', summary.transactionCount],
+                            ].map(([label, value]) => (
+                              <div className="panel" key={label}>
+                                <span>{label}</span>
+                                <strong>
+                                  {value?.toLocaleString('en-US')}
+                                </strong>
+                              </div>
+                            ))}
                           </div>
-                          <p className="muted">
-                            Balances use the entire journal, independent of
-                            register filters. Account clicks filter the account
-                            and all descendants in either view.
-                            {includeSubaccounts &&
-                              ' Parent totals include their descendants and overlap child rows; do not add the rows together.'}
-                          </p>
-                          <label className="account-rollup-toggle">
-                            <input
-                              type="checkbox"
-                              checked={includeSubaccounts}
-                              onChange={(e) =>
-                                setIncludeSubaccounts(e.target.checked)
-                              }
-                            />{' '}
-                            Include subaccounts
-                          </label>
-                          <div className="account-search-controls">
-                            <label>
-                              <span>Find an account</span>
+                          <section className="panel accounts-panel">
+                            <div className="section-title">
+                              <h2>Account balances</h2>
+                              <span>
+                                All dates ·{' '}
+                                {includeSubaccounts
+                                  ? 'includes subaccounts'
+                                  : 'direct postings only'}{' '}
+                                · click to filter the register
+                              </span>
+                            </div>
+                            <p className="muted">
+                              Balances use the entire journal, independent of
+                              register filters. Account clicks filter the
+                              account and all descendants.
+                              {includeSubaccounts &&
+                                ' Parent totals include their descendants and overlap child rows; do not add the rows together.'}
+                            </p>
+                            <label className="account-rollup-toggle">
                               <input
-                                ref={accountSearchInput}
-                                type="search"
-                                autoComplete="off"
-                                aria-label="Search accounts"
-                                aria-describedby="account-search-help"
-                                placeholder="Account name…"
-                                value={engine.accountSearch}
-                                onChange={(event) =>
-                                  engine.setAccountSearch(event.target.value)
-                                }
-                              />
-                            </label>
-                            {engine.accountSearch && (
-                              <Button
-                                variant="ghost"
-                                onClick={() => {
-                                  engine.setAccountSearch('');
-                                  accountSearchInput.current?.focus();
-                                }}
-                              >
-                                Clear account search
-                              </Button>
-                            )}
-                          </div>
-                          <p id="account-search-help" className="muted">
-                            Search account names without changing balances or
-                            register filters.
-                            {includeSubaccounts
-                              ? ' Matches reveal their ancestors; clear search to restore and change folds.'
-                              : ' Only directly posted accounts are searched in this mode.'}
-                          </p>
-                          {includeSubaccounts && (
-                            <div className="account-tree-controls">
-                              <Button
-                                variant="outline"
-                                disabled={
-                                  busy ||
-                                  engine.accountBusy ||
-                                  !engine.accountView.canExpand
-                                }
-                                onClick={() =>
-                                  engine.changeAccounts({ type: 'expand-all' })
-                                }
-                              >
-                                Expand all accounts
-                              </Button>
-                              <Button
-                                variant="outline"
-                                disabled={
-                                  busy ||
-                                  engine.accountBusy ||
-                                  !engine.accountView.canCollapse
-                                }
-                                onClick={() =>
-                                  engine.changeAccounts({
-                                    type: 'collapse-all',
+                                type="checkbox"
+                                checked={includeSubaccounts}
+                                onChange={(e) =>
+                                  setPreferences({
+                                    ...preferences,
+                                    includeSubaccounts: e.target.checked,
                                   })
                                 }
-                              >
-                                Collapse all accounts
-                              </Button>
+                              />{' '}
+                              Include subaccounts
+                            </label>
+                            <div className="account-search-controls">
+                              <label>
+                                <span>Find an account</span>
+                                <input
+                                  ref={accountSearchInput}
+                                  type="search"
+                                  autoComplete="off"
+                                  aria-label="Search accounts"
+                                  aria-describedby="account-search-help"
+                                  placeholder="Account name…"
+                                  value={engine.accountSearch}
+                                  onChange={(event) =>
+                                    engine.setAccountSearch(event.target.value)
+                                  }
+                                />
+                              </label>
+                              {engine.accountSearch && (
+                                <Button
+                                  variant="ghost"
+                                  onClick={() => {
+                                    engine.setAccountSearch('');
+                                    accountSearchInput.current?.focus();
+                                  }}
+                                >
+                                  Clear account search
+                                </Button>
+                              )}
                             </div>
-                          )}
-                          <p
-                            className="account-view-count"
-                            role="status"
-                            aria-label="Account search results"
-                          >
-                            {engine.accountBusy
-                              ? 'Searching accounts…'
-                              : engine.accountView.query
-                                ? `${accountMatches} matching ${accountMatches === 1 ? 'account' : 'accounts'} · ${accountAncestors} ancestor ${accountAncestors === 1 ? 'row' : 'rows'}`
-                                : `${engine.accountView.count} of ${accountCount} account rows shown`}
-                          </p>
-                          {!engine.accountBusy &&
-                            engine.accountView.query &&
-                            !engine.accountView.count && (
-                              <p className="muted">
-                                No accounts match this search.
-                              </p>
+                            <p id="account-search-help" className="muted">
+                              Search account names without changing balances or
+                              register filters.
+                              {includeSubaccounts
+                                ? ' Matches reveal their ancestors; clear search to restore and change folds.'
+                                : ' Only directly posted accounts are searched in this mode.'}
+                            </p>
+                            {includeSubaccounts && (
+                              <div className="account-tree-controls">
+                                <Button
+                                  variant="outline"
+                                  disabled={
+                                    busy ||
+                                    engine.accountBusy ||
+                                    !engine.accountView.canExpand
+                                  }
+                                  onClick={() =>
+                                    engine.changeAccounts({
+                                      type: 'expand-all',
+                                    })
+                                  }
+                                >
+                                  Expand all accounts
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  disabled={
+                                    busy ||
+                                    engine.accountBusy ||
+                                    !engine.accountView.canCollapse
+                                  }
+                                  onClick={() =>
+                                    engine.changeAccounts({
+                                      type: 'collapse-all',
+                                    })
+                                  }
+                                >
+                                  Collapse all accounts
+                                </Button>
+                              </div>
                             )}
-                          <VirtualAccounts
-                            key={`${journalRevision}-${includeSubaccounts ? 'inclusive' : 'direct'}`}
-                            view={
-                              engine.accountView.mode ===
-                              (includeSubaccounts ? 'inclusive' : 'direct')
-                                ? engine.accountView
-                                : { ...engine.accountView, count: 0 }
-                            }
-                            window={engine.accountWindow}
-                            busy={engine.accountBusy}
-                            onRangeChange={setAccountRange}
-                            onToggle={(account) =>
-                              engine.changeAccounts({ type: 'toggle', account })
-                            }
-                            onSelect={setAccount}
-                          />
-                        </section>
+                            <p
+                              className="account-view-count"
+                              role="status"
+                              aria-label="Account search results"
+                            >
+                              {engine.accountBusy
+                                ? 'Searching accounts…'
+                                : engine.accountView.query
+                                  ? `${accountMatches} matching ${accountMatches === 1 ? 'account' : 'accounts'} · ${accountAncestors} ancestor ${accountAncestors === 1 ? 'row' : 'rows'}`
+                                  : `${engine.accountView.count} of ${accountCount} account rows shown`}
+                            </p>
+                            {!engine.accountBusy &&
+                              engine.accountView.query &&
+                              !engine.accountView.count && (
+                                <p className="muted">
+                                  No accounts match this search.
+                                </p>
+                              )}
+                            <VirtualAccounts
+                              key={`${journalRevision}-${includeSubaccounts ? 'inclusive' : 'direct'}`}
+                              view={
+                                engine.accountView.mode ===
+                                (includeSubaccounts ? 'inclusive' : 'direct')
+                                  ? engine.accountView
+                                  : { ...engine.accountView, count: 0 }
+                              }
+                              window={engine.accountWindow}
+                              busy={engine.accountBusy}
+                              onRangeChange={setAccountRange}
+                              onToggle={(account) =>
+                                engine.changeAccounts({
+                                  type: 'toggle',
+                                  account,
+                                })
+                              }
+                              onSelect={setAccount}
+                            />
+                          </section>
+                        </>
                       )}
                       <section className="panel register" aria-busy={busy}>
                         <div className="section-title">
@@ -1076,16 +1558,15 @@ export function Explorer() {
                           <span>Newest first · select to inspect</span>
                         </div>
                         <VirtualRegister
+                          activityReport={
+                            path === '/activity/transactions'
+                              ? report
+                              : undefined
+                          }
                           busy={busy}
-                          status={status}
                           count={report.count}
                           window={engine.window}
                           filterKey={JSON.stringify(filters)}
-                          currency={currency}
-                          month={month}
-                          dateFrom={dateFrom}
-                          dateTo={dateTo}
-                          account={account}
                           onRange={setRange}
                           onAccount={setAccount}
                           onInspect={engine.inspect}
@@ -1110,12 +1591,12 @@ export function Explorer() {
             </>
           )}
           <footer>
-            <span>Built around your journals, never around your data.</span>
+            <span>Read-only · Local journal explorer</span>
             <span>jledger / early preview</span>
           </footer>
         </div>
       </main>
-      {selected && !invalidDateRange && (
+      {selected && !invalidRange && (
         <dialog
           className="detail panel"
           aria-label="Transaction details"
@@ -1132,11 +1613,32 @@ export function Explorer() {
             Close
           </Button>
           <div className="eyebrow">TRANSACTION DETAILS</div>
-          <h2>{selected.description || '(no description)'}</h2>
+          {selected.descriptionParts ? (
+            <>
+              <h2>{selected.descriptionParts.payee || '(no payee)'}</h2>
+              {selected.descriptionParts.note && (
+                <p>{selected.descriptionParts.note}</p>
+              )}
+            </>
+          ) : (
+            <h2>{selected.description || '(no description)'}</h2>
+          )}
           <p>
             Transaction date {selected.date} · {selected.source.file}:
             {selected.source.line}
           </p>
+          {selected.date2 && <p>Secondary transaction date {selected.date2}</p>}
+          {(selected.date2 || selected.postings.some((p) => p.date2)) && (
+            <p className="muted">
+              Reports and balance checks use primary dates.
+            </p>
+          )}
+          {selected.fallbackYear && (
+            <p className="muted">
+              Year {selected.fallbackYear} supplied by the local calendar at
+              import.
+            </p>
+          )}
           {selected.inferredYear && (
             <p className="muted">
               Year {selected.inferredYear.year} supplied by{' '}
@@ -1157,8 +1659,31 @@ export function Explorer() {
                 <div key={i}>
                   <dt>{p.account}</dt>
                   <dd>
-                    {formatAmount(p.amount)}
-                    {p.inferred && <small> inferred</small>}
+                    <Money {...p.amount} />
+                    {p.virtual && (
+                      <small>
+                        {p.virtual === 'balanced'
+                          ? ' · Balanced virtual posting'
+                          : ' · Unbalanced virtual posting'}
+                      </small>
+                    )}
+                    {p.cost && (
+                      <small>
+                        {' '}
+                        · {p.cost.inferred && 'inferred '}
+                        {p.cost.kind === 'unit'
+                          ? 'unit cost'
+                          : 'total cost'}{' '}
+                        <Money {...p.cost.amount} />
+                      </small>
+                    )}
+                    {p.inferred && (
+                      <small>
+                        {p.assignmentPart || p.balanceAssertion
+                          ? ' assigned'
+                          : ' inferred'}
+                      </small>
+                    )}
                     <small>
                       {' '}
                       ·{' '}
@@ -1206,6 +1731,16 @@ export function Explorer() {
                         {p.dateSource.line}
                       </small>
                     )}
+                    {p.date2 && (
+                      <small> · secondary posting date {p.date2}</small>
+                    )}
+                    {p.date2Source && (
+                      <small>
+                        {' '}
+                        · secondary date from continuation at{' '}
+                        {p.date2Source.file}:{p.date2Source.line}
+                      </small>
+                    )}
                     {p.balanceAssertion?.commoditySource && (
                       <small>
                         {' '}
@@ -1225,7 +1760,7 @@ export function Explorer() {
                           : p.balanceAssertionTotal
                             ? ' (direct account, all commodities)'
                             : ''}
-                        : {formatAmount(p.balanceAssertion)}
+                        : <Money {...p.balanceAssertion} />
                       </small>
                     )}
                   </dd>
@@ -1233,8 +1768,55 @@ export function Explorer() {
               );
             })}
           </dl>
+          {selected.detailTags.length > 0 && (
+            <section aria-label="Journal tags">
+              <h3>Tags</h3>
+              <ul className="detail-tags">
+                {selected.detailTags.map((tag, i) => (
+                  <li key={i}>
+                    <span>
+                      <strong>{tag.name}</strong>
+                      {tag.value && `: ${tag.value}`}
+                    </span>
+                    <small>
+                      {tag.postingIndex === undefined ? (
+                        'Transaction'
+                      ) : (
+                        <>
+                          Posting {tag.postingIndex + 1} ·{' '}
+                          {selected.postings[tag.postingIndex]!.account}
+                          {tag.inherited && ' (inherited)'}
+                        </>
+                      )}{' '}
+                      · {tag.source.file}:{tag.source.line}
+                    </small>
+                  </li>
+                ))}
+              </ul>
+              {selected.tagsTruncated && (
+                <p>
+                  Showing the first {selected.detailTags.length} tags. More tags
+                  are present in the journal.
+                </p>
+              )}
+            </section>
+          )}
           <h3>Original source</h3>
           <pre>{selected.excerpt}</pre>
+          <Button
+            variant="outline"
+            onClick={() => {
+              setSourceTarget({
+                revision: journalRevision,
+                location: selected.source,
+              });
+              setSelected(null);
+              navigate('/journal');
+              window.scrollTo(0, 0);
+            }}
+          >
+            Open in Journal
+          </Button>
         </dialog>
       )}
     </div>

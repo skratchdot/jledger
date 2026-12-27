@@ -1,0 +1,6 @@
+2024-01-02 Lunch
+  expenses:food  3 EUR @ 1.25 USD
+  assets:cash
+2024-01-03 Refund
+  expenses:food  -1 EUR @@ 1.40 USD
+  assets:cash

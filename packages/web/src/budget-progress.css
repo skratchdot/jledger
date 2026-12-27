@@ -1,0 +1,61 @@
+.monthly-budget .budget-track {
+  position: relative;
+  height: 10px;
+  margin: 8px 2px 12px;
+  background: #e4eaf5;
+  border-radius: 4px;
+}
+.monthly-budget th .budget-track {
+  height: 7px;
+  margin-block: 2px 6px;
+}
+.monthly-budget .budget-track span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--accent);
+  border-radius: inherit;
+}
+.monthly-budget .budget-track[data-over='true'] span {
+  background: var(--money-negative);
+}
+.monthly-budget .budget-track i {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--paper);
+  border-radius: 1px;
+}
+.monthly-budget .budget-refund {
+  font-size: var(--caption-size);
+  color: var(--muted);
+}
+main .monthly-budget .budget-key {
+  margin-bottom: 18px;
+}
+main .monthly-budget dl dd {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-size: clamp(16px, 2.35cqi, 26px);
+}
+main .monthly-budget .budget-remaining {
+  color: var(--ink);
+}
+.monthly-budget .budget-example {
+  margin-top: 16px;
+}
+.budget-example summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+.budget-example pre {
+  font-size: var(--label-size);
+  padding: 16px;
+  background: var(--tint);
+  margin-block: 12px;
+  border-radius: var(--control-radius);
+  overflow: auto;
+}

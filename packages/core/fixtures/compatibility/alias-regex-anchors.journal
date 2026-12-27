@@ -1,0 +1,7 @@
+alias /^old/ = assets
+alias /card$/ = credit
+alias /^food$/ = expenses:food
+2024-01-01 Anchors
+  Food  2 USD
+  old:card  -1 USD
+  other:Food  -1 USD

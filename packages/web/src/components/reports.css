@@ -1,0 +1,216 @@
+.filtered-reports {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  margin-bottom: 24px;
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.filtered-reports section {
+  min-width: 0;
+  padding: clamp(16px, 2vw, 24px);
+}
+.filtered-reports p,
+.filtered-reports header > span,
+.report-prior {
+  font-size: var(--label-size);
+  color: var(--muted);
+  line-height: 1.5;
+}
+.filtered-reports p {
+  margin: 12px 0 0;
+}
+.filtered-reports > p {
+  margin: 0;
+}
+.filtered-reports header,
+.report-prior {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.filtered-reports header {
+  margin-bottom: 16px;
+}
+.filtered-reports table {
+  table-layout: fixed;
+}
+.filtered-reports :is(th, td) {
+  padding: 12px;
+  vertical-align: middle;
+  text-align: right;
+  border-color: var(--line);
+}
+.filtered-reports th:first-child {
+  text-align: left;
+}
+.filtered-reports tbody th {
+  color: var(--ink);
+  background: transparent;
+  font-size: var(--label-size);
+  letter-spacing: normal;
+}
+.filtered-reports .money {
+  white-space: pre-wrap;
+}
+.result-statement tbody td {
+  font-size: 16px;
+}
+.result-statement tbody tr:last-child {
+  background: var(--selected);
+}
+.result-statement tbody tr:last-child :is(th, td) {
+  color: var(--accent-hover);
+  font-weight: 650;
+}
+.result-statement tbody tr :nth-child(2) {
+  font-weight: 650;
+}
+.report-prior {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 16px;
+}
+.report-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.report-lines thead th:first-child {
+  width: 57%;
+}
+.report-lines tbody th {
+  padding-block: 5px;
+}
+.report-lines tbody th button {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 0;
+  white-space: pre-wrap;
+  text-align: left;
+  color: var(--accent-hover);
+  font-weight: 600;
+}
+.report-lines tbody tr:is(:hover, :focus-within) {
+  background: var(--tint);
+}
+.report-lines tbody tr:is(:hover, :focus-within) button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.report-line-track {
+  display: block;
+  position: relative;
+  height: 7px;
+  margin: 1px 0 9px;
+  background: var(--line);
+  border-radius: 6px;
+}
+.report-line-track[data-signed='true']::after {
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  bottom: -2px;
+  content: '';
+  border-left: 1px solid var(--muted);
+}
+.report-line-track > span {
+  position: absolute;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--chart);
+}
+.report-pair .report-lines:first-child .report-line-track > span {
+  background: #008493;
+}
+.report-lines .report-line-track > span[data-negative='true'] {
+  background: var(--money-negative);
+}
+.report-builder header .money {
+  font-size: 20px;
+  font-weight: 650;
+}
+.report-options {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.report-options label {
+  display: grid;
+  flex: 1 1 145px;
+  min-width: 0;
+  gap: 6px;
+  color: var(--muted);
+  font-size: var(--label-size);
+  font-weight: 550;
+}
+.report-options label select {
+  width: 100%;
+  border: 1px solid var(--field-line);
+  background: var(--paper);
+  padding: 0 12px;
+}
+.report-options .report-show-bars {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  gap: 8px;
+  min-height: 42px;
+  cursor: pointer;
+}
+.report-show-bars input {
+  width: 17px;
+  height: 17px;
+}
+@container (max-width: 820px) {
+  .report-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width: 630px) {
+  .result-statement thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .result-statement tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    border-top: 1px solid var(--line);
+    padding: 12px 8px;
+  }
+  .result-statement tbody tr :is(td, th) {
+    padding: 0;
+    border: 0;
+  }
+  .result-statement tbody tr td {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: var(--label-size);
+  }
+  .result-statement tbody tr td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: var(--caption-size);
+    font-weight: 500;
+  }
+  .result-statement tbody tr th {
+    font-size: 16px;
+  }
+  .report-lines :is(th, td) {
+    padding-inline: 6px;
+  }
+  .report-lines .report-data-pages button {
+    padding-inline: 8px;
+  }
+}

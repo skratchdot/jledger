@@ -5,6 +5,7 @@ export default defineConfig({
     correctness: 'error',
   },
   ignorePatterns: [
+    '.agents/skills/**',
     '**/dist/**',
     '**/.tanstack/**',
     'packages/web/src/routeTree.gen.ts',

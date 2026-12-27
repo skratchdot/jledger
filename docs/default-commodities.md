@@ -15,35 +15,42 @@ format example: it neither scales amounts nor rounds them to its precision.
 
 ## Supported subset
 
-Use uppercase `D`, whitespace and an unsigned numeric format example containing a
-supported commodity and decimal separator, such as `D 1.00 USD`, `D $1.00`,
-`D 1.000,00 EUR` or `D 1.00 "Meal Credits"`. The existing [amount-format](amount-formats.md)
-and [quoted-name](quoted-commodities.md) restrictions apply. Inline semicolon
-comments are allowed. Integer-only, signed or missing examples, commodityless
-reset/no-op forms, expressions, costs, and a following indented `format` block
-remain errors. A bare `D` never clears the default silently.
+Use uppercase `D`, whitespace and an unsigned numeric format example, such
+as `D 1.00 USD`, `D $1.00`, `D 1.000,00 EUR` or `D 1.00 "Meal Credits"`.
+Inline semicolon comments are allowed. A new default needs an explicit decimal
+mark. Signed or missing examples, expressions, costs, and a following indented
+`format` block are errors.
+
+An omitted name and an explicitly empty name have different meanings.
+
+- `D 1.00 USD` followed by `D 1.00` retains the original USD default and
+  its format. The original directive remains the source of the commodity.
+- `D 1.00 ""` explicitly switches to a unitless default. A posting such as
+  `12.34 ""` also stays unitless under a USD default.
+- A first `D 1,00` establishes a comma style for unitless quantities.
 
 Defaults apply in source order to explicit bare posting quantities and bare
 assertion quantities, including zero and negative values. Earlier quantities stay
 unchanged. An explicit commodity keeps its identity. Before a `D`, a bare quantity
 retains the literal empty commodity. An omitted posting amount is still inferred
 from transaction balancing, including an explicit different currency; `D` does not
-supply an amount or enable balance assignments.
+supply an amount. A [direct assignment](compatibility.md#costs-and-assignments) uses the active default for a bare target.
 
-The `D` format is also the fallback punctuation style for **any** commodity without
-its own format, even one named explicitly. For example, under `D 1.000,00 EUR`,
-`1.234 USD` means exactly `1234 USD`, not EUR and not `1.234 USD`. Precedence is an
-explicit `decimal-mark`, then a commodity-specific format, then the active `D`
-format, then strict dot decimals. Grouping still requires valid three-digit groups.
-A bare `commodity EUR` removes its specific format; it does not remove the `D`
-fallback. Quantities and displayed financial totals remain exact decimal strings.
+## Choosing a decimal mark
 
-To avoid ambiguous directive examples, this slice requires new `D`, `commodity`
-and `format` examples to agree with the active `decimal-mark` or `D` fallback;
-a `D` example must also agree with an existing format for its named commodity.
-Conflicting style switches disable reports, including some forms accepted by
-hledger. Broader style-switch interpretation remains compatibility work. Previously
-declared commodity-specific formats still take precedence when reading amounts.
+For a single separator, use the file's `decimal-mark`, then the format of
+the commodity written in the amount, then the `D` format. With no style,
+a single dot or comma is decimal. Multiple separators follow the
+[amount-format rules](amount-formats.md).
+
+The parser chooses punctuation before supplying the default commodity. For
+example, after `D 1.00 USD` and `commodity 1.000,00 USD`, the bare amount
+`1.234` means 1.234 USD and the explicit amount `1.234 USD` means 1234 USD.
+A `commodity 1.000,00 ""` style also applies to bare numbers. The `D` format
+is the fallback for explicit commodities without a declared format.
+
+To change a style, use an example with both grouping and decimal marks.
+A single separator read as grouping cannot establish a new decimal mark.
 
 ## Files and provenance
 
@@ -65,11 +72,10 @@ Runtime-neutral `parseAmount` callers can pass `defaultCommodity`,
 
 ## Reference evidence
 
-Twenty new synthetic cases bring the corpus to **226**. hledger 1.52 captures compare
-complete postings and direct balances for supported defaults, symbols/quotes,
-grouping/comma formats, assertions, source order, include/root scope and format
-fallback/restoration. A marked exact-CSV case protects quantities beyond JSON's
-ten-place output limit. All previous 206 captures remain unchanged.
+The pinned hledger 1.52 captures compare complete postings and direct
+balances for omitted and explicit symbols, changing formats, source order,
+include scope, assertions and inferred quantities. Exact CSV cases cover
+precision beyond the JSON output limit.
 
 Ledger 3.3.2 accepts many sampled directives, but its captured bare postings remain
 commodityless and some punctuation interpretations differ. Those cases declare

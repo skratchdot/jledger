@@ -3,19 +3,21 @@ import { ReportDataTable } from './report-data-table';
 
 /** Financial values arrive from the worker; closed disclosures mount no table. */
 export function MonthlySurplus({
+  initiallyOpen = false,
   rows,
   commodity,
   month,
   busy,
   onSelect,
 }: {
+  initiallyOpen?: boolean;
   rows: readonly { month: string; value: string }[];
   commodity: string;
   month: string;
   busy: boolean;
   onSelect: (month: string) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initiallyOpen);
   return (
     <details
       className="panel monthly-surplus"

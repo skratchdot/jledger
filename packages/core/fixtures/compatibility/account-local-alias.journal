@@ -1,0 +1,5 @@
+account expenses:food
+  alias food
+2025-01-01 Market
+  food  1 USD
+  cash

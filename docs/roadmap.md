@@ -28,96 +28,157 @@ the source of truth. Useful error explanations are a feature, not an afterthough
   status/month/commodity/account filters, and transaction inspection.
 - Clickable spending categories and monthly charts.
 - Offline app shell without persisting personal data.
-- Unit/integration/browser checks and a manually triggered Pages workflow.
+- Unit/integration/browser checks and automatic Pages deployment with manual recovery.
 
 This milestone demonstrates the architecture. It does not establish broad journal
 compatibility, investment valuation, npm distribution, or production-grade performance.
 
-## Milestone 1 — real-world journals and trustworthy exploration
+## Milestone 1 — journal correctness (active)
 
-1. Establish a versioned fixture/conformance corpus. Compare parser results,
-   balanced postings, and direct balances against hledger 1.52 and a pinned Ledger
-   release; document intentional differences. Prioritize representative journals
-   before adding many unrelated features.
-   The initial [corpus v1](conformance.md) now covers 238 synthetic cases with
-   pinned hledger 1.52 / Ledger 3.3.2 captures and a live differential command.
-   [Closed/zero account cases](conformance.md#closed-accounts-and-zero-report-rows)
-   now distinguish arithmetic parity from reference omission/commodity-label
-   differences. An opt-in CSV path now verifies finer-precision postings and additive reports;
-   broader report/query capture coverage remains work.
-2. Add a lossless syntax tree and include graph. The initial read-only,
-   [source-preserving line tree](syntax.md) now shares a streaming scanner with
-   accounting interpretation. The [selected-source graph](includes.md) now expands
-   literal relative includes (including paths with spaces) in both adapters, with
-   browser folder mapping, cycle/missing-target diagnostics, and no file discovery. Optional CLI discovery needs
-   an explicit allowed-root policy; broader include syntax and root selection remain.
-3. Implement commodity styles, grouping/decimal marks, balance assertions,
-   aliases/default-year rules, and posting/secondary dates with tested semantics.
-   [Direct plain/total, partial inclusive and strict total inclusive assertions](assertions.md)
-   with explicit amounts now have pinned reference evidence, including a documented
-   stricter policy for child-only extra commodities in `==*`. Assignments remain errors; [full and month/day primary posting dates](posting-dates.md) now drive
-   assertions and month reports, including attached continuation comments with
-   source provenance. Secondary and unattached continuation dates remain errors. Commodity
-   [styles and decimal marks](amount-formats.md) now have an explicit parsing
-   subset. [Explicit default commodities](default-commodities.md) now resolve
-   bare quantities and assertions with file-local format fallback and source
-   provenance; ambiguous style switches remain errors. [Explicit default years](default-years.md) now resolve month/day headers
-   with inherited, file-local include scope and source provenance. Month/day posting
-   dates now resolve from the transaction year with explicit Ledger differences;
-   clock-based year inference remains an error. [Quoted commodity names](quoted-commodities.md)
-   now support literal identities, explicit formats and balance assertions with pinned
-   Ledger differences. [Literal account aliases](account-aliases.md) now normalize
-   postings/declarations with source provenance and file-local include scope. Regex
-   aliases, broader grouping and assignments remain compatibility work; canonical
-   report display remains exact.
-4. [Account hierarchy rollups](account-hierarchy.md) now provide exact inclusive
-   parents and a direct-posting display option. [Journal-defined account types](account-types.md)
-   now drive income/spending, with inheritance, child overrides, source explanations,
-   and separate reference classification comparisons. Conflicting/ambiguous tags
-   disable reports. UI overrides and financial statements remain future work;
-   never guess all types from English labels for statements.
-5. [Inclusive date ranges](explorer-filters.md) now work across charts and the
-   register, using shared posting matching and month shortcuts. Active scope chips
-   and bounded, in-memory named filter presets now support reusable exploration,
-   keyboard save/apply/remove, and complete filter restoration. Account disclosures
-   now fold branches in the worker with bounded row windows, preserved child state,
-   and native keyboard controls. Account-name search now reveals matching paths
-   with ancestor context while preserving folds and full-journal amounts. Exact,
-   paginated spending tables now provide keyboard-accessible chart equivalents,
-   all expense categories and shared account/month drill-down. Exact signed
-   category ranking now preserves close amounts beyond floating-point precision
-   through top-30 chart selection and table pagination. Chart geometry now scales
-   extreme decimal magnitudes without floating-point overflow/underflow, keeping
-   exact labels and zero-length zero bars. Monthly chart pages now bound mounted
-   bars to 12 while preserving a shared scale, keyboard drill-down and focus. [Income by account](explorer-filters.md#income-by-account)
-   now adds exact, paginated income-account exploration with shared filters,
-   classification, reversals and source drill-down. [Monthly income](explorer-filters.md#monthly-income)
-   now adds exact chronological income exploration in bounded pages with linked
-   month filters, effective posting dates and zero/reversal visibility. Pending reports retain their
-   completed commodity labels across metrics, charts and tables, with accessible
-   updating state. [Posting status](posting-status.md)
-   now uses explicit markers with transaction inheritance across reports, previews
-   and comparison periods, with hledger membership evidence and source explanations.
-   End-of-register navigation now keeps the final row visible and actionable
-   across measurement corrections, with pointer/keyboard source drill-down evidence.
-   First/Last register controls now provide keyboard-accessible boundary jumps
-   with retained focus and bounded worker windows. Broader row navigation remains.
-   Specify hledger query compatibility separately from simple free-text search.
-6. Extend the existing worker and virtualization foundation with streaming/incremental
-   parsing, indexed queries, realistic multi-file benchmarks, and memory budgets.
-   Preserve exact totals and cancellation. [Staged imports](imports.md) now provide
-   batched file-read progress, indeterminate parse/index status and immediate worker
-   cancellation while retaining the open journal. On-demand source excerpts now avoid
-   full-file split arrays, with a synthetic allocation/timing comparison and final
-   large-journal source drill-down. Lazy sparse source checkpoints now avoid
-   rescanning known prefixes on repeated drill-down, with one worker-owned offset
-   per 256 lines and reset on successful replacement. Finer parsing progress,
-   lower peak replacement memory and incremental parsing remain.
+Use the [compatibility chart](compatibility-chart.md) to choose work and
+the [syntax contract](compatibility.md) to explain what users can rely on.
+Target hledger 1.52 first and document Ledger 3.3.2 differences. Preserve
+the [streaming parser](parser.md). Extract fields as needed for each feature.
 
-**Exit:** several realistic journal patterns are supported, every report explains
-its scope, and every visible total can be traced back to source postings.
+1. **Implemented — [explicit costs and balance assignments](compatibility.md#costs-and-assignments).**
+   Keep the foreign-purchase and refund browser regression, which verifies
+   assignment, source units and closing cash across an include.
+2. **Implemented — total and inclusive targets.** Keep strict checks for
+   extra currencies held only by descendants.
+3. **Implemented — posting dates and account declarations.** Supported examples have posting and balance comparisons.
+   Account-local rules and overlapping dated assignments have tested exclusions. Keep
+   invalid calendar dates and invalid type values visible as errors even when
+   Ledger accepts the file.
+4. **Implemented — commodities, formats and aliases.** Preserve literal
+   commodity identities and compare inferred quantities to the reference tools.
+5. **Implemented — repeated includes and caller years.** Interpret each directive
+   in its current context, check expansion limits before parsing and keep source
+   locations stable across visits. The explorer displays the local fallback year.
+6. **Implemented — mixed balance assignments.** Compare each unit and counterpart
+   against hledger, including nested targets and exact residuals.
+7. **Implemented — [virtual postings](compatibility.md#virtual-postings).**
+   Keep groups independent and identify their contributions to reports.
+   Keep assignments in source order across groups. The explorer can filter
+   spending, income and the register to real postings.
+8. **Implemented — [payee and note fields and declarations](compatibility.md#payees-and-tags).**
+   Keep full descriptions searchable.
+9. **Implemented — [attached tags](compatibility.md#attached-tags).**
+   Resolve inherited pairs in the worker. Preserve duplicate local tags and
+   exact source locations. Filter by tag name and optional value from More filters.
+
+10. **Implemented — assignments with priced counterparts.** Keep the original
+    foreign units for account balances and infer the cash residual at cost.
+
+### Parser baseline and reporting handoff
+
+- [Implicit exchanges](compatibility.md#implicit-exchanges) cover both posting
+  orders, zero-net transfers, assignments and split costs. Repeating unit rates
+  and ambiguous multi-commodity resets require explicit prices.
+- [Includes](includes.md) use the selected file graph. Native reader prefixes
+  and component wildcards are supported. Recursive patterns and quoted targets
+  are rejected. Unreferenced files are independent roots.
+- [Account scopes](account-types.md#account-scopes), notes and optional strict
+  account, payee and tag checks are covered by the compatibility corpus.
+- Rules and projections remain outside recorded activity. [Statement tests](../packages/core/src/statements.test.ts)
+  verify direct valuations and missing or stale prices. Keep holdings in original
+  units when a complete valuation is unavailable.
+
+The [inventory](parser.md#language-inventory) records the current scope.
+Use new reference cases to expand it alongside reporting and explorer work.
+
+Keep the [blocked examples](compatibility-chart.md#blocked-examples) visible
+when adding new families. Four-digit dates remain a boundary until sorting,
+range comparisons and month filters support wider years together. Review
+dialect differences separately from missing syntax.
+
+For each batch, first capture valid, invalid and interacting examples with
+[both pinned tools](conformance.md). Compare acceptance separately from exact
+postings and balances. Require file/line errors and disabled reports for remaining
+unsupported financial forms. Update the contract and inventory in the same PR.
+Preserve source round trips, worker cancellation and the 200,000-transaction
+browser regression.
+
+**Household regression:** the [opening balance and salary](../packages/core/fixtures/compatibility/household-assignment.journal)
+and [travel purchases](../packages/core/fixtures/compatibility/trip.journal)
+exercise two files, income, foreign spending, a refund and a closing assertion.
+Use the same inputs for live comparisons and browser drill-down. Expect 2 EUR
+of spending and 2,097.65 USD in cash.
+
+Keep the explorer usable for verifying imports, diagnostics and original
+entries as the reporting views expand. Preserve the same parser and exact
+balances across the CLI, worker and explorer.
+
+## Query and reporting baseline
+
+The [core report index](reporting.md) now handles structured search, account
+subtrees, date and amount ranges, income, spending and period comparisons
+independently of the UI. [Financial statements](reporting.md#balance-sheet-cash-movement-and-net-assets)
+cover cash movement, balance sheets, commodity positions and optional direct
+valuation in core. Finances pages direct balances in the worker and links each
+account to its register through the closing date.
+Check that every aggregate reconciles to the matching postings. Keep indexing
+and reporting in the worker and return bounded pages.
 
 ## Milestone 2 — a great everyday finance workspace
+
+### Design and navigation
+
+Use a spacious dashboard with a traditional expandable sidebar. Each sidebar destination now has a bookmarkable route. See the
+[account, investment, report and settings guide](reporting.md#account-and-investment-pages). Keep the journal worker alive between routes.
+Use a shared layout and theme variables for spacing, typography, colors and
+chart series so a redesign can leave report calculations intact.
+
+Keep exact amounts in the worker. Present them with the shared `Money`
+component and sign colors, including a neutral zero. Use account types for
+financial summaries and preserve actual account names in navigation. Plan a
+Settings page for assigning roles to unrecognized roots without editing files.
+Avoid guessing a role from amounts or hiding unclassified accounts.
+
+For deep links, keep route and filter state in the URL fragment. Offer a way
+to exclude names and searches or all filters. Explain browser history and
+bookmark exposure before including private filters. Keep journal contents
+and filesystem paths out of URLs. Restore the destination after file selection
+when a link is opened without a loaded journal.
+
+### Dashboard and reports
+
+Start on Overview with income, spending, savings and prior-month changes.
+Show top categories, large recent purchases and net worth when valuation
+is available. Pick a useful period from the loaded journal and explain the
+choice. A first visit should require no query syntax.
+
+| Area        | Views                                                      |
+| ----------- | ---------------------------------------------------------- |
+| Activity    | Transactions, calendar, payees and tags                    |
+| Finances    | Income, spending, cash flow and savings                    |
+| Accounts    | Account tree, assets, liabilities and net worth            |
+| Investments | Portfolio, holdings, performance and prices                |
+| Reports     | Income statement, balance sheet, budget and custom reports |
+| Journal     | Files, original source and diagnostics                     |
+| Settings    | Display, defaults and privacy                              |
+
+Use a shared filter model for visual controls and text queries. Support relative
+dates, grouping periods, account trees, payees, description, amounts, commodities,
+tags, status, source files, exclusions and saved searches. Preserve the scope
+through category, month, transaction and source drill-down. Browser Back should
+restore the previous view without leaking journal details into URLs.
+
+### Existing features and remaining work
+
+- The [Journal viewer](explorer-filters.md#journal-source-browser) pages through
+  original files, links diagnostics and transaction details to source lines,
+  and filters the register by source file.
+
+- [Starting commodity](explorer-filters.md#starting-commodity) uses income and
+  expense transaction counts to open Overview and Finances on everyday activity.
+  [Finances](reporting.md#finances-in-the-explorer) starts on the latest posting
+  month for that commodity and can jump to the latest month across all units.
+- [Journal periods](explorer-filters.md#journal-periods) offer fixed date
+  ranges based on the latest posting per commodity. The initial scope
+  remains all dates so imports expose the complete register.
+
+- [Activity](explorer-filters.md#activity) now shows daily activity, top payees and
+  largest purchases within the register scope. The [tag directory](explorer-filters.md#tag-directory) links each tag and value to matching transactions.
 
 - [Previous calendar month comparisons](explorer-filters.md#previous-calendar-month-comparison)
   now show exact income/spending/count changes under shared filters and link back
@@ -128,8 +189,10 @@ its scope, and every visible total can be traced back to source postings.
 - [Monthly income less spending](explorer-filters.md#monthly-income-less-spending)
   now shows exact scoped differences with bounded pages and month/source drill-down.
   This is account-type-based income minus expenses, not cash movement or net worth.
-  Cash-flow statements, recurring-payment exploration, and reconciliation views remain.
-- Budgets using explicit supported semantics, with actual-vs-plan comparisons.
+  Cash movement is available in core. Explorer views for cash flow, recurring payments and reconciliation remain.
+- [Monthly budgets](reporting.md#monthly-expense-budgets) compare planned
+  expense accounts with real spending and link to the selected month's register.
+  Unbudgeted spending and partial-month plans remain outside this comparison.
 - Dashboard filters shared across charts and register; share/export _configuration_
   without accidentally embedding personal data in URLs or published artifacts.
 - Read-only file watching and reload behavior for the CLI; clear stale-data indicators.
@@ -146,7 +209,9 @@ large datasets, bundle size, and maintenance before adding a large dependency.
 ## Milestone 3 — investments and net worth
 
 - Cost/price annotations, market-price directives, lots, and multi-commodity balancing.
-- Explicit valuation dates, commodity selection, and missing/stale-price warnings.
+- [Finances](reporting.md#finances-in-the-explorer) shows quote sources, missing
+  prices and older prices, with an optional statement-month cutoff. Arbitrary
+  valuation dates beyond month-end selection remain.
 - Account-type-aware balance sheets and net-worth history.
 - Holdings, allocation, capital gains, and returns, with documented methodology.
 - External price fetching only as an opt-in adapter with visible destinations and

@@ -204,7 +204,7 @@ test('tables preserve exact large and unitless amounts, empty states and narrow 
   ).toContainText('0.30');
   await upload(
     page,
-    '2024-01-01 Unsupported\n  expenses:food  1 USD @ 2 EUR\n  assets:cash\n',
+    '2024-01-01 Unsupported\n  expenses:food  1 USD @@@ 2 EUR\n  assets:cash\n',
   );
   await expect(page.getByRole('alert')).toBeVisible();
   await expect(page.getByRole('table')).toHaveCount(0);

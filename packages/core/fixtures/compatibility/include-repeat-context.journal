@@ -1,0 +1,7 @@
+Y2024
+D 1.00 USD
+include parts/repeat-context.journal
+
+Y2025
+D 1.00 EUR
+include parts/repeat-context.journal

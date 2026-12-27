@@ -1,0 +1,128 @@
+.period-trend {
+  margin-bottom: 1.5rem;
+}
+.period-trend .flow-bar {
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(63%, 3.25rem);
+}
+.period-trend .flow-bar[data-negative='true'] {
+  background: var(--money-negative);
+  border-radius: 0 0 4px 4px;
+}
+.period-trend .flow-plot {
+  min-height: 14rem;
+}
+.period-trend .flow-range {
+  flex-wrap: wrap;
+  margin-bottom: 0.8rem;
+}
+.period-trend .flow-range strong {
+  margin-left: auto;
+  font-size: 1rem;
+  color: var(--ink);
+}
+.period-trend p {
+  margin-top: 1rem;
+}
+.account-overview {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.account-overview .panel {
+  padding: 1.2rem;
+  display: grid;
+  align-content: space-between;
+  gap: 0.6rem;
+}
+.account-overview span {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.account-overview strong {
+  font-variant-numeric: tabular-nums;
+  font-size: 1.6rem;
+}
+main .accounts-panel .account-row {
+  font-family: inherit;
+  font-size: 0.98rem;
+  min-height: 3.25rem;
+}
+main .account-row:hover {
+  background: var(--selected);
+}
+main .account-select > span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+main .account-select strong {
+  font-weight: 550;
+  max-width: 55%;
+}
+main .accounts-panel .account-view-count {
+  padding: 0.65rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--selected);
+  font-weight: 550;
+}
+main .account-rollup-toggle {
+  font-size: 0.95rem;
+}
+main .account-rollup-toggle input {
+  accent-color: var(--accent);
+  height: 1rem;
+  width: 1rem;
+}
+main .account-search-controls input {
+  border-radius: 0.55rem;
+}
+main .workspace-directory .workspace-page {
+  text-decoration: none;
+  gap: 0.75rem;
+  line-height: 1.55;
+}
+main .workspace-directory a.workspace-page:hover {
+  border-color: var(--accent);
+  background: var(--selected);
+}
+main .workspace-directory strong {
+  font-size: 1.1rem;
+}
+main .privacy-list {
+  display: grid;
+  gap: 1.3rem;
+  margin: 0;
+}
+main .privacy-list dt {
+  font-weight: 650;
+  margin-bottom: 0.3rem;
+}
+main .privacy-list dd {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+  max-width: 72ch;
+}
+@media (max-width: 850px) {
+  .account-overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+  .account-overview .panel {
+    padding: 0.9rem;
+  }
+  main .accounts-panel .account-select {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+  main .account-select strong {
+    max-width: 100%;
+  }
+  main .accounts-panel .account-disclosure {
+    max-width: 32%;
+  }
+}

@@ -1,0 +1,6 @@
+2025-01-01 Parent
+  assets:cash  5 USD
+  income:other
+
+include repeat-child.journal
+include ./repeat-child.journal

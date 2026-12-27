@@ -71,6 +71,22 @@ function ledgerCommodity(text) {
   // commodity(amount) renders necessary journal quotes; they are not name bytes.
   return text.startsWith('"') && text.endsWith('"') ? text.slice(1, -1) : text;
 }
+// Ledger CSV includes account wrappers on postings, while hledger JSON
+// exposes the unwrapped account and a separate posting type. Both tools
+// report unwrapped account names in balances.
+function ledgerPostingAccount(account) {
+  if (account.startsWith('(') && account.endsWith(')'))
+    return { account: account.slice(1, -1), virtual: 'unbalanced' };
+  if (account.startsWith('[') && account.endsWith(']'))
+    return { account: account.slice(1, -1), virtual: 'balanced' };
+  return { account };
+}
+function hledgerPostingType(type) {
+  if (type === 'VirtualPosting') return { virtual: 'unbalanced' };
+  if (type === 'BalancedVirtualPosting') return { virtual: 'balanced' };
+  assert.equal(type, 'RegularPosting', 'Unknown hledger posting type');
+  return {};
+}
 function quantity(text) {
   // Canonical decimal strings, preserving exactness without binary floating point.
   const value = add('0', text);
@@ -136,6 +152,12 @@ function exactHledgerPostings(tool, prefix, postings) {
       'CSV/JSON posting identity differs',
     );
     assert.match(row[8], /^-?\d+(?:\.\d+)?$/, 'Non-decimal CSV quantity');
+    if (posting.quantity === null)
+      assert.equal(
+        quantity(row[8]),
+        '0',
+        'Expected zero for empty JSON amount',
+      );
     return { ...posting, quantity: quantity(row[8]) };
   });
 }
@@ -204,13 +226,46 @@ for (const tool of tools) {
     ).flatMap((name) => ['-f', fileURLToPath(new URL(name, root))]);
     const prefix = [
       tool.name === 'ledger' ? '--args-only' : '--no-conf',
+      // Pin the clock for every projection of unanchored dates, including
+      // balance reports. Never derive expected years from the runner's date.
+      ...(fixture.defaultYear
+        ? [
+            tool.name === 'ledger' ? '--now' : '--today',
+            fixture.defaultYear + '-11-11',
+          ]
+        : []),
       ...inputFiles,
     ];
     const parsed = run(tool, [
       ...prefix,
-      ...(tool.name === 'ledger' ? ['csv'] : ['print', '-O', 'json']),
+      // Ledger hides all-zero transactions by default, including assertions.
+      ...(tool.name === 'ledger'
+        ? ['csv', ...(fixture.emptyPostings ? ['--empty'] : [])]
+        : ['print', '-O', 'json']),
     ]);
     const entry = { accepted: parsed.status === 0 };
+    if (fixture.checkMetadata && tool.name === 'hledger') {
+      for (const kind of ['payees', 'tags']) {
+        const result = run(tool, [...prefix, 'check', kind]);
+        if (result.status !== 0)
+          assert.match(result.stderr, /has not been declared/);
+        entry[kind] = result.status === 0;
+      }
+    }
+    if (fixture.strictAccounts) {
+      const strict = run(tool, [
+        ...prefix,
+        ...(tool.name === 'hledger'
+          ? ['check', 'accounts']
+          : ['--pedantic', 'print']),
+      ]);
+      if (strict.status !== 0)
+        assert.match(
+          strict.stderr,
+          /undeclared account|unknown account|account directive/i,
+        );
+      entry.strictAccounts = strict.status === 0;
+    }
     const expectedAcceptance =
       fixture.referenceAcceptance?.[tool.name] ??
       (fixture.supported ? true : undefined);
@@ -220,35 +275,124 @@ for (const tool of tools) {
         expectedAcceptance,
         `${tool.name}: ${fixture.id}: ${parsed.stderr}`,
       );
-    if (entry.accepted && fixture.supported) {
-      entry.postings =
-        tool.name === 'ledger'
-          ? csv(parsed.stdout).map(
-              ([date, , description, account, commodity, q]) => ({
-                date: date.replaceAll('/', '-'),
-                description,
-                account,
-                commodity: ledgerCommodity(commodity),
-                quantity: quantity(q),
-              }),
-            )
-          : JSON.parse(
-              parsed.stdout.replace(
-                /("decimalMantissa"\s*:\s*)(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/g,
-                '$1"$2"',
-              ),
-            )
-              .sort((a, b) => a.tindex - b.tindex)
-              .flatMap((t) =>
-                t.tpostings.flatMap((p) =>
-                  p.pamount.map((a) => ({
-                    date: p.pdate ?? t.tdate,
-                    description: t.tdescription,
-                    account: p.paccount,
-                    ...hledgerAmount(a),
-                  })),
-                ),
-              );
+    // Rules can produce different postings even when both tools accept
+    // the same input. Capture these reports without enabling them in core.
+    if (
+      entry.accepted &&
+      (fixture.supported || fixture.captureReferenceReports)
+    ) {
+      // hledger print JSON distinguishes total and unit costs while Ledger
+      // CSV supplies the original units and inferred counterpart only.
+      const costs = [];
+      let postingIndex = 0;
+      if (tool.name === 'ledger') {
+        const rows = csv(parsed.stdout);
+        entry.postings = rows.map(
+          ([date, , description, account, commodity, q]) => ({
+            date: date.replaceAll('/', '-'),
+            description,
+            ...ledgerPostingAccount(account),
+            commodity: ledgerCommodity(commodity),
+            quantity: quantity(q),
+          }),
+        );
+        if (fixture.secondaryDates) {
+          const effective = run(tool, [
+            ...prefix,
+            'csv',
+            '--effective',
+            ...(fixture.emptyPostings ? ['--empty'] : []),
+          ]);
+          assert.equal(effective.status, 0, effective.stderr);
+          const alternate = csv(effective.stdout);
+          assert.equal(alternate.length, rows.length);
+          entry.effectiveDates = alternate.map(([date, ...fields], index) => {
+            assert.deepEqual(
+              fields,
+              rows[index].slice(1),
+              'Ledger effective posting identity differs',
+            );
+            return date.replaceAll('/', '-');
+          });
+        }
+      } else {
+        const transactions = JSON.parse(
+          parsed.stdout.replace(
+            /("decimalMantissa"\s*:\s*)(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/g,
+            '$1"$2"',
+          ),
+        ).sort((a, b) => a.tindex - b.tindex);
+        if (fixture.attachedTags) {
+          // Keep tag pairs in reference order, including repeated names and
+          // empty values. ptags includes account tags but excludes ttags.
+          entry.attachedTags = transactions.map((t) => ({
+            transaction: t.ttags,
+            postings: t.tpostings.map((p) => ({
+              account: p.paccount,
+              tags: p.ptags,
+            })),
+          }));
+        }
+        if (fixture.secondaryDates) {
+          // Preserve explicit dates separately, including missing markers.
+          entry.secondaryDates = transactions.map((t) => ({
+            transaction: t.tdate2,
+            postings: t.tpostings.map((p) => p.pdate2),
+          }));
+        }
+        entry.postings = transactions.flatMap((t) =>
+          t.tpostings.flatMap((p) =>
+            // An unchanged assignment has [] in JSON but a unitless
+            // zero in CSV. Retain its identity for exact CSV verification.
+            (p.pamount.length ? p.pamount : [null]).map((a) => {
+              if (fixture.costs && a?.acost) {
+                assert(['UnitCost', 'TotalCost'].includes(a.acost.tag));
+                costs.push({
+                  postingIndex,
+                  kind: a.acost.tag === 'UnitCost' ? 'unit' : 'total',
+                  ...hledgerAmount(a.acost.contents),
+                });
+              }
+              postingIndex++;
+              return {
+                date: p.pdate ?? t.tdate,
+                description: t.tdescription,
+                account: p.paccount,
+                ...hledgerPostingType(p.ptype),
+                ...(a ? hledgerAmount(a) : { commodity: '', quantity: null }),
+              };
+            }),
+          ),
+        );
+      }
+      if (fixture.costs && tool.name === 'hledger') {
+        assert(costs.length, 'Expected costs in ' + fixture.id);
+        // JSON limits quantities to ten decimal places. A single explicit
+        // unit price can be cross-checked against the full prices output.
+        if (fixture.exactUnitCost) {
+          assert.equal(costs.length, 1);
+          const [cost] = costs;
+          assert.equal(cost.kind, 'unit');
+          const posting = entry.postings[cost.postingIndex];
+          const prices = run(tool, [
+            ...prefix,
+            'prices',
+            '--infer-market-prices',
+          ]);
+          assert.equal(prices.status, 0, prices.stderr);
+          const fields = prices.stdout.trim().split(/\s+/);
+          assert.equal(fields.length, 5);
+          const [marker, date, units, rate, currency] = fields;
+          assert.deepEqual(
+            [marker, date, units, currency],
+            ['P', posting.date, posting.commodity, cost.commodity],
+          );
+          assert.match(rate, /^\d+\.\d{11,}$/);
+          entry.jsonUnitCost = cost.quantity;
+          cost.quantity = rate;
+        }
+        entry.costs = costs;
+      }
       let exactStyles;
       if (tool.name === 'hledger' && fixture.exactHledger) {
         assert(
@@ -257,10 +401,18 @@ for (const tool of tools) {
         );
         entry.postings = exactHledgerPostings(tool, prefix, entry.postings);
         exactStyles = exactHledgerStyles(entry.postings);
+      } else {
+        assert(
+          entry.postings.every((p) => p.quantity !== null),
+          'Empty JSON posting requires exactHledger CSV verification',
+        );
       }
       entry.postings.sort((a, b) => a.date.localeCompare(b.date));
       // Some reference row selection uses inclusive totals even with a direct
       // amount expression. Marked fixtures request --empty to retain those rows.
+      // A Ledger balance can have several lots of the same commodity.
+      // Strip lot annotations for unvalued unit totals before quantity().
+      const direct = fixture.costs ? 'strip(amount)' : 'amount';
       const report = run(tool, [
         ...prefix,
         'balance',
@@ -270,7 +422,7 @@ for (const tool of tools) {
         ...(tool.name === 'ledger'
           ? [
               '--format',
-              '%(quoted(account)),%(quoted(quantity(amount))),%(quoted(commodity(amount)))\n',
+              `%(quoted(account)),%(quoted(quantity(${direct}))),%(quoted(commodity(${direct})))\n`,
             ]
           : ['-O', 'json']),
       ]);
@@ -393,6 +545,58 @@ for (const tool of tools) {
           })
           .sort((a, b) => a.date.localeCompare(b.date));
       }
+    }
+    if (entry.accepted && fixture.statementsFrom && tool.name === 'hledger') {
+      // The balance sheet includes opening balances. Cash flow covers only
+      // the reporting period. Keep the original-unit and valued CSVs separate.
+      const statement = (command, ...options) => {
+        const result = run(tool, [
+          ...prefix,
+          command,
+          '--flat',
+          '-O',
+          'csv',
+          '-b',
+          fixture.statementsFrom,
+          ...options,
+        ]);
+        assert.equal(result.status, 0, result.stderr);
+        assert(
+          result.stdout.length,
+          'Expected ' + command + ' output for ' + fixture.id,
+        );
+        return result.stdout;
+      };
+      entry.statements = {
+        balanceSheet: statement('bs'),
+        valuedBalanceSheet: statement('bs', '-V'),
+        cashFlow: statement('cf'),
+      };
+    }
+    if (entry.accepted && fixture.prices && tool.name === 'hledger') {
+      // The prices report keeps fractional precision and explicit styles,
+      // sorts by day, and omits intraday times. Preserve the complete output.
+      const prices = run(tool, [...prefix, 'prices']);
+      assert.equal(prices.status, 0, prices.stderr);
+      assert(prices.stdout.length, 'Expected market prices in ' + fixture.id);
+      entry.prices = prices.stdout;
+    }
+    if (entry.accepted && fixture.metadata && tool.name === 'hledger') {
+      const names = (...args) => {
+        const result = run(tool, [...prefix, ...args]);
+        assert.equal(result.status, 0, result.stderr);
+        // No results yield no bytes, while one empty payee or note yields
+        // a blank line. Remove only the final line terminator.
+        return result.stdout === ''
+          ? []
+          : result.stdout.replace(/\n$/, '').split('\n').sort();
+      };
+      entry.metadata = {
+        payees: names('payees', '--used'),
+        notes: names('notes'),
+        declaredPayees: names('payees', '--declared'),
+        declaredTags: names('tags', '--declared'),
+      };
     }
     // Account classification is separate from posting/balance parity. Ledger's
     // tag system has no equivalent hledger type query, so do not imply parity.

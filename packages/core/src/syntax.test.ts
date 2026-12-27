@@ -30,7 +30,7 @@ function assertLossless(text: string) {
 describe('source-preserving journal syntax', () => {
   it('preserves BOM, CRLF, Unicode, comments, tags, whitespace and unsupported syntax', () => {
     const text =
-      '\uFEFF; 🌿 note\r\naccount assets:cash\n\n2026/1/2 * (x) Café | note ; project:🍵\r\n\texpenses:food  1,23 "EUR" @ 2 USD ; date:2026-01-03\n  assets:cash\r\ninclude "other file.journal"\nnot understood\ncomment\r\n2026-01-01 hidden\n  hidden posting\nend comment\r\n# trailing comment\n';
+      '\uFEFF; 🌿 note\r\naccount assets:cash\n\n2026/1/2 * (x) Café | note ; project:🍵\r\n\texpenses:food  1,23 "EUR" @@@ 2 USD ; date:2026-01-03\n  assets:cash\r\ninclude "other file.journal"\nnot understood\ncomment\r\n2026-01-01 hidden\n  hidden posting\nend comment\r\n# trailing comment\n';
     const tree = assertLossless(text);
     expect(tree.lines.map((n) => n.kind)).toEqual([
       'comment',
@@ -133,7 +133,7 @@ describe('source-preserving journal syntax', () => {
       'include child.journal\n',
       'commodity "unterminated\n',
       '2026-02-30 Invalid date\n  a  1 USD\n  b\n',
-      '2026-01-01 Cost\n  a  1 USD @ 2 EUR\n  b\n',
+      '2026-01-01 Cost\n  a  1 USD @@@ 2 EUR\n  b\n',
       '2026-01-01 Total assertion\n  a  1 USD ==* 2 USD\n  b\n',
     ]) {
       assertLossless(text);
@@ -163,4 +163,30 @@ describe('source-preserving journal syntax', () => {
       },
     ]);
   });
+});
+
+it('keeps star headings distinct from cleared postings and honors padded block markers', () => {
+  const text =
+    '*Heading\ncomment \t\n* hidden\nend comment  \n2025-01-02 Market\n  * food  3 USD\n  cash\n** End\n';
+  expect(assertLossless(text).lines.map((line) => line.kind)).toEqual([
+    'comment',
+    'block-comment-start',
+    'block-comment-body',
+    'block-comment-end',
+    'transaction',
+    'posting',
+    'posting',
+    'comment',
+    'blank',
+  ]);
+  const journal = parseJournal([{ name: 'headings', text }]);
+  expect(journal.diagnostics).toEqual([]);
+  expect(journal.transactions[0]?.postings[0]).toMatchObject({
+    status: '*',
+    account: 'food',
+  });
+  expect(
+    parseJournal([{ name: 'headings', text: text + '  expenses  9 USD\n' }])
+      .diagnostics,
+  ).toContainEqual(expect.objectContaining({ line: 9 }));
 });

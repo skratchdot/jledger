@@ -113,9 +113,12 @@ describe('strict total inclusive balance assertions', () => {
     expect(journal.diagnostics[0]!.code).toBe('balance-assertion-syntax');
     expect(() => balances(journal)).toThrow('reports are disabled');
   });
-  it('keeps omitted-amount assignments unsupported', () => {
+  it('assigns an opening balance including descendants', () => {
     const journal = parse(tx('  assets:bank  ==* 10 USD\n  equity:opening'));
-    expect(journal.diagnostics[0]!.code).toBe('balance-assignment');
-    expect(() => balances(journal)).toThrow('reports are disabled');
+    expect(journal.diagnostics).toEqual([]);
+    expect(journal.transactions[0]!.postings[1]!.amount).toEqual({
+      quantity: '-10',
+      commodity: 'USD',
+    });
   });
 });

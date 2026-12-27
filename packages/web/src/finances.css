@@ -1,0 +1,384 @@
+.finances {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  margin-block: 18px 40px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.finances p {
+  margin: 0;
+  line-height: 1.6;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.finances-controls {
+  display: flex;
+  gap: 14px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.finances-controls label {
+  flex: 0 1 195px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.finances-controls select {
+  margin-top: 6px;
+  display: block;
+  width: 100%;
+  height: 40px;
+  border-radius: 7px;
+  padding-inline: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--field-line);
+  text-overflow: ellipsis;
+}
+.finances-controls p {
+  margin-left: auto;
+  padding-block: 10px;
+}
+
+.finances section {
+  background: var(--paper);
+  border-radius: 12px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.finances h2 {
+  margin-bottom: 5px;
+  font-size: 15px;
+}
+
+.finances .finances-valuation {
+  --money-positive: #a6ffda;
+  --money-negative: #ffbec6;
+  --money-zero: #edf2f6;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 22px;
+  align-items: center;
+  padding: 26px;
+  background: #192c54;
+  color: #f7fbf3;
+  border-color: #192c54;
+}
+.finances-valuation h2 {
+  color: #e3ebff;
+  font-size: 12px;
+  font-weight: 500;
+}
+.finances-valuation strong {
+  display: block;
+  font:
+    normal clamp(28px, 4cqi, 42px) / 1.12 system-ui,
+    sans-serif;
+  letter-spacing: -0.025em;
+}
+.finances-valuation p {
+  color: #e3ebff;
+}
+.finances-valuation .finances-alert {
+  color: #ffe4b8;
+  margin-bottom: 6px;
+}
+
+.finances-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.statement-toolbar {
+  padding: 18px 22px;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.statement-periods {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.finances-controls time {
+  color: var(--ink);
+  font-weight: 600;
+}
+.statement-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 6px;
+}
+.statement-heading h2 {
+  margin: 0;
+}
+.statement-heading > span,
+main .finances .finances-holdings small {
+  font-size: var(--caption-size);
+  color: var(--accent-hover);
+  font-weight: 600;
+  background: var(--selected);
+  border-radius: 6px;
+  padding: 3px 8px;
+  width: fit-content;
+  max-width: 100%;
+}
+main .finances .finances-holdings small[data-kind='cash'] {
+  background: #e1f6f0;
+  color: #006650;
+}
+main .finances .finances-holdings small[data-kind='liability'] {
+  background: #f1ecff;
+  color: #6037a1;
+}
+main .finances .finances-holdings small[data-kind='unclassified'],
+.finances .statement-heading > [data-warning='true'] {
+  background: #fff2d6;
+  color: #7f4a00;
+}
+.finances .statement-link {
+  color: var(--accent);
+  font-weight: 600;
+  font-size: var(--label-size);
+  white-space: normal;
+  text-align: left;
+}
+.statement-link:hover {
+  text-decoration: underline;
+}
+.finances-summary dl {
+  margin-top: 22px;
+  display: grid;
+  gap: 22px;
+}
+.finances-summary dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+.finances-summary dd:not(.statement-track) {
+  margin-left: auto;
+  text-align: right;
+  font-size: clamp(16px, 2cqi, 21px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.finances-summary dl div:last-child {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-weight: 650;
+}
+.statement-track {
+  position: relative;
+  flex: 0 0 100%;
+  border-radius: 4px;
+  height: 12px;
+  background: var(--tint);
+}
+.statement-track span {
+  position: absolute;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--chart);
+}
+.statement-track i {
+  position: absolute;
+  height: calc(100% + 6px);
+  top: -3px;
+  width: 1px;
+  background: var(--field-line);
+}
+.finances-summary dl div:last-child .statement-track span {
+  background: var(--accent);
+}
+.finances-summary dl div .statement-track span[data-negative='true'] {
+  background: var(--money-negative);
+}
+.price-result {
+  font-weight: 650;
+  font-size: 17px;
+}
+.price-result[data-warning='true'] {
+  font-size: 15px;
+  color: var(--money-negative);
+}
+.price-result p {
+  font-weight: 400;
+}
+.price-coverage .statement-heading {
+  margin-bottom: 14px;
+}
+.finances-holdings li:hover,
+.price-coverage li:hover {
+  background: var(--tint);
+}
+.finances-holdings ul {
+  margin-top: 18px;
+}
+.finances-holdings li {
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 12px;
+  padding: 15px 0;
+  align-items: center;
+}
+.finances-holdings li button {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: normal;
+  text-align: left;
+  padding: 3px 6px;
+  margin-left: -6px;
+  max-width: 100%;
+  min-height: 30px;
+}
+.finances-holdings li button span {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+.finances-holdings small,
+.finances-holdings dt {
+  font-size: 11px;
+  color: var(--muted);
+  display: block;
+}
+.finances-holdings small::first-letter {
+  text-transform: uppercase;
+}
+.finances-holdings dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  text-align: right;
+  font-size: 13px;
+}
+.finances-holdings dd {
+  margin-top: 5px;
+}
+.finances-holdings dl div:last-child dd {
+  font-weight: 600;
+}
+.finances-holdings nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  flex-wrap: wrap;
+}
+@container (max-width: 660px) {
+  .finances .finances-valuation,
+  .finances-summary,
+  .finances-holdings li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .finances section,
+  .statement-toolbar,
+  .finances .finances-valuation {
+    padding: 16px;
+  }
+  .finances-controls label {
+    flex: 1 1 120px;
+  }
+  .finances-controls p {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+  }
+  .finances-holdings dl {
+    text-align: left;
+  }
+}
+@container (max-width: 420px) {
+  .finances-holdings dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .finances-holdings dl div {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    align-items: baseline;
+  }
+  .finances-holdings dd {
+    margin: 0;
+    text-align: right;
+  }
+}
+
+.statement-periods,
+.statement-periods > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.statement-periods {
+  justify-content: space-between;
+}
+.statement-periods strong {
+  color: var(--accent);
+}
+@container (max-width: 540px) {
+  .statement-periods > div {
+    width: 100%;
+  }
+  .statement-periods button {
+    flex: 1 1 130px;
+    white-space: normal;
+    min-height: 40px;
+  }
+}
+.price-policy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  font-size: 13px;
+}
+.price-policy input {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+}
+.price-coverage li,
+.price-coverage nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+.price-coverage li div {
+  min-width: 0;
+}
+main .finances .statement-exclusions {
+  background: #fff2d6;
+  color: #7f4a00;
+  border-radius: var(--control-radius);
+  padding: 10px 14px;
+  margin: 12px 0;
+}

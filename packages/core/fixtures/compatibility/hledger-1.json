@@ -1,4 +1,35 @@
 {
+  "account-parentheses": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Reading",
+        "account": "expenses:reading:books/magazines:news stand (terminal)",
+        "commodity": "",
+        "quantity": "3.25"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Reading",
+        "account": "assets:cash",
+        "commodity": "",
+        "quantity": "-3.25"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "",
+        "quantity": "-3.25"
+      },
+      {
+        "account": "expenses:reading:books/magazines:news stand (terminal)",
+        "commodity": "",
+        "quantity": "3.25"
+      }
+    ]
+  },
   "everyday": {
     "accepted": true,
     "postings": [
@@ -195,7 +226,43 @@
     ]
   },
   "cost": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-01-01",
+        "description": "Purchase",
+        "account": "assets:stock",
+        "commodity": "AAPL",
+        "quantity": "2"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Purchase",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-20"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "10"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-20"
+      },
+      {
+        "account": "assets:stock",
+        "commodity": "AAPL",
+        "quantity": "2"
+      }
+    ]
   },
   "posting-date": {
     "accepted": true,
@@ -406,7 +473,49 @@
     ]
   },
   "include-repeat": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-01-01",
+        "description": "Included",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Included",
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Included",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Included",
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-20"
+      }
+    ]
   },
   "include-missing": {
     "accepted": false
@@ -723,7 +832,35 @@
     ]
   },
   "assertion-assignment": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-01-01",
+        "description": "Assignment",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Assignment",
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ]
   },
   "assertion-includes": {
     "accepted": true,
@@ -904,7 +1041,41 @@
     ]
   },
   "posting-date-secondary": {
-    "accepted": true
+    "accepted": true,
+    "secondaryDates": [
+      {
+        "transaction": null,
+        "postings": ["2026-02-01", null]
+      }
+    ],
+    "postings": [
+      {
+        "date": "2026-01-01",
+        "description": "Pending",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Pending",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "2"
+      }
+    ]
   },
   "posting-date-continuation": {
     "accepted": true,
@@ -975,7 +1146,35 @@
     "accepted": false
   },
   "posting-date-duplicate": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-01-01",
+        "description": "Duplicate",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Duplicate",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "2"
+      }
+    ]
   },
   "posting-date-includes": {
     "accepted": true,
@@ -1352,10 +1551,66 @@
     ]
   },
   "format-grouping-rejected": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-01-01",
+        "description": "Test",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1234.56"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Test",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1234.56"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1234.56"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1234.56"
+      }
+    ]
   },
   "format-conflict-rejected": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-01-01",
+        "description": "Test",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "1234"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Test",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-1234"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-1234"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "1234"
+      }
+    ]
   },
   "format-includes": {
     "accepted": true,
@@ -1825,6 +2080,34 @@
   },
   "account-type-single-space": {
     "accepted": true,
+    "postings": [
+      {
+        "date": "2026-01-01",
+        "description": "Synthetic meal",
+        "account": "dépenses:repas",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Synthetic meal",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "dépenses:repas",
+        "commodity": "USD",
+        "quantity": "2"
+      }
+    ],
     "accountTypes": {
       "A": ["assets:cash"],
       "L": [],
@@ -1879,6 +2162,34 @@
   },
   "account-type-repeated": {
     "accepted": true,
+    "postings": [
+      {
+        "date": "2026-01-01",
+        "description": "Synthetic meal",
+        "account": "dépenses:repas",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Synthetic meal",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "dépenses:repas",
+        "commodity": "USD",
+        "quantity": "2"
+      }
+    ],
     "accountTypes": {
       "A": ["assets:cash"],
       "L": [],
@@ -2535,6 +2846,34 @@
   },
   "account-type-duplicate-tags": {
     "accepted": true,
+    "postings": [
+      {
+        "date": "2026-01-01",
+        "description": "Synthetic classification",
+        "account": "dépenses:repas",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Synthetic classification",
+        "account": "balancing",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "balancing",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "dépenses:repas",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ],
     "accountTypes": {
       "A": [],
       "L": [],
@@ -2548,6 +2887,34 @@
   },
   "account-type-reverse-repeat": {
     "accepted": true,
+    "postings": [
+      {
+        "date": "2026-01-01",
+        "description": "Synthetic classification",
+        "account": "dépenses:repas",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Synthetic classification",
+        "account": "balancing",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "balancing",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "dépenses:repas",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ],
     "accountTypes": {
       "A": [],
       "L": [],
@@ -2771,6 +3138,34 @@
   },
   "account-type-alternate-key": {
     "accepted": true,
+    "postings": [
+      {
+        "date": "2026-01-01",
+        "description": "Synthetic classification",
+        "account": "dépenses:repas",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Synthetic classification",
+        "account": "balancing",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "balancing",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "dépenses:repas",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ],
     "accountTypes": {
       "A": [],
       "L": [],
@@ -3292,16 +3687,114 @@
     ]
   },
   "default-year-missing": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-02",
+        "description": "No default",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "No default",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
   },
   "default-year-full-not-anchor": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-12-31",
+        "description": "Explicit",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2024-12-31",
+        "description": "Explicit",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "No default",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "No default",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "2"
+      }
+    ]
   },
   "default-year-bad-leap": {
     "accepted": false
   },
   "default-year-zero": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "0000-01-02",
+        "description": "Outside subset",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "0000-01-02",
+        "description": "Outside subset",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
   },
   "default-year-wide": {
     "accepted": true
@@ -3503,7 +3996,35 @@
     ]
   },
   "posting-partial-day-only": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-03-01",
+        "description": "Unsupported day only",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2024-03-01",
+        "description": "Unsupported day only",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
   },
   "posting-partial-includes": {
     "accepted": true,
@@ -4024,7 +4545,43 @@
     ]
   },
   "quoted-cost": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-01",
+        "description": "Synthetic",
+        "account": "expenses:food",
+        "commodity": "US Dollar",
+        "quantity": "1"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Synthetic",
+        "account": "assets:food",
+        "commodity": "USD",
+        "quantity": "-2"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:food",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "US Dollar",
+        "quantity": "1"
+      }
+    ]
   },
   "quoted-malformed": {
     "accepted": false
@@ -4036,16 +4593,128 @@
     "accepted": false
   },
   "quoted-empty": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-01",
+        "description": "Synthetic",
+        "account": "expenses:food",
+        "commodity": "",
+        "quantity": "1"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Synthetic",
+        "account": "assets:food",
+        "commodity": "",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:food",
+        "commodity": "",
+        "quantity": "-1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "",
+        "quantity": "1"
+      }
+    ]
   },
   "quoted-equals": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-01",
+        "description": "Synthetic",
+        "account": "expenses:food",
+        "commodity": "A=B",
+        "quantity": "1"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Synthetic",
+        "account": "assets:food",
+        "commodity": "A=B",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:food",
+        "commodity": "A=B",
+        "quantity": "-1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "A=B",
+        "quantity": "1"
+      }
+    ]
   },
   "quoted-whitespace-only": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-01",
+        "description": "Synthetic",
+        "account": "expenses:food",
+        "commodity": " ",
+        "quantity": "1"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Synthetic",
+        "account": "assets:food",
+        "commodity": " ",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:food",
+        "commodity": " ",
+        "quantity": "-1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": " ",
+        "quantity": "1"
+      }
+    ]
   },
   "quoted-backslash": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-01",
+        "description": "Synthetic",
+        "account": "expenses:food",
+        "commodity": "A\\\\B",
+        "quantity": "1"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Synthetic",
+        "account": "assets:food",
+        "commodity": "A\\\\B",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:food",
+        "commodity": "A\\\\B",
+        "quantity": "-1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "A\\\\B",
+        "quantity": "1"
+      }
+    ]
   },
   "quoted-assertion-failure": {
     "accepted": false
@@ -4535,10 +5204,66 @@
     ]
   },
   "alias-comment": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-01",
+        "description": "Synthetic",
+        "account": "expenses:food ; literal suffix",
+        "commodity": "USD",
+        "quantity": "0.1"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Synthetic",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-0.1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-0.1"
+      },
+      {
+        "account": "expenses:food ; literal suffix",
+        "commodity": "USD",
+        "quantity": "0.1"
+      }
+    ]
   },
   "alias-regex": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-01",
+        "description": "Synthetic",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "0.1"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Synthetic",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-0.1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-0.1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "0.1"
+      }
+    ]
   },
   "alias-empty": {
     "accepted": true
@@ -4939,7 +5664,35 @@
     "accepted": false
   },
   "total-assignment": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-01",
+        "description": "Assignment",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Assignment",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
   },
   "total-inclusive": {
     "accepted": true,
@@ -5720,7 +6473,35 @@
     "accepted": false
   },
   "inclusive-assignment": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-01",
+        "description": "Purchase",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Purchase",
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
   },
   "inclusive-space": {
     "accepted": false
@@ -7782,19 +8563,137 @@
     ]
   },
   "continuation-date-secondary": {
-    "accepted": true
+    "accepted": true,
+    "secondaryDates": [
+      {
+        "transaction": null,
+        "postings": ["2024-02-01", null]
+      }
+    ],
+    "postings": [
+      {
+        "date": "2024-01-31",
+        "description": "Secondary",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "0.1"
+      },
+      {
+        "date": "2024-01-31",
+        "description": "Secondary",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-0.1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-0.1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "0.1"
+      }
+    ]
   },
   "continuation-date-duplicate": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-31",
+        "description": "Duplicate",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-0.1"
+      },
+      {
+        "date": "2024-02-01",
+        "description": "Duplicate",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "0.1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-0.1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "0.1"
+      }
+    ]
   },
   "continuation-date-header": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-31",
+        "description": "Header",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "0.1"
+      },
+      {
+        "date": "2024-01-31",
+        "description": "Header",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-0.1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-0.1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "0.1"
+      }
+    ]
   },
   "continuation-date-invalid": {
     "accepted": false
   },
   "continuation-date-orphan": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-31",
+        "description": "Orphan",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "0.1"
+      },
+      {
+        "date": "2024-01-31",
+        "description": "Orphan",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-0.1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-0.1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "0.1"
+      }
+    ]
   },
   "continuation-date-separated": {
     "accepted": false
@@ -8210,7 +9109,35 @@
     ]
   },
   "default-commodity-style-change": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-01",
+        "description": "Style",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1234.56"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Style",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1234.56"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1234.56"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1234.56"
+      }
+    ]
   },
   "default-commodity-integer": {
     "accepted": false
@@ -8219,7 +9146,35 @@
     "accepted": false
   },
   "default-commodity-unitless": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-01",
+        "description": "Unitless",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Unitless",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
   },
   "default-commodity-conflict": {
     "accepted": false
@@ -8228,7 +9183,43 @@
     "accepted": false
   },
   "default-commodity-cost": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-01",
+        "description": "Cost",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Cost",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-2"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "unit",
+        "commodity": "EUR",
+        "quantity": "2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-2"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
   },
   "default-commodity-format-fallback": {
     "accepted": true,
@@ -8679,7 +9670,49 @@
     "accepted": false
   },
   "inclusive-total-assignment": {
-    "accepted": true
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-01",
+        "description": "Opening",
+        "account": "assets:bank:checking",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Opening",
+        "account": "equity:usd",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "date": "2024-01-03",
+        "description": "Check",
+        "account": "assets:bank",
+        "commodity": "",
+        "quantity": "0"
+      },
+      {
+        "date": "2024-01-03",
+        "description": "Check",
+        "account": "equity:usd",
+        "commodity": "",
+        "quantity": "0"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:bank:checking",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "account": "equity:usd",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ]
   },
   "inclusive-total-dates": {
     "accepted": true,
@@ -8775,6 +9808,6427 @@
         "account": "equity:opening",
         "commodity": "Bank Credits",
         "quantity": "-0.1"
+      }
+    ]
+  },
+  "fractional-unit-cost": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-01-02",
+        "description": "Coffee",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "2.5"
+      },
+      {
+        "date": "2026-01-02",
+        "description": "Coffee",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-3.1"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "1.24"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-3.1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "2.5"
+      }
+    ]
+  },
+  "refund-unit-cost": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-01-03",
+        "description": "Refund",
+        "account": "expenses:books",
+        "commodity": "EUR",
+        "quantity": "-2"
+      },
+      {
+        "date": "2026-01-03",
+        "description": "Refund",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "2.5"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "1.25"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "2.5"
+      },
+      {
+        "account": "expenses:books",
+        "commodity": "EUR",
+        "quantity": "-2"
+      }
+    ]
+  },
+  "purchase-total-cost": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-01-04",
+        "description": "Purchase",
+        "account": "assets:stock",
+        "commodity": "AAPL",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-01-04",
+        "description": "Purchase",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-100"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "total",
+        "commodity": "USD",
+        "quantity": "100"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-100"
+      },
+      {
+        "account": "assets:stock",
+        "commodity": "AAPL",
+        "quantity": "3"
+      }
+    ]
+  },
+  "refund-total-cost": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-01-05",
+        "description": "Return",
+        "account": "expenses:books",
+        "commodity": "EUR",
+        "quantity": "-2"
+      },
+      {
+        "date": "2026-01-05",
+        "description": "Return",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "4.5"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "total",
+        "commodity": "USD",
+        "quantity": "-4.5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "4.5"
+      },
+      {
+        "account": "expenses:books",
+        "commodity": "EUR",
+        "quantity": "-2"
+      }
+    ]
+  },
+  "unbalanced-cost": {
+    "accepted": false
+  },
+  "malformed-cost": {
+    "accepted": false
+  },
+  "prior-activity-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-01-01",
+        "description": "Opening",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "21.45"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Opening",
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-21.45"
+      },
+      {
+        "date": "2026-01-02",
+        "description": "Count cash",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-7.25"
+      },
+      {
+        "date": "2026-01-02",
+        "description": "Count cash",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "7.25"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "14.2"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-21.45"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "7.25"
+      }
+    ]
+  },
+  "direct-total-prior-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "12.25"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "assets:bank:checking",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-32.25"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust direct balance",
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "-3.75"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust direct balance",
+        "account": "expenses:fees",
+        "commodity": "USD",
+        "quantity": "3.75"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "8.5"
+      },
+      {
+        "account": "assets:bank:checking",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-32.25"
+      },
+      {
+        "account": "expenses:fees",
+        "commodity": "USD",
+        "quantity": "3.75"
+      }
+    ],
+    "rollups": [
+      {
+        "account": "assets",
+        "commodity": "USD",
+        "quantity": "28.5"
+      },
+      {
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "28.5"
+      },
+      {
+        "account": "assets:bank:checking",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "account": "equity",
+        "commodity": "USD",
+        "quantity": "-32.25"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-32.25"
+      },
+      {
+        "account": "expenses",
+        "commodity": "USD",
+        "quantity": "3.75"
+      },
+      {
+        "account": "expenses:fees",
+        "commodity": "USD",
+        "quantity": "3.75"
+      }
+    ]
+  },
+  "inclusive-prior-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "12.25"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "assets:bank:checking",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "assets:banking",
+        "commodity": "USD",
+        "quantity": "99"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-131.25"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust parent with checking",
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "-2.25"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust parent with checking",
+        "account": "expenses:fees",
+        "commodity": "USD",
+        "quantity": "2.25"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "account": "assets:bank:checking",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "account": "assets:banking",
+        "commodity": "USD",
+        "quantity": "99"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-131.25"
+      },
+      {
+        "account": "expenses:fees",
+        "commodity": "USD",
+        "quantity": "2.25"
+      }
+    ],
+    "rollups": [
+      {
+        "account": "assets",
+        "commodity": "USD",
+        "quantity": "129"
+      },
+      {
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "30"
+      },
+      {
+        "account": "assets:bank:checking",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "account": "assets:banking",
+        "commodity": "USD",
+        "quantity": "99"
+      },
+      {
+        "account": "equity",
+        "commodity": "USD",
+        "quantity": "-131.25"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-131.25"
+      },
+      {
+        "account": "expenses",
+        "commodity": "USD",
+        "quantity": "2.25"
+      },
+      {
+        "account": "expenses:fees",
+        "commodity": "USD",
+        "quantity": "2.25"
+      }
+    ]
+  },
+  "inclusive-total-prior-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "12.25"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "assets:bank:checking",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "assets:bank:savings:reserve",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-37.25"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust parent with nested accounts",
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "2.75"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust parent with nested accounts",
+        "account": "income:interest",
+        "commodity": "USD",
+        "quantity": "-2.75"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "15"
+      },
+      {
+        "account": "assets:bank:checking",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "account": "assets:bank:savings:reserve",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-37.25"
+      },
+      {
+        "account": "income:interest",
+        "commodity": "USD",
+        "quantity": "-2.75"
+      }
+    ],
+    "rollups": [
+      {
+        "account": "assets",
+        "commodity": "USD",
+        "quantity": "40"
+      },
+      {
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "40"
+      },
+      {
+        "account": "assets:bank:checking",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "account": "assets:bank:savings",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "account": "assets:bank:savings:reserve",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "account": "equity",
+        "commodity": "USD",
+        "quantity": "-37.25"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-37.25"
+      },
+      {
+        "account": "income",
+        "commodity": "USD",
+        "quantity": "-2.75"
+      },
+      {
+        "account": "income:interest",
+        "commodity": "USD",
+        "quantity": "-2.75"
+      }
+    ]
+  },
+  "mixed-reset-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "12"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-12"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "4"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "equity:opening",
+        "commodity": "EUR",
+        "quantity": "-4"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Clear other currencies",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-4"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Clear other currencies",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Clear other currencies",
+        "account": "expenses:adjustment",
+        "commodity": "EUR",
+        "quantity": "4"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Clear other currencies",
+        "account": "expenses:adjustment",
+        "commodity": "USD",
+        "quantity": "2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "0"
+      },
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "EUR",
+        "quantity": "-4"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-12"
+      },
+      {
+        "account": "expenses:adjustment",
+        "commodity": "EUR",
+        "quantity": "4"
+      },
+      {
+        "account": "expenses:adjustment",
+        "commodity": "USD",
+        "quantity": "2"
+      }
+    ],
+    "rollups": [
+      {
+        "account": "assets",
+        "commodity": "EUR",
+        "quantity": "0"
+      },
+      {
+        "account": "assets",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "0"
+      },
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "account": "equity",
+        "commodity": "EUR",
+        "quantity": "-4"
+      },
+      {
+        "account": "equity",
+        "commodity": "USD",
+        "quantity": "-12"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "EUR",
+        "quantity": "-4"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-12"
+      },
+      {
+        "account": "expenses",
+        "commodity": "EUR",
+        "quantity": "4"
+      },
+      {
+        "account": "expenses",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "account": "expenses:adjustment",
+        "commodity": "EUR",
+        "quantity": "4"
+      },
+      {
+        "account": "expenses:adjustment",
+        "commodity": "USD",
+        "quantity": "2"
+      }
+    ]
+  },
+  "household-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-01",
+        "description": "Opening",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "100"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Opening",
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-100"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Salary",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "2000"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Salary",
+        "account": "income:salary",
+        "commodity": "USD",
+        "quantity": "-2000"
+      },
+      {
+        "date": "2024-01-02",
+        "description": "Lunch",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "date": "2024-01-02",
+        "description": "Lunch",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-3.75"
+      },
+      {
+        "date": "2024-01-03",
+        "description": "Refund",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "-1"
+      },
+      {
+        "date": "2024-01-03",
+        "description": "Refund",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "1.4"
+      },
+      {
+        "date": "2024-01-04",
+        "description": "Check",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "0"
+      },
+      {
+        "date": "2024-01-04",
+        "description": "Check",
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "0"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 4,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "1.25"
+      },
+      {
+        "postingIndex": 6,
+        "kind": "total",
+        "commodity": "USD",
+        "quantity": "-1.4"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "2097.65"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-100"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "2"
+      },
+      {
+        "account": "income:salary",
+        "commodity": "USD",
+        "quantity": "-2000"
+      }
+    ]
+  },
+  "posting-date-secondary-header": {
+    "accepted": true,
+    "secondaryDates": [
+      {
+        "transaction": "2026-02-02",
+        "postings": ["2026-02-06", null]
+      }
+    ],
+    "postings": [
+      {
+        "date": "2026-01-01",
+        "description": "Deferred",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "date": "2026-01-03",
+        "description": "Deferred",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "2"
+      }
+    ]
+  },
+  "posting-date-secondary-tag": {
+    "accepted": true,
+    "secondaryDates": [
+      {
+        "transaction": "2026-01-20",
+        "postings": ["2026-01-22", null]
+      }
+    ],
+    "postings": [
+      {
+        "date": "2026-01-04",
+        "description": "Checkout",
+        "account": "expenses:books",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "date": "2026-01-04",
+        "description": "Checkout",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "account": "expenses:books",
+        "commodity": "USD",
+        "quantity": "10"
+      }
+    ]
+  },
+  "posting-date-secondary-partial": {
+    "accepted": true,
+    "secondaryDates": [
+      {
+        "transaction": "2024-02-29",
+        "postings": ["2028-02-29", null]
+      }
+    ],
+    "postings": [
+      {
+        "date": "2024-01-01",
+        "description": "Partial",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "date": "2028-01-01",
+        "description": "Partial",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "2"
+      }
+    ]
+  },
+  "posting-date-secondary-invalid": {
+    "accepted": false
+  },
+  "account-type-precedence": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-01-01",
+        "description": "Precedence",
+        "account": "pair:AL:used",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Precedence",
+        "account": "pair:LE:used",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Precedence",
+        "account": "pair:ER:used",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Precedence",
+        "account": "pair:RX:used",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Precedence",
+        "account": "pair:XC:used",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Precedence",
+        "account": "pair:CV:used",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Precedence",
+        "account": "pair:VG:used",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Precedence",
+        "account": "pair:LA:used",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Precedence",
+        "account": "pair:EL:used",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Precedence",
+        "account": "pair:RE:used",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Precedence",
+        "account": "pair:XR:used",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Precedence",
+        "account": "pair:CX:used",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Precedence",
+        "account": "pair:VC:used",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Precedence",
+        "account": "pair:GV:used",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2026-01-01",
+        "description": "Precedence",
+        "account": "balancing",
+        "commodity": "USD",
+        "quantity": "-14"
+      }
+    ],
+    "balances": [
+      {
+        "account": "balancing",
+        "commodity": "USD",
+        "quantity": "-14"
+      },
+      {
+        "account": "pair:AL:used",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "account": "pair:CV:used",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "account": "pair:CX:used",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "account": "pair:EL:used",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "account": "pair:ER:used",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "account": "pair:GV:used",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "account": "pair:LA:used",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "account": "pair:LE:used",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "account": "pair:RE:used",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "account": "pair:RX:used",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "account": "pair:VC:used",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "account": "pair:VG:used",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "account": "pair:XC:used",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "account": "pair:XR:used",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ],
+    "accountTypes": {
+      "A": ["pair:CX:used", "pair:XC:used"],
+      "L": ["pair:AL:used", "pair:LA:used"],
+      "E": ["pair:CV:used", "pair:EL:used", "pair:LE:used", "pair:VC:used"],
+      "R": ["pair:ER:used", "pair:GV:used", "pair:RE:used", "pair:VG:used"],
+      "X": ["pair:RX:used", "pair:XR:used"],
+      "C": ["pair:CX:used", "pair:XC:used"],
+      "V": ["pair:CV:used", "pair:VC:used"],
+      "G": ["pair:GV:used", "pair:VG:used"]
+    }
+  },
+  "quoted-empty-default": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Explicit unitless",
+        "account": "expenses:food",
+        "commodity": "",
+        "quantity": "2"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Explicit unitless",
+        "account": "assets:cash",
+        "commodity": "",
+        "quantity": "-2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "",
+        "quantity": "-2"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "",
+        "quantity": "2"
+      }
+    ]
+  },
+  "quoted-backslash-identities": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Single",
+        "account": "expenses:single",
+        "commodity": "A\\B",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Single",
+        "account": "assets:single",
+        "commodity": "A\\B",
+        "quantity": "-1"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "Double",
+        "account": "expenses:double",
+        "commodity": "A\\\\B",
+        "quantity": "2"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "Double",
+        "account": "assets:double",
+        "commodity": "A\\\\B",
+        "quantity": "-2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:double",
+        "commodity": "A\\\\B",
+        "quantity": "-2"
+      },
+      {
+        "account": "assets:single",
+        "commodity": "A\\B",
+        "quantity": "-1"
+      },
+      {
+        "account": "expenses:double",
+        "commodity": "A\\\\B",
+        "quantity": "2"
+      },
+      {
+        "account": "expenses:single",
+        "commodity": "A\\B",
+        "quantity": "1"
+      }
+    ]
+  },
+  "quoted-equals-assertion-cost": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Priced units",
+        "account": "assets:shares",
+        "commodity": "A=B",
+        "quantity": "2"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Priced units",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2.5"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "1.25"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2.5"
+      },
+      {
+        "account": "assets:shares",
+        "commodity": "A=B",
+        "quantity": "2"
+      }
+    ]
+  },
+  "alias-regex-global": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-01",
+        "description": "Global",
+        "account": "expenses:meal:meal:summer",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Global",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "expenses:meal:meal:summer",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
+  },
+  "alias-regex-anchors": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-01",
+        "description": "Anchors",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Anchors",
+        "account": "assets:credit",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "date": "2024-01-01",
+        "description": "Anchors",
+        "account": "other:Food",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:credit",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "account": "other:Food",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ]
+  },
+  "format-grouping-indian": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-02-01",
+        "description": "Indian grouping",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "123456.78"
+      },
+      {
+        "date": "2025-02-01",
+        "description": "Indian grouping",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-123456.78"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-123456.78"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "123456.78"
+      }
+    ]
+  },
+  "format-grouping-comma": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-02-01",
+        "description": "Decimal comma",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "1234.56"
+      },
+      {
+        "date": "2025-02-01",
+        "description": "Decimal comma",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-1234.56"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-1234.56"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "1234.56"
+      }
+    ]
+  },
+  "default-commodity-format-order": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-02-01",
+        "description": "Explicit",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1234"
+      },
+      {
+        "date": "2025-02-01",
+        "description": "Explicit",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1234"
+      },
+      {
+        "date": "2025-02-02",
+        "description": "Default",
+        "account": "expenses:books",
+        "commodity": "USD",
+        "quantity": "1.234"
+      },
+      {
+        "date": "2025-02-02",
+        "description": "Default",
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "-1.234"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "-1.234"
+      },
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1234"
+      },
+      {
+        "account": "expenses:books",
+        "commodity": "USD",
+        "quantity": "1.234"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1234"
+      }
+    ]
+  },
+  "format-inferred-comma": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-02-01",
+        "description": "Decimal comma",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1.23"
+      },
+      {
+        "date": "2025-02-01",
+        "description": "Decimal comma",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1.23"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1.23"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1.23"
+      }
+    ]
+  },
+  "format-inferred-grouping": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-02-01",
+        "description": "Repeated grouping",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "123"
+      },
+      {
+        "date": "2025-02-01",
+        "description": "Repeated grouping",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-123"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-123"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "123"
+      }
+    ]
+  },
+  "format-inferred-mixed": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-02-01",
+        "description": "Grouping and decimal",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "1234.56"
+      },
+      {
+        "date": "2025-02-01",
+        "description": "Grouping and decimal",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-1234.56"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-1234.56"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "1234.56"
+      }
+    ]
+  },
+  "default-commodity-empty-quoted": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-02-01",
+        "description": "Clear default",
+        "account": "expenses:food",
+        "commodity": "",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-02-01",
+        "description": "Clear default",
+        "account": "assets:cash",
+        "commodity": "",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "",
+        "quantity": "-1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "",
+        "quantity": "1"
+      }
+    ]
+  },
+  "include-repeat-context": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-02",
+        "description": "Annual fee",
+        "account": "expenses:fees",
+        "commodity": "USD",
+        "quantity": "2.5"
+      },
+      {
+        "date": "2024-01-02",
+        "description": "Annual fee",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2.5"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "Annual fee",
+        "account": "expenses:fees",
+        "commodity": "EUR",
+        "quantity": "2.5"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "Annual fee",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-2.5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-2.5"
+      },
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2.5"
+      },
+      {
+        "account": "expenses:fees",
+        "commodity": "EUR",
+        "quantity": "2.5"
+      },
+      {
+        "account": "expenses:fees",
+        "commodity": "USD",
+        "quantity": "2.5"
+      }
+    ]
+  },
+  "include-repeat-nested": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Parent",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Parent",
+        "account": "income:other",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Child",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1.25"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Child",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1.25"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Child",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1.25"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Child",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1.25"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Parent",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Parent",
+        "account": "income:other",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Child",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1.25"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Child",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1.25"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Child",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1.25"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Child",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1.25"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "account": "income:other",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ]
+  },
+  "default-year-reference-override": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-02-29",
+        "description": "Caller supplied leap year",
+        "account": "expenses:fees",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2024-02-29",
+        "description": "Caller supplied leap year",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "Explicit override",
+        "account": "expenses:fees",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "Explicit override",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-3"
+      },
+      {
+        "account": "expenses:fees",
+        "commodity": "USD",
+        "quantity": "3"
+      }
+    ]
+  },
+  "mixed-direct-total-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A:C",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-8"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "8"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A:C",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "-5"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust",
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust",
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "0"
+      },
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "18"
+      },
+      {
+        "account": "A:C",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "account": "A:C",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-8"
+      },
+      {
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ],
+    "rollups": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "account": "A:C",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "account": "A:C",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-8"
+      },
+      {
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ]
+  },
+  "mixed-inclusive-partial-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A:C",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-8"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "8"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A:C",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "-3"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "8"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust",
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust",
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "-8"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "2"
+      },
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "16"
+      },
+      {
+        "account": "A:C",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "account": "A:C",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "-8"
+      },
+      {
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-8"
+      },
+      {
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ],
+    "rollups": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "18"
+      },
+      {
+        "account": "A:C",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "account": "A:C",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "-8"
+      },
+      {
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-8"
+      },
+      {
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ]
+  },
+  "mixed-inclusive-total-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A:C",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-8"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "8"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A:C",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "-8"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "8"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust",
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "8"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Adjust",
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "-8"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "-3"
+      },
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "16"
+      },
+      {
+        "account": "A:C",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "account": "A:C",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "8"
+      },
+      {
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "-8"
+      },
+      {
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-8"
+      },
+      {
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ],
+    "rollups": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "0"
+      },
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "18"
+      },
+      {
+        "account": "A:C",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "account": "A:C",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "8"
+      },
+      {
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "-8"
+      },
+      {
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-8"
+      },
+      {
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ]
+  },
+  "mixed-target-first-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-3"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Replace USD with EUR",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "2"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Replace USD with EUR",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "-3"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Replace USD with EUR",
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "-2"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Replace USD with EUR",
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "3"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "2"
+      },
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "0"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "-2"
+      },
+      {
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "3"
+      },
+      {
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-3"
+      }
+    ],
+    "rollups": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "2"
+      },
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "0"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "-2"
+      },
+      {
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "3"
+      },
+      {
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-3"
+      }
+    ]
+  },
+  "mixed-explicit-counterpart-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "GBP",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "E",
+        "commodity": "GBP",
+        "quantity": "-3"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "7"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-7"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Rebalance",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "-7"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Rebalance",
+        "account": "A",
+        "commodity": "GBP",
+        "quantity": "-3"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Rebalance",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Rebalance",
+        "account": "B",
+        "commodity": "GBP",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Rebalance",
+        "account": "C",
+        "commodity": "EUR",
+        "quantity": "7"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "Rebalance",
+        "account": "D",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "0"
+      },
+      {
+        "account": "A",
+        "commodity": "GBP",
+        "quantity": "0"
+      },
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "account": "B",
+        "commodity": "GBP",
+        "quantity": "3"
+      },
+      {
+        "account": "C",
+        "commodity": "EUR",
+        "quantity": "7"
+      },
+      {
+        "account": "D",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-7"
+      },
+      {
+        "account": "E",
+        "commodity": "GBP",
+        "quantity": "-3"
+      }
+    ],
+    "rollups": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "0"
+      },
+      {
+        "account": "A",
+        "commodity": "GBP",
+        "quantity": "0"
+      },
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "account": "B",
+        "commodity": "GBP",
+        "quantity": "3"
+      },
+      {
+        "account": "C",
+        "commodity": "EUR",
+        "quantity": "7"
+      },
+      {
+        "account": "D",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-7"
+      },
+      {
+        "account": "E",
+        "commodity": "GBP",
+        "quantity": "-3"
+      }
+    ]
+  },
+  "mixed-unchanged-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-5"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "8"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "A:C",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "date": "2026-02-01",
+        "description": "Opening",
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "No change",
+        "account": "A",
+        "commodity": "",
+        "quantity": "0"
+      },
+      {
+        "date": "2026-02-02",
+        "description": "No change",
+        "account": "B",
+        "commodity": "",
+        "quantity": "0"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "8"
+      },
+      {
+        "account": "A:C",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-5"
+      },
+      {
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ],
+    "rollups": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "account": "A:C",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "account": "E",
+        "commodity": "EUR",
+        "quantity": "-5"
+      },
+      {
+        "account": "E",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ]
+  },
+  "commodities-inference": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-03-01",
+        "description": "Fees",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1.25"
+      },
+      {
+        "date": "2026-03-01",
+        "description": "Fees",
+        "account": "expenses:transport",
+        "commodity": "EUR",
+        "quantity": "3.4"
+      },
+      {
+        "date": "2026-03-01",
+        "description": "Fees",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-3.4"
+      },
+      {
+        "date": "2026-03-01",
+        "description": "Fees",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1.25"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Settle charges",
+        "account": "assets:eur",
+        "commodity": "EUR",
+        "quantity": "-3.4"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Settle charges",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "3.4"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Settle charges",
+        "account": "assets:usd",
+        "commodity": "USD",
+        "quantity": "-1.25"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Settle charges",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "1.25"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:eur",
+        "commodity": "EUR",
+        "quantity": "-3.4"
+      },
+      {
+        "account": "assets:usd",
+        "commodity": "USD",
+        "quantity": "-1.25"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1.25"
+      },
+      {
+        "account": "expenses:transport",
+        "commodity": "EUR",
+        "quantity": "3.4"
+      }
+    ]
+  },
+  "virtual-memo": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-03-04",
+        "description": "Groceries",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "15.25"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Groceries",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-15.25"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Groceries",
+        "account": "memo:points",
+        "virtual": "unbalanced",
+        "commodity": "POINTS",
+        "quantity": "3"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-15.25"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "15.25"
+      },
+      {
+        "account": "memo:points",
+        "commodity": "POINTS",
+        "quantity": "3"
+      }
+    ]
+  },
+  "virtual-only": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-03-04",
+        "description": "Memo",
+        "account": "memo:points",
+        "virtual": "unbalanced",
+        "commodity": "POINTS",
+        "quantity": "3"
+      }
+    ],
+    "balances": [
+      {
+        "account": "memo:points",
+        "commodity": "POINTS",
+        "quantity": "3"
+      }
+    ]
+  },
+  "virtual-only-balanced": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-03-04",
+        "description": "Envelopes",
+        "account": "budget:food",
+        "virtual": "balanced",
+        "commodity": "EUR",
+        "quantity": "10"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Envelopes",
+        "account": "budget:remaining",
+        "virtual": "balanced",
+        "commodity": "EUR",
+        "quantity": "-10"
+      }
+    ],
+    "balances": [
+      {
+        "account": "budget:food",
+        "commodity": "EUR",
+        "quantity": "10"
+      },
+      {
+        "account": "budget:remaining",
+        "commodity": "EUR",
+        "quantity": "-10"
+      }
+    ]
+  },
+  "virtual-shared": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-03-04",
+        "description": "Mixed identities",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "15"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Mixed identities",
+        "account": "expenses:food",
+        "virtual": "unbalanced",
+        "commodity": "USD",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Mixed identities",
+        "account": "expenses:food",
+        "virtual": "balanced",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Mixed identities",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-15"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Mixed identities",
+        "account": "budget:remaining",
+        "virtual": "balanced",
+        "commodity": "USD",
+        "quantity": "-2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-15"
+      },
+      {
+        "account": "budget:remaining",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "20"
+      }
+    ]
+  },
+  "virtual-inferred": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-03-04",
+        "description": "Groceries",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "15.25"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Groceries",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-15.25"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Groceries",
+        "account": "memo:points",
+        "virtual": "unbalanced",
+        "commodity": "POINTS",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Groceries",
+        "account": "budget:food",
+        "virtual": "balanced",
+        "commodity": "EUR",
+        "quantity": "10"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Groceries",
+        "account": "budget:remaining",
+        "virtual": "balanced",
+        "commodity": "EUR",
+        "quantity": "-10"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-15.25"
+      },
+      {
+        "account": "budget:food",
+        "commodity": "EUR",
+        "quantity": "10"
+      },
+      {
+        "account": "budget:remaining",
+        "commodity": "EUR",
+        "quantity": "-10"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "15.25"
+      },
+      {
+        "account": "memo:points",
+        "commodity": "POINTS",
+        "quantity": "3"
+      }
+    ]
+  },
+  "virtual-mixed": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-03-04",
+        "description": "Groceries",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "15.25"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Groceries",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-15.25"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Groceries",
+        "account": "memo:points",
+        "virtual": "unbalanced",
+        "commodity": "POINTS",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Groceries",
+        "account": "budget:food",
+        "virtual": "balanced",
+        "commodity": "EUR",
+        "quantity": "10"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Groceries",
+        "account": "budget:remaining",
+        "virtual": "balanced",
+        "commodity": "EUR",
+        "quantity": "-10"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-15.25"
+      },
+      {
+        "account": "budget:food",
+        "commodity": "EUR",
+        "quantity": "10"
+      },
+      {
+        "account": "budget:remaining",
+        "commodity": "EUR",
+        "quantity": "-10"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "15.25"
+      },
+      {
+        "account": "memo:points",
+        "commodity": "POINTS",
+        "quantity": "3"
+      }
+    ]
+  },
+  "virtual-assertion": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-03-04",
+        "description": "Grocery cash",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "15.25"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Grocery cash",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-15.25"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Grocery cash",
+        "account": "memo:points",
+        "virtual": "unbalanced",
+        "commodity": "POINTS",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Grocery cash",
+        "account": "budget:food",
+        "virtual": "balanced",
+        "commodity": "USD",
+        "quantity": "15.25"
+      },
+      {
+        "date": "2026-03-04",
+        "description": "Grocery cash",
+        "account": "budget:remaining",
+        "virtual": "balanced",
+        "commodity": "USD",
+        "quantity": "-15.25"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-15.25"
+      },
+      {
+        "account": "budget:food",
+        "commodity": "USD",
+        "quantity": "15.25"
+      },
+      {
+        "account": "budget:remaining",
+        "commodity": "USD",
+        "quantity": "-15.25"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "15.25"
+      },
+      {
+        "account": "memo:points",
+        "commodity": "POINTS",
+        "quantity": "3"
+      }
+    ]
+  },
+  "virtual-cross-group": {
+    "accepted": false
+  },
+  "virtual-unbalanced": {
+    "accepted": false
+  },
+  "virtual-explicit-unbalanced": {
+    "accepted": false
+  },
+  "virtual-double-omission": {
+    "accepted": false
+  },
+  "virtual-real-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-03-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "date": "2026-03-01",
+        "description": "Opening",
+        "account": "Equity:opening",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Adjust",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Adjust",
+        "account": "C",
+        "commodity": "USD",
+        "quantity": "-3"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Adjust",
+        "account": "M",
+        "virtual": "unbalanced",
+        "commodity": "USD",
+        "quantity": "7"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "8"
+      },
+      {
+        "account": "C",
+        "commodity": "USD",
+        "quantity": "-3"
+      },
+      {
+        "account": "Equity:opening",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "account": "M",
+        "commodity": "USD",
+        "quantity": "7"
+      }
+    ]
+  },
+  "virtual-balanced-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-03-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "date": "2026-03-01",
+        "description": "Opening",
+        "account": "Equity:opening",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Adjust",
+        "account": "A",
+        "virtual": "balanced",
+        "commodity": "USD",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Adjust",
+        "account": "C",
+        "virtual": "balanced",
+        "commodity": "USD",
+        "quantity": "-3"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Adjust",
+        "account": "X",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Adjust",
+        "account": "Y",
+        "commodity": "USD",
+        "quantity": "-2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "8"
+      },
+      {
+        "account": "C",
+        "commodity": "USD",
+        "quantity": "-3"
+      },
+      {
+        "account": "Equity:opening",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "account": "X",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "account": "Y",
+        "commodity": "USD",
+        "quantity": "-2"
+      }
+    ]
+  },
+  "virtual-singleton-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-03-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "date": "2026-03-01",
+        "description": "Opening",
+        "account": "Equity:opening",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Adjust",
+        "account": "A",
+        "virtual": "unbalanced",
+        "commodity": "USD",
+        "quantity": "3"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "8"
+      },
+      {
+        "account": "Equity:opening",
+        "commodity": "USD",
+        "quantity": "-5"
+      }
+    ]
+  },
+  "virtual-shared-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-03-01",
+        "description": "Opening",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "date": "2026-03-01",
+        "description": "Opening",
+        "account": "Equity:opening",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Adjust",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Adjust",
+        "account": "A",
+        "virtual": "balanced",
+        "commodity": "USD",
+        "quantity": "4"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Adjust",
+        "account": "A",
+        "virtual": "unbalanced",
+        "commodity": "USD",
+        "quantity": "8"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Adjust",
+        "account": "C",
+        "commodity": "USD",
+        "quantity": "-3"
+      },
+      {
+        "date": "2026-03-02",
+        "description": "Adjust",
+        "account": "Y",
+        "virtual": "balanced",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "account": "C",
+        "commodity": "USD",
+        "quantity": "-3"
+      },
+      {
+        "account": "Equity:opening",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "account": "Y",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ]
+  },
+  "metadata-payee": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-10",
+        "description": "Corner Cafe | Breakfast",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4.5"
+      },
+      {
+        "date": "2025-01-10",
+        "description": "Corner Cafe | Breakfast",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4.5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4.5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4.5"
+      }
+    ],
+    "metadata": {
+      "payees": ["Corner Cafe"],
+      "notes": ["Breakfast"],
+      "declaredPayees": ["Corner Cafe", "Unused Shop"],
+      "declaredTags": []
+    }
+  },
+  "metadata-tag": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-10",
+        "description": "Corner Cafe",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4.5"
+      },
+      {
+        "date": "2025-01-10",
+        "description": "Corner Cafe",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4.5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4.5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4.5"
+      }
+    ],
+    "metadata": {
+      "payees": ["Corner Cafe"],
+      "notes": ["Corner Cafe"],
+      "declaredPayees": [],
+      "declaredTags": ["project", "travel"]
+    }
+  },
+  "metadata-header": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-10",
+        "description": "Corner Cafe | Breakfast | downtown",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4.5"
+      },
+      {
+        "date": "2025-01-10",
+        "description": "Corner Cafe | Breakfast | downtown",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4.5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4.5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4.5"
+      }
+    ],
+    "metadata": {
+      "payees": ["Corner Cafe"],
+      "notes": ["Breakfast | downtown"],
+      "declaredPayees": [],
+      "declaredTags": []
+    }
+  },
+  "metadata-comments": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-10",
+        "description": "Café Central|Lunch",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4.5"
+      },
+      {
+        "date": "2025-01-10",
+        "description": "Café Central|Lunch",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4.5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4.5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4.5"
+      }
+    ],
+    "metadata": {
+      "payees": ["Café Central"],
+      "notes": ["Lunch"],
+      "declaredPayees": ["Café Central"],
+      "declaredTags": ["monthly"]
+    }
+  },
+  "metadata-empty-fields": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-10",
+        "description": "| Cash withdrawal",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "date": "2025-01-10",
+        "description": "| Cash withdrawal",
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "-20"
+      },
+      {
+        "date": "2025-01-11",
+        "description": "Grocery Store |",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-01-11",
+        "description": "Grocery Store |",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "-20"
+      },
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "15"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "5"
+      }
+    ],
+    "metadata": {
+      "payees": ["", "Grocery Store"],
+      "notes": ["", "Cash withdrawal"],
+      "declaredPayees": [],
+      "declaredTags": []
+    }
+  },
+  "metadata-include": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-11",
+        "description": "Child Vendor | Lunch",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-01-11",
+        "description": "Child Vendor | Lunch",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "date": "2025-01-12",
+        "description": "Parent Vendor | Groceries",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "3"
+      },
+      {
+        "date": "2025-01-12",
+        "description": "Parent Vendor | Groceries",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-3"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-8"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "8"
+      }
+    ],
+    "metadata": {
+      "payees": ["Child Vendor", "Parent Vendor"],
+      "notes": ["Groceries", "Lunch"],
+      "declaredPayees": ["Child Vendor", "Parent Vendor"],
+      "declaredTags": ["child", "parent"]
+    }
+  },
+  "metadata-empty-payee": {
+    "accepted": false
+  },
+  "metadata-empty-tag": {
+    "accepted": false
+  },
+  "metadata-tags-inline": {
+    "accepted": true,
+    "attachedTags": [
+      {
+        "transaction": [
+          ["project", "home"],
+          ["trip", "Spring break"]
+        ],
+        "postings": [
+          {
+            "account": "expenses:food",
+            "tags": [
+              ["category", "produce"],
+              ["organic", ""]
+            ]
+          },
+          {
+            "account": "assets:cash",
+            "tags": []
+          }
+        ]
+      }
+    ],
+    "postings": [
+      {
+        "date": "2026-05-01",
+        "description": "Market | Vegetables",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      },
+      {
+        "date": "2026-05-01",
+        "description": "Market | Vegetables",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      }
+    ]
+  },
+  "metadata-tags-continuation": {
+    "accepted": true,
+    "attachedTags": [
+      {
+        "transaction": [
+          ["project", "home"],
+          ["trip", "Spring break"]
+        ],
+        "postings": [
+          {
+            "account": "expenses:food",
+            "tags": [
+              ["method", "cash"],
+              ["category", "produce"],
+              ["organic", ""]
+            ]
+          },
+          {
+            "account": "assets:cash",
+            "tags": [["location", "Wallet"]]
+          }
+        ]
+      }
+    ],
+    "postings": [
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      },
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      }
+    ]
+  },
+  "metadata-tags-duplicate": {
+    "accepted": true,
+    "attachedTags": [
+      {
+        "transaction": [
+          ["project", "A"],
+          ["project", "B"],
+          ["project", "A"]
+        ],
+        "postings": [
+          {
+            "account": "expenses:food",
+            "tags": [
+              ["item", "lemon"],
+              ["item", "apple"],
+              ["item", "lemon"]
+            ]
+          },
+          {
+            "account": "assets:cash",
+            "tags": []
+          }
+        ]
+      }
+    ],
+    "postings": [
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      },
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      }
+    ]
+  },
+  "metadata-tags-empty": {
+    "accepted": true,
+    "attachedTags": [
+      {
+        "transaction": [
+          ["travel", ""],
+          ["reimbursable", ""],
+          ["receipt", ""]
+        ],
+        "postings": [
+          {
+            "account": "expenses:food",
+            "tags": [
+              ["lunch", ""],
+              ["note", "after school"],
+              ["meal", ""]
+            ]
+          },
+          {
+            "account": "assets:cash",
+            "tags": [["wallet", ""]]
+          }
+        ]
+      }
+    ],
+    "postings": [
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      },
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      }
+    ]
+  },
+  "metadata-tags-nested": {
+    "accepted": true,
+    "attachedTags": [
+      {
+        "transaction": [],
+        "postings": [
+          {
+            "account": "expenses:food:produce",
+            "tags": [
+              ["group", "fruit"],
+              ["group", "groceries"],
+              ["aisle", "fresh"],
+              ["group", "living"],
+              ["budget", "essential"]
+            ]
+          },
+          {
+            "account": "assets:cash",
+            "tags": []
+          }
+        ]
+      }
+    ],
+    "postings": [
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "expenses:food:produce",
+        "commodity": "USD",
+        "quantity": "4"
+      },
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "account": "expenses:food:produce",
+        "commodity": "USD",
+        "quantity": "4"
+      }
+    ]
+  },
+  "metadata-tags-repeated": {
+    "accepted": true,
+    "attachedTags": [
+      {
+        "transaction": [],
+        "postings": [
+          {
+            "account": "expenses:food",
+            "tags": [
+              ["group", "living"],
+              ["food", ""],
+              ["group", "groceries"],
+              ["aisle", "fresh"]
+            ]
+          },
+          {
+            "account": "assets:cash",
+            "tags": []
+          }
+        ]
+      }
+    ],
+    "postings": [
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      },
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      }
+    ]
+  },
+  "metadata-tags-account-continuation": {
+    "accepted": true,
+    "attachedTags": [
+      {
+        "transaction": [],
+        "postings": [
+          {
+            "account": "expenses:food",
+            "tags": [
+              ["owner", "Alex"],
+              ["section", "grocery"],
+              ["category", "food"]
+            ]
+          },
+          {
+            "account": "assets:cash",
+            "tags": []
+          }
+        ]
+      }
+    ],
+    "postings": [
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      },
+      {
+        "date": "2026-05-01",
+        "description": "Market",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "4"
+      }
+    ]
+  },
+  "cost-unit-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "6"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "-2"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 1,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "3"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "6"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "-2"
+      }
+    ]
+  },
+  "cost-total-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "6"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "-2"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 1,
+        "kind": "total",
+        "commodity": "USD",
+        "quantity": "-6"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "6"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "-2"
+      }
+    ]
+  },
+  "cost-inferred-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "-2"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "C",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 1,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "3"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "-2"
+      },
+      {
+        "account": "C",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
+  },
+  "cost-mixed-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "2"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "-2"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "C",
+        "commodity": "EUR",
+        "quantity": "-2"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "C",
+        "commodity": "USD",
+        "quantity": "6"
+      },
+      {
+        "date": "2026-04-02",
+        "description": "Clear intermediary",
+        "account": "C",
+        "commodity": "EUR",
+        "quantity": "2"
+      },
+      {
+        "date": "2026-04-02",
+        "description": "Clear intermediary",
+        "account": "assets:eur",
+        "commodity": "EUR",
+        "quantity": "-2"
+      },
+      {
+        "date": "2026-04-02",
+        "description": "Clear intermediary",
+        "account": "C",
+        "commodity": "USD",
+        "quantity": "-6"
+      },
+      {
+        "date": "2026-04-02",
+        "description": "Clear intermediary",
+        "account": "assets:usd",
+        "commodity": "USD",
+        "quantity": "6"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 1,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "3"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "2"
+      },
+      {
+        "account": "assets:eur",
+        "commodity": "EUR",
+        "quantity": "-2"
+      },
+      {
+        "account": "assets:usd",
+        "commodity": "USD",
+        "quantity": "6"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "-2"
+      }
+    ]
+  },
+  "cost-imbalance-assignment": {
+    "accepted": false
+  },
+  "implicit-first-cost": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "total",
+        "commodity": "USD",
+        "quantity": "4"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ]
+  },
+  "implicit-reversed-cost": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "3"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "total",
+        "commodity": "EUR",
+        "quantity": "-3"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "3"
+      }
+    ]
+  },
+  "implicit-split-cost": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "C",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "total",
+        "commodity": "USD",
+        "quantity": "3"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "account": "B",
+        "commodity": "USD",
+        "quantity": "-4"
+      },
+      {
+        "account": "C",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
+  },
+  "implicit-positive-cost": {
+    "accepted": false
+  },
+  "implicit-three-cost": {
+    "accepted": false
+  },
+  "implicit-multiple-cost": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "2"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "C",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "0.8"
+      },
+      {
+        "postingIndex": 1,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "0.8"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "3"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "2"
+      },
+      {
+        "account": "C",
+        "commodity": "USD",
+        "quantity": "-4"
+      }
+    ]
+  },
+  "implicit-fine-cost": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "1"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "9999999999"
+      },
+      {
+        "date": "2026-04-01",
+        "description": "Exchange",
+        "account": "C",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "0.0000000001"
+      },
+      {
+        "postingIndex": 1,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "0.0000000001"
+      }
+    ],
+    "balances": [
+      {
+        "account": "A",
+        "commodity": "EUR",
+        "quantity": "1"
+      },
+      {
+        "account": "B",
+        "commodity": "EUR",
+        "quantity": "9999999999"
+      },
+      {
+        "account": "C",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ]
+  },
+  "implicit-repeating-cost": {
+    "accepted": true
+  },
+  "include-glob-star": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-05-01",
+        "description": "alpha",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "alpha",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "middle",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "3"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "middle",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-3"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "zeta",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "zeta",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-6"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "6"
+      }
+    ]
+  },
+  "include-glob-question": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-05-01",
+        "description": "m1",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "m1",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "m2",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "3"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "m2",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-3"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "m3",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "m3",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "m10",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "m10",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-16"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "16"
+      }
+    ]
+  },
+  "include-glob-directory": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-05-01",
+        "description": "alpha",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "alpha",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "middle",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "3"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "middle",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-3"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "zeta",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "zeta",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-6"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "6"
+      }
+    ]
+  },
+  "include-glob-missing": {
+    "accepted": false
+  },
+  "include-glob-quoted": {
+    "accepted": false
+  },
+  "price-standard": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      }
+    ],
+    "prices": "P 2025-01-01 EUR 1.234567890123456789 USD\n"
+  },
+  "price-timed": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      }
+    ],
+    "prices": "P 2025-01-02 EUR 1.27 USD\n"
+  },
+  "price-short": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      }
+    ],
+    "prices": "P 2025-01-02 EUR 1.28 USD\n"
+  },
+  "price-quoted": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      }
+    ],
+    "prices": "P 2025-01-01 \"Meal Units\" 4.50 USD\n"
+  },
+  "price-comma": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      }
+    ],
+    "prices": "P 2025-01-01 EUR 1,23 USD\n"
+  },
+  "price-order": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-03-10",
+        "description": "Lunch",
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "EUR",
+        "quantity": "-5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "EUR",
+        "quantity": "5"
+      }
+    ],
+    "prices": "P 2025-01-01 EUR 1.20 USD\nP 2025-02-02 GBP 1.95 USD\nP 2025-03-05 EUR 1.30 USD\n"
+  },
+  "price-invalid-date": {
+    "accepted": false
+  },
+  "price-invalid-amount": {
+    "accepted": false
+  },
+  "rule-automatic": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-10",
+        "description": "Market",
+        "account": "Expenses:Food",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "date": "2025-01-10",
+        "description": "Market",
+        "account": "Assets:Cash",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ],
+    "balances": [
+      {
+        "account": "Assets:Cash",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "account": "Expenses:Food",
+        "commodity": "USD",
+        "quantity": "10"
+      }
+    ]
+  },
+  "rule-monthly": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-10",
+        "description": "Market",
+        "account": "Expenses:Food",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "date": "2025-01-10",
+        "description": "Market",
+        "account": "Assets:Cash",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ],
+    "balances": [
+      {
+        "account": "Assets:Cash",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "account": "Expenses:Food",
+        "commodity": "USD",
+        "quantity": "10"
+      }
+    ]
+  },
+  "rule-invalid-automatic": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-10",
+        "description": "Market",
+        "account": "Expenses:Food",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "date": "2025-01-10",
+        "description": "Market",
+        "account": "Assets:Cash",
+        "commodity": "USD",
+        "quantity": "-10"
+      }
+    ],
+    "balances": [
+      {
+        "account": "Assets:Cash",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "account": "Expenses:Food",
+        "commodity": "USD",
+        "quantity": "10"
+      }
+    ]
+  },
+  "rule-invalid-period": {
+    "accepted": false
+  },
+  "statement-household": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Open",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "1000"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Open",
+        "account": "assets:shares",
+        "commodity": "AAPL",
+        "quantity": "3"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Open",
+        "account": "equity:opening:shares",
+        "commodity": "AAPL",
+        "quantity": "-3"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Open",
+        "account": "equity:opening:cash",
+        "commodity": "USD",
+        "quantity": "-1000"
+      },
+      {
+        "date": "2025-02-01",
+        "description": "Dinner",
+        "account": "expenses:dining",
+        "commodity": "USD",
+        "quantity": "15"
+      },
+      {
+        "date": "2025-02-01",
+        "description": "Dinner",
+        "account": "liabilities:card",
+        "commodity": "USD",
+        "quantity": "-15"
+      },
+      {
+        "date": "2025-02-03",
+        "description": "Card",
+        "account": "liabilities:card",
+        "commodity": "USD",
+        "quantity": "10"
+      },
+      {
+        "date": "2025-02-03",
+        "description": "Card",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-10"
+      },
+      {
+        "date": "2025-02-04",
+        "description": "Transfer",
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "50"
+      },
+      {
+        "date": "2025-02-04",
+        "description": "Transfer",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-50"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:bank",
+        "commodity": "USD",
+        "quantity": "50"
+      },
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "940"
+      },
+      {
+        "account": "assets:shares",
+        "commodity": "AAPL",
+        "quantity": "3"
+      },
+      {
+        "account": "equity:opening:cash",
+        "commodity": "USD",
+        "quantity": "-1000"
+      },
+      {
+        "account": "equity:opening:shares",
+        "commodity": "AAPL",
+        "quantity": "-3"
+      },
+      {
+        "account": "expenses:dining",
+        "commodity": "USD",
+        "quantity": "15"
+      },
+      {
+        "account": "liabilities:card",
+        "commodity": "USD",
+        "quantity": "-5"
+      }
+    ],
+    "statements": {
+      "balanceSheet": "\"Balance Sheet 2025-02-04\",\"\"\n\"Account\",\"2025-02-04\"\n\"Assets\",\"\"\n\"assets:bank\",\"50 USD\"\n\"assets:cash\",\"940 USD\"\n\"assets:shares\",\"3 AAPL\"\n\"Total:\",\"3 AAPL, 990 USD\"\n\"Liabilities\",\"\"\n\"liabilities:card\",\"5 USD\"\n\"Total:\",\"5 USD\"\n\"Net:\",\"3 AAPL, 985 USD\"\n",
+      "valuedBalanceSheet": "\"Balance Sheet 2025-02-04, valued at period ends\",\"\"\n\"Account\",\"2025-02-04\"\n\"Assets\",\"\"\n\"assets:bank\",\"50 USD\"\n\"assets:cash\",\"940 USD\"\n\"assets:shares\",\"630 USD\"\n\"Total:\",\"1620 USD\"\n\"Liabilities\",\"\"\n\"liabilities:card\",\"5 USD\"\n\"Total:\",\"5 USD\"\n\"Net:\",\"1615 USD\"\n",
+      "cashFlow": "\"Cashflow Statement 2025-02-01..2025-02-04\",\"\"\n\"Account\",\"2025-02-01..2025-02-04\"\n\"Cash flows\",\"\"\n\"assets:bank\",\"50 USD\"\n\"assets:cash\",\"-60 USD\"\n\"Total:\",\"-10 USD\"\n"
+    },
+    "prices": "P 2025-02-04 AAPL 210 USD\n"
+  },
+  "assertion-standalone": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Open",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Open",
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-20"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "Reconcile",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "0"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "20"
+      },
+      {
+        "account": "equity:opening",
+        "commodity": "USD",
+        "quantity": "-20"
+      }
+    ]
+  },
+  "assertion-standalone-failed": {
+    "accepted": false
+  },
+  "posting-tag-brackets": {
+    "accepted": true,
+    "secondaryDates": [
+      {
+        "transaction": "2025-01-05",
+        "postings": [
+          "2025-02-05",
+          null,
+          null,
+          null,
+          "2025-03-01",
+          "2025-03-02",
+          null
+        ]
+      }
+    ],
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Tagged dates",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-21"
+      },
+      {
+        "date": "2025-02-01",
+        "description": "Tagged dates",
+        "account": "expenses:books",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-02-02",
+        "description": "Tagged dates",
+        "account": "expenses:tea",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-02-02",
+        "description": "Tagged dates",
+        "account": "expenses:rent",
+        "commodity": "USD",
+        "quantity": "4"
+      },
+      {
+        "date": "2025-02-02",
+        "description": "Tagged dates",
+        "account": "expenses:rail",
+        "commodity": "USD",
+        "quantity": "6"
+      },
+      {
+        "date": "2025-02-03",
+        "description": "Tagged dates",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "3"
+      },
+      {
+        "date": "2025-02-04",
+        "description": "Tagged dates",
+        "account": "expenses:bus",
+        "commodity": "USD",
+        "quantity": "2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-21"
+      },
+      {
+        "account": "expenses:books",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "account": "expenses:bus",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "3"
+      },
+      {
+        "account": "expenses:rail",
+        "commodity": "USD",
+        "quantity": "6"
+      },
+      {
+        "account": "expenses:rent",
+        "commodity": "USD",
+        "quantity": "4"
+      },
+      {
+        "account": "expenses:tea",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
+  },
+  "comment-headings": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-02",
+        "description": "Market",
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "3"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "Market",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-3"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-3"
+      },
+      {
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "3"
+      }
+    ]
+  },
+  "format-compact": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Market",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "12.5"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Market",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-12.5"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "Refund",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "-1.25"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "Refund",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "1.25"
+      },
+      {
+        "date": "2025-01-03",
+        "description": "Reversal",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "date": "2025-01-03",
+        "description": "Reversal",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-9.25"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "9.25"
+      }
+    ]
+  },
+  "implicit-neutral-cost": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-03-01",
+        "description": "Trade",
+        "account": "assets:bank",
+        "commodity": "GBP",
+        "quantity": "1"
+      },
+      {
+        "date": "2026-03-01",
+        "description": "Trade",
+        "account": "assets:wallet",
+        "commodity": "GBP",
+        "quantity": "-1"
+      },
+      {
+        "date": "2026-03-01",
+        "description": "Trade",
+        "account": "assets:shares",
+        "commodity": "ABC",
+        "quantity": "2"
+      },
+      {
+        "date": "2026-03-01",
+        "description": "Trade",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-3"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 2,
+        "kind": "total",
+        "commodity": "USD",
+        "quantity": "3"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:bank",
+        "commodity": "GBP",
+        "quantity": "1"
+      },
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-3"
+      },
+      {
+        "account": "assets:shares",
+        "commodity": "ABC",
+        "quantity": "2"
+      },
+      {
+        "account": "assets:wallet",
+        "commodity": "GBP",
+        "quantity": "-1"
+      }
+    ]
+  },
+  "implicit-rounded-cost": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-03-01",
+        "description": "Trade",
+        "account": "assets:first",
+        "commodity": "ABC",
+        "quantity": "1"
+      },
+      {
+        "date": "2026-03-01",
+        "description": "Trade",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "date": "2026-03-01",
+        "description": "Trade",
+        "account": "assets:second",
+        "commodity": "ABC",
+        "quantity": "2047"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "0.0004882812"
+      },
+      {
+        "postingIndex": 2,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "0.0004882812"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "assets:first",
+        "commodity": "ABC",
+        "quantity": "1"
+      },
+      {
+        "account": "assets:second",
+        "commodity": "ABC",
+        "quantity": "2047"
+      }
+    ]
+  },
+  "rounded-unit-cost": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-03-01",
+        "description": "Trade",
+        "account": "assets:shares",
+        "commodity": "ABC",
+        "quantity": "3"
+      },
+      {
+        "date": "2026-03-01",
+        "description": "Trade",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "0.3333"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "assets:shares",
+        "commodity": "ABC",
+        "quantity": "3"
+      }
+    ]
+  },
+  "explicit-fine-cost": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2026-03-01",
+        "description": "Trade",
+        "account": "assets:shares",
+        "commodity": "ABC",
+        "quantity": "2048"
+      },
+      {
+        "date": "2026-03-01",
+        "description": "Trade",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "jsonUnitCost": "0.0004882812",
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "0.00048828125"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "assets:shares",
+        "commodity": "ABC",
+        "quantity": "2048"
+      }
+    ]
+  },
+  "account-scope": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Rent",
+        "account": "home:shared:rent",
+        "commodity": "USD",
+        "quantity": "500"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Rent",
+        "account": "home:shared:cash",
+        "commodity": "USD",
+        "quantity": "-500"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "Meal",
+        "account": "home:food",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "Meal",
+        "account": "home:cash",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "date": "2025-01-03",
+        "description": "Outside",
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "date": "2025-01-03",
+        "description": "Outside",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "account": "home:cash",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "account": "home:food",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "account": "home:shared:cash",
+        "commodity": "USD",
+        "quantity": "-500"
+      },
+      {
+        "account": "home:shared:rent",
+        "commodity": "USD",
+        "quantity": "500"
+      }
+    ],
+    "accountTypes": {
+      "A": [],
+      "L": [],
+      "E": [],
+      "R": [],
+      "X": ["home:food"],
+      "C": [],
+      "V": [],
+      "G": []
+    }
+  },
+  "account-scope-alias": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-02",
+        "description": "Meal",
+        "account": "household:food",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-01-02",
+        "description": "Meal",
+        "account": "household:cash",
+        "commodity": "USD",
+        "quantity": "-5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "household:cash",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "account": "household:food",
+        "commodity": "USD",
+        "quantity": "5"
+      }
+    ],
+    "accountTypes": {
+      "A": [],
+      "L": [],
+      "E": [],
+      "R": [],
+      "X": ["household:food"],
+      "C": [],
+      "V": [],
+      "G": []
+    }
+  },
+  "account-strict-declared": {
+    "accepted": true,
+    "strictAccounts": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Meal",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Meal",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
+  },
+  "account-strict-parent": {
+    "accepted": true,
+    "strictAccounts": false,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Meal",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Meal",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
+  },
+  "account-strict-late": {
+    "accepted": true,
+    "strictAccounts": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Meal",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Meal",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
+  },
+  "account-strict-virtual": {
+    "accepted": true,
+    "strictAccounts": false,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Meal",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Meal",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Meal",
+        "account": "memo",
+        "virtual": "unbalanced",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "account": "memo",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
+  },
+  "account-notes": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Market",
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Market",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ],
+    "accountTypes": {
+      "A": [],
+      "L": [],
+      "E": [],
+      "R": [],
+      "X": ["food"],
+      "C": [],
+      "V": [],
+      "G": []
+    }
+  },
+  "account-note-type": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Market",
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Market",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ],
+    "accountTypes": {
+      "A": [],
+      "L": [],
+      "E": [],
+      "R": [],
+      "X": [],
+      "C": [],
+      "V": [],
+      "G": []
+    }
+  },
+  "account-local-alias": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Market",
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Market",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
+  },
+  "account-local-assert": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Market",
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Market",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
+  },
+  "include-reader": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2024-01-02",
+        "description": "Child",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "0.1"
+      },
+      {
+        "date": "2024-01-02",
+        "description": "Child",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-0.1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-0.1"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "0.1"
+      }
+    ]
+  },
+  "include-reader-glob": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-05-01",
+        "description": "alpha",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "2"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "alpha",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "middle",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "3"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "middle",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-3"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "zeta",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-05-01",
+        "description": "zeta",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-6"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "6"
+      }
+    ]
+  },
+  "dated-counterpart-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-31",
+        "description": "Meal",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "date": "2025-02-02",
+        "description": "Meal",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "5"
+      }
+    ]
+  },
+  "dated-explicit-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-31",
+        "description": "Meal",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "date": "2025-02-02",
+        "description": "Meal",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "5"
+      }
+    ]
+  },
+  "dated-dependent-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-31",
+        "description": "Meal",
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "date": "2025-02-01",
+        "description": "Count",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "5"
+      },
+      {
+        "date": "2025-02-01",
+        "description": "Count",
+        "account": "equity",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "date": "2025-02-02",
+        "description": "Meal",
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "assets:cash",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "account": "equity",
+        "commodity": "USD",
+        "quantity": "-5"
+      },
+      {
+        "account": "expenses:food",
+        "commodity": "USD",
+        "quantity": "10"
+      }
+    ]
+  },
+  "dated-target-assignment": {
+    "accepted": false
+  },
+  "metadata-check-names": {
+    "accepted": true,
+    "payees": true,
+    "tags": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Market | Lunch",
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Market | Lunch",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
+  },
+  "metadata-check-missing": {
+    "accepted": true,
+    "payees": false,
+    "tags": false,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "market | Lunch",
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "market | Lunch",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
+  },
+  "metadata-check-late": {
+    "accepted": true,
+    "payees": true,
+    "tags": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Market",
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Market",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-1"
+      },
+      {
+        "account": "food",
+        "commodity": "USD",
+        "quantity": "1"
+      }
+    ]
+  },
+  "exchange-first-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "1"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "total",
+        "commodity": "ABC",
+        "quantity": "-1"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "1"
+      }
+    ]
+  },
+  "exchange-last-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "total",
+        "commodity": "USD",
+        "quantity": "2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "1"
+      }
+    ]
+  },
+  "exchange-both-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "total",
+        "commodity": "USD",
+        "quantity": "2"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "1"
+      }
+    ]
+  },
+  "exchange-split-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "3"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "0.5"
+      },
+      {
+        "postingIndex": 2,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "0.5"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "4"
+      }
+    ]
+  },
+  "exchange-repeating-assignment": {
+    "accepted": true,
+    "postings": [
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "1"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "date": "2025-01-01",
+        "description": "Trade",
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "2"
+      }
+    ],
+    "costs": [
+      {
+        "postingIndex": 0,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "0.6666666667"
+      },
+      {
+        "postingIndex": 2,
+        "kind": "unit",
+        "commodity": "USD",
+        "quantity": "0.6666666667"
+      }
+    ],
+    "balances": [
+      {
+        "account": "cash",
+        "commodity": "USD",
+        "quantity": "-2"
+      },
+      {
+        "account": "shares",
+        "commodity": "ABC",
+        "quantity": "3"
       }
     ]
   }

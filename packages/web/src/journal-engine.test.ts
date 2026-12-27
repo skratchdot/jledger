@@ -18,6 +18,57 @@ const filters: Filters = {
 const text =
   '2024-01-01 * Salary\n  assets:cash  100 USD\n  income:salary\n\n2024-02-01 ! Coffee\n  expenses:coffee  0.10 USD\n  assets:cash\n\n2024-02-02 Tea\n  expenses:tea  0.20 USD\n  assets:cash';
 describe('worker report engine', () => {
+  it('includes virtual accounts in reports and clears their disclosure on replacement', async () => {
+    const engine = new JournalEngine();
+    const virtual = `2024-01-01 Plan
+  expenses:food  1.10 USD
+  assets:cash
+  (expenses:memo)  2.20 USD
+  [expenses:budget]  3.30 USD
+  [equity:budget]  -3.30 USD
+`;
+    expect(engine.load([{ name: 'plan', text: virtual }])).toMatchObject({
+      diagnosticCount: 0,
+      hasVirtualPostings: true,
+    });
+    expect(await engine.query(filters)).toMatchObject({
+      count: 1,
+      spending: '6.60',
+    });
+    expect(
+      await engine.query({ ...filters, account: 'expenses:budget' }),
+    ).toMatchObject({ count: 1, spending: '3.30' });
+    expect(await engine.query({ ...filters, realOnly: true })).toMatchObject({
+      count: 1,
+      spending: '1.10',
+      categories: [['expenses:food', '1.10']],
+    });
+    expect(engine.rows(0, 1)[0]!.description).toBe('Plan');
+    expect(
+      await engine.query({
+        ...filters,
+        realOnly: true,
+        account: 'expenses:budget',
+      }),
+    ).toMatchObject({ count: 0, spending: '0' });
+    expect(engine.rows(0, 1)).toEqual([]);
+    // The inspector still presents all original postings.
+    expect(engine.detail(0)?.postings.map((p) => p.virtual)).toEqual([
+      undefined,
+      undefined,
+      'unbalanced',
+      'balanced',
+      'balanced',
+    ]);
+    expect(engine.load([{ name: 'regular', text }]).hasVirtualPostings).toBe(
+      false,
+    );
+    expect(await engine.query(filters)).toMatchObject({
+      count: 3,
+      spending: '0.30',
+    });
+  });
+
   it('resolves partial overrides before exact date filtering and source detail lookup', async () => {
     const engine = new JournalEngine();
     engine.load([
@@ -426,4 +477,239 @@ describe('journal-defined income and spending', () => {
     expect(engine.rows(0, 10)).toEqual([]);
     expect(engine.detail(0)).toBeNull();
   });
+});
+
+it('discards a yielded query when a new journal replaces the index', async () => {
+  const engine = new JournalEngine();
+  engine.load([{ name: 'old', text }]);
+  const stale = engine.query(filters);
+  engine.load([
+    { name: 'new', text: '2024-01-01 New\n  expenses:new  2 USD\n  cash' },
+  ]);
+  expect(await stale).toBeNull();
+  expect(engine.rows(0, 5)).toEqual([]);
+  expect((await engine.query(filters))?.spending).toBe('2');
+});
+
+describe('structured report windows', () => {
+  const source = {
+    name: 'lunch.journal',
+    text: `account expenses:food  ; team: home
+2024-01-01 Store | lunch
+  expenses:food  0.20 USD
+  assets:cash
+2024-02-01 Store | lunch
+  expenses:tax  0.20 USD
+  expenses:food:soup  0.10 USD
+  expenses:food:drink  0.20 USD
+  expenses:food:tip  0.20 USD
+  expenses:food:rice  0.20 USD
+  expenses:food:fruit  0.20 USD
+  expenses:food:cake  0.20 USD
+  assets:cash
+2024-02-01 Store | receipt  ; team: home
+  expenses:tax  0.20 USD
+  assets:cash  ; flag:
+`,
+  };
+  it('projects the first three matching postings from the completed query, without tag copies or losing detail', async () => {
+    const engine = new JournalEngine();
+    expect(engine.load([source]).diagnostics).toEqual([]);
+    const request = {
+      ...filters,
+      source: source.name,
+      month: '2024-02',
+      payee: 'store',
+      description: 'LUN',
+      tag: { name: 'team', value: 'home' },
+      excludeAccount: 'expenses:food:tip',
+      minimum: '0.1000000000000000001',
+      maximum: '0.20',
+    };
+    const pending = engine.query(request);
+    request.tag.value = 'changed';
+    request.minimum = '1';
+    expect(await pending).toMatchObject({
+      count: 1,
+      spending: '0.80',
+      comparison: { count: 1, spending: '0.20' },
+    });
+    const row = engine.rows(0, 1)[0]!;
+    expect(row.matchingPostingIndices).toEqual([2, 4, 5]);
+    expect(row.matchingPostingCount).toBe(4);
+    expect(row.postings.map((p) => p.account)).toEqual([
+      'expenses:food:drink',
+      'expenses:food:rice',
+      'expenses:food:fruit',
+    ]);
+    expect(row.postings.every((p) => !p.tags)).toBe(true);
+    expect(engine.detail(row.id)?.postings).toHaveLength(8);
+  });
+  it('distinguishes posting-only, transaction-wide and inherited tag matches', async () => {
+    const engine = new JournalEngine();
+    engine.load([source]);
+    await engine.query({
+      ...filters,
+      description: 'receipt',
+      tag: { name: 'team' },
+    });
+    expect(engine.rows(0, 1)[0]?.matchingPostingIndices).toEqual([0, 1]);
+    await engine.query({ ...filters, tag: { name: 'flag', value: '' } });
+    expect(engine.rows(0, 1)[0]?.matchingPostingIndices).toEqual([1]);
+    await engine.query({ ...filters, tag: { name: 'team', value: 'HOME' } });
+    expect(engine.rows(0, 1)).toEqual([]);
+  });
+  it('clears invalid amount windows, rejects stale responses and recovers on the next valid range', async () => {
+    const engine = new JournalEngine();
+    engine.load([source]);
+    await engine.query(filters);
+    const stale = engine.query({ ...filters, minimum: '0' });
+    await expect(engine.query({ ...filters, maximum: '1e3' })).rejects.toThrow(
+      'maximum amount',
+    );
+    expect(await stale).toBeNull();
+    expect(engine.rows(0, 10)).toEqual([]);
+    expect(
+      await engine.query({ ...filters, minimum: '-0.20', maximum: '-0.20' }),
+    ).toMatchObject({ count: 2 });
+    expect(engine.rows(0, 10).map((row) => row.matchingPostingIndices)).toEqual(
+      [[1], [1]],
+    );
+  });
+});
+
+it('cancels superseded activity and only returns rankings on request', async () => {
+  const engine = new JournalEngine();
+  engine.load([{ name: 'test', text }]);
+  const stale = engine.query(filters, undefined, true);
+  const fresh = engine.query(filters);
+  expect(await stale).toBeNull();
+  expect(await fresh).not.toHaveProperty('activity');
+  const report = await engine.query(filters, undefined, true);
+  expect(report?.activity?.purchases.map((p) => p.description)).toEqual([
+    'Tea',
+    'Coffee',
+  ]);
+});
+
+it('drops superseded tag searches and resets the directory on replacement', async () => {
+  const engine = new JournalEngine();
+  engine.load([
+    {
+      name: 'demo',
+      text: '2025-01-01 Meal  ; team:home, project:lunch\n  food  1 USD\n  cash',
+    },
+  ]);
+  const stale = engine.query(filters, undefined, { search: 'team', offset: 0 });
+  const fresh = engine.query(filters, undefined, {
+    search: 'LUNCH',
+    offset: 0,
+  });
+  expect(await stale).toBeNull();
+  expect((await fresh)?.activity?.tags?.rows).toEqual([
+    { name: 'project', value: 'lunch', count: 1 },
+  ]);
+  engine.load([{ name: 'demo', text }]);
+  expect(
+    (await engine.query(filters, undefined, { search: '', offset: 0 }))
+      ?.activity?.tags?.total,
+  ).toBe(0);
+});
+
+it('ranks real income and expense transactions once per unit, including inherited types', () => {
+  const engine = new JournalEngine();
+  const summary = engine.load([
+    {
+      name: 'mixed',
+      text: `account repas  ; type:X
+2025-01-01 Split
+  expenses:a  100 EUR
+  expenses:b  200 EUR
+  expenses:c  300 EUR
+  cash
+2025-01-02 Pay
+  assets:cash  50 USD
+  income
+2025-01-03 Lunch
+  repas:cafe  0.00000000000001 USD
+  cash
+2025-01-04 Transfer
+  assets:fund  1 EUR
+  cash
+2025-01-05 Plan
+  (expenses:trip)  3 EUR
+2025-01-06 Zero
+  expenses  0 EUR
+  cash  0 EUR
+2025-01-07 Gain
+  income:gains  -2 EUR
+  cash`,
+    },
+  ]);
+  expect(summary.diagnostics).toEqual([]);
+  expect(summary.commodities).toEqual(['EUR', 'USD']);
+  expect(summary.everydayCommodity).toBe('USD');
+  expect(engine.load([]).everydayCommodity).toBeUndefined();
+  expect(
+    engine.load([{ name: 'bad', text: 'include missing' }]).everydayCommodity,
+  ).toBeUndefined();
+});
+
+it('resolves ties by commodity order and distinguishes unitless activity from no activity', () => {
+  const engine = new JournalEngine();
+  const load = (text: string) =>
+    engine.load([{ name: 'test', text }]).everydayCommodity;
+  expect(
+    load('2025-01-01 Fund\n  assets:fund  2 ABC\n  equity'),
+  ).toBeUndefined();
+  const spending =
+    '2025-01-01 Shop\n  expenses  2 USD\n  expenses  1 EUR\n  cash';
+  expect(load(spending)).toBe('EUR');
+  expect(load(spending + '\n2025-01-02 Lunch\n  expenses  1\n  cash')).toBe('');
+});
+
+it('keeps exact filtered totals across pages and same-day splits under renamed accounts', async () => {
+  const engine = new JournalEngine();
+  const journal = `account Outgoings  ; type:X
+2025-02-02 Refund
+  Outgoings:Books  -0.11 USD
+  Wallet
+2025-02-01 Split
+  Outgoings:Books  0.10 USD
+  Outgoings:Music  0.20 USD
+  Outgoings:Games  0.30 USD
+  Outgoings:Travel  0.40 USD
+  Wallet
+2025-02-01 Later
+  Outgoings:Books  0.01 USD
+  Wallet
+2025-01-01 Earlier
+  Outgoings  9007199254740993.10 USD
+  Wallet
+2025-01-01 Pay
+  Wallet  400 USD
+  revenue:salary
+`;
+  expect(engine.load([{ name: 'custom', text: journal }]).diagnosticCount).toBe(
+    0,
+  );
+  expect(await engine.query(filters)).toMatchObject({
+    income: '400',
+    spending: '9007199254740994.00',
+  });
+  expect(engine.rows(0, 1)[0]?.runningTotal).toBeUndefined();
+  const account = 'Outgoings';
+  await engine.query({ ...filters, account });
+  expect(engine.rows(1, 3).map((row) => row.runningTotal)).toEqual([
+    '9007199254740994.10',
+    '9007199254740994.11',
+  ]);
+  await engine.query({ ...filters, account, month: '2025-02' });
+  expect(engine.rows(0, 3).map((row) => row.runningTotal)).toEqual([
+    '0.90',
+    '1.00',
+    '1.01',
+  ]);
+  await engine.query({ ...filters, account: 'Outgoings:Books' });
+  expect(engine.rows(0, 1)[0]?.runningTotal).toBe('0.00');
 });

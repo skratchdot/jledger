@@ -177,9 +177,16 @@ describe('single-commodity inclusive balance assertions', () => {
     expect(journal.sources[0]!.text).toBe(text);
   });
   it.each(['=* 1 USD', '==* 1 USD'])(
-    'rejects omitted-amount assignments: %s',
+    'includes children when assigning a parent balance: %s',
     (amount) => {
-      rejects(tx('assets:bank', amount), 'balance-assignment');
+      const journal = parse(
+        tx('assets:bank:child', '0.70 USD') + tx('assets:bank', amount),
+      );
+      expect(journal.diagnostics).toEqual([]);
+      expect(journal.transactions[1]!.postings[0]).toMatchObject({
+        amount: { quantity: '0.30', commodity: 'USD' },
+        balanceAssertionInclusive: true,
+      });
     },
   );
   it.each([
@@ -194,7 +201,7 @@ describe('single-commodity inclusive balance assertions', () => {
   });
   it('keeps unrelated unsupported syntax from enabling partial reports', () => {
     rejects(
-      tx('assets:bank', '1 USD =* 1 USD') + 'P 2024-01-01 USD 1 EUR\n',
+      tx('assets:bank', '1 USD =* 1 USD') + 'apply tag project:home\n',
       'unsupported',
     );
   });

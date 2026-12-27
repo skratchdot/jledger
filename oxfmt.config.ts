@@ -7,6 +7,7 @@ export default defineConfig({
   printWidth: 80,
   sortPackageJson: true,
   ignorePatterns: [
+    '.agents/skills/**',
     'pnpm-lock.yaml',
     'packages/web/src/routeTree.gen.ts',
     'dist',

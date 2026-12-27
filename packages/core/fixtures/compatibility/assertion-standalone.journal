@@ -1,0 +1,5 @@
+2025-01-01 Open
+  assets:cash  20 USD
+  equity:opening
+2025-01-02 Reconcile
+  assets:cash  0 USD = 20 USD

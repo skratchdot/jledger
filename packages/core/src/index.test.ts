@@ -22,8 +22,8 @@ describe('exact decimal accounting', () => {
     expect(parseAmount(text)).toEqual({ quantity, commodity });
   });
   it.each([
-    '1,000 USD',
-    '1,23 EUR',
+    '1,,000 USD',
+    '1,2.3,4 EUR',
     '1 USD @ 2 EUR',
     '1 USD = 3 USD',
     '1+2',
@@ -68,13 +68,13 @@ describe('journal subset', () => {
     ['2023-02-29\n  a  1\n  b', 'date'],
     ['2024-01-01\n  a  0.1 USD\n  b  -0.2 USD', 'unbalanced'],
     ['2024-01-01\n  a\n  b', 'inference'],
-    ['2024-01-01\n  a  1 USD\n  b  -1 EUR', 'unbalanced'],
-    ['2024-01-01\n  a  1 USD\n  b  1 EUR\n  c', 'inference'],
+    ['2024-01-01\n  a  1 USD\n  b  1 EUR', 'unbalanced'],
+    ['2024-01-01\n  a  1 USD\n  b  1 EUR\n  c\n  d', 'inference'],
     ['2024-01-01\n  a  1 USD = 10 USD\n  b', 'balance-assertion'],
-    ['2024-01-01\n  (a)  1 USD\n  b', 'account'],
+    ['2024-01-01\n  (a]  1 USD\n  b', 'account'],
     ['include other.journal', 'include-missing'],
     ['commodity "unterminated', 'commodity-format'],
-    ['2024-01-01\n  a  1 USD ; date2:2024-02-01\n  b', 'posting-date'],
+    ['2024-01-01\n  a  1 USD ; date2:2024-02-30\n  b', 'posting-date'],
     ['comment\nunclosed', 'comment'],
   ])('fails closed on %s', (text, code) => {
     const j = parse(text);
@@ -120,7 +120,7 @@ describe('unsupported account classifications', () => {
   it.each([
     ['account expenses  ; type:gain', 1],
     ['account expenses\n  ; type:', 2],
-    ['account expenses ; type: A', 1],
+    ['account expenses  ; type:Q, type:A', 1],
     ['account expenses  ; note: example, type:Q', 1],
   ])('rejects %s instead of ignoring classification', (declaration, line) => {
     const journal = parse(
@@ -159,4 +159,31 @@ describe('unsupported account classifications', () => {
     ]);
     expect(() => balances(journal)).toThrow('reports are disabled');
   });
+});
+
+it('keeps split residuals together at their original source and date', () => {
+  const journal = parse(
+    '2024-01-01 Trip\n  a  1.123456789012345678 USD\n  ! cash  ; date:2024-01-02\n  b  2 EUR\n  c  1 GBP\n  d  -1 GBP',
+  );
+  expect(journal.diagnostics).toEqual([]);
+  const postings = journal.transactions[0]!.postings;
+  expect(postings.map((p) => p.account)).toEqual([
+    'a',
+    'cash',
+    'cash',
+    'b',
+    'c',
+    'd',
+  ]);
+  for (const p of postings.slice(1, 3))
+    expect(p).toMatchObject({
+      status: '!',
+      date: '2024-01-02',
+      source: { line: 3 },
+      inferred: true,
+    });
+  expect(postings.slice(1, 3).map((p) => p.amount)).toEqual([
+    { commodity: 'EUR', quantity: '-2' },
+    { commodity: 'USD', quantity: '-1.123456789012345678' },
+  ]);
 });

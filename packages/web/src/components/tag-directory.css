@@ -1,0 +1,113 @@
+.tag-directory {
+  container-type: inline-size;
+  padding: clamp(14px, 3vw, 24px);
+  margin-bottom: 24px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.tag-directory-head,
+.tag-directory-footer,
+.tag-directory-footer > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tag-directory-total {
+  display: inline-block;
+  padding: 3px 9px;
+  background: var(--selected);
+  color: var(--accent-hover);
+  border-radius: 20px;
+  font-size: var(--label-size);
+  vertical-align: middle;
+  letter-spacing: normal;
+}
+.tag-directory p {
+  margin: 0;
+  line-height: 1.5;
+}
+.tag-directory-head p {
+  margin-top: 6px;
+}
+.tag-directory-head label {
+  display: grid;
+  gap: 5px;
+  width: min(100%, 280px);
+  font-weight: 600;
+}
+.tag-directory-head input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  padding: 9px 12px;
+  font-weight: 400;
+  background: var(--paper);
+}
+.tag-directory .tag-directory-hint {
+  margin-top: 18px;
+  font-size: var(--caption-size);
+}
+.tag-directory ul {
+  list-style: none;
+  margin: 12px 0 16px;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+}
+.tag-directory li {
+  border-top: 1px solid var(--line);
+}
+.tag-directory .tag-directory-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(8rem, auto);
+  width: 100%;
+  min-height: 54px;
+  gap: 8px 18px;
+  padding: 12px 6px;
+  text-align: left;
+  white-space: normal;
+}
+.tag-directory .tag-directory-pair,
+main .tag-directory-count {
+  font-size: var(--label-size);
+  overflow-wrap: anywhere;
+}
+.tag-directory-count {
+  text-align: right;
+}
+.tag-directory-pair strong {
+  font-weight: 650;
+  color: var(--accent-hover);
+}
+.tag-directory-volume {
+  display: block;
+  height: 8px;
+  border-radius: 6px;
+  background: var(--tint);
+}
+.tag-directory-volume > span {
+  display: block;
+  background: var(--chart);
+  height: 100%;
+  border-radius: inherit;
+}
+.tag-directory-row:is(:hover, :focus-visible) strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@container (max-width: 580px) {
+  .tag-directory-head label,
+  .tag-directory-footer > div {
+    width: 100%;
+  }
+  .tag-directory .tag-directory-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+    gap: 8px;
+    padding-inline: 0;
+  }
+  .tag-directory-volume {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+}

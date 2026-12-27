@@ -1,5 +1,28 @@
 # Explorer filters and reusable scopes
 
+## Navigation and bookmarks
+
+Select a section in the sidebar or use its chevron to browse subpages.
+Each page has a fragment address such as `#/activity/transactions`,
+`#/finances/spending` or `#/reports/budget`. Back and Forward change
+pages while the journal stays loaded. Filter Undo and Redo are independent.
+A refresh or a new tab requires reopening imported files. The CLI can
+reopen its configured journals using its original local URL.
+
+Ordinary edits stay in memory. On a register page, expand **Link to filtered view**
+to copy a snapshot or open it for bookmarking. For example,
+`#/activity/transactions?commodity=USD&account=expenses%3Afood`
+restores the account and commodity after import. A snapshot can also include
+dates, status, payee, description, search terms, amount limits, an excluded
+account, a tag and the real-only switch. Clear source and budget restrictions
+first. Statement controls, filenames and original entries are excluded.
+
+The fragment stays out of HTTP requests. Anyone who can read a copied URL,
+bookmark or synced browser history can read its filters. A link grants no
+access to files. Edits after opening a snapshot do not update that snapshot.
+
+## Date range
+
 The explorer's **From** and **Through** controls select an inclusive range of
 primary posting dates. Leave either side blank for an open-ended range, or leave
 both blank for all dates. Selecting the same date on both sides shows that day.
@@ -11,6 +34,90 @@ account, commodity and complete date scope together.
 Only matching postings contribute to income, spending, categories and monthly totals.
 Rows count each matching transaction once, even if several postings match.
 
+## Real postings only
+
+When a journal includes virtual postings, **Overview** shows a **Real postings only**
+checkbox. By default, income and spending include both unbalanced virtual postings
+such as `(expenses:plan)` and balanced virtual postings such as `[expenses:plan]`.
+Check the box to exclude both kinds from the totals, charts, report tables,
+comparisons and register. A transaction with a real lunch purchase and a virtual
+budget entry still appears once if the purchase matches the other filters.
+A transaction made entirely of virtual postings disappears.
+
+The transaction inspector still shows the original transaction. Account balances
+and **Finances** use the full journal regardless of this checkbox. Clear the
+**Real postings only** chip to include virtual postings again without changing
+the date range or other filters.
+
+## More filters
+
+Expand **More filters** on Overview to narrow the register and reports. The same
+filters apply to the previous period in comparisons.
+
+- **Payee** matches a complete payee, ignoring case. For `Store | Lunch special`,
+  enter `store`. This excludes `Store North`. With no pipe, the whole description
+  is the payee.
+- **Description** looks for text anywhere in the full description, ignoring case.
+  In the example above, `lunch` matches the note after the pipe.
+- **Source file** selects the journal file containing the transaction. For a
+  transaction from an included file, select that file.
+- **Exclude account** skips the named account and its descendants. Use the
+  canonical account name with its original case. Excluding `expenses:food`
+  skips `expenses:food:cafe` but keeps `expenses:fees` in the same transaction.
+- **Minimum amount** and **Maximum amount** are inclusive signed posting amounts
+  in the selected commodity. Use a decimal point and omit the commodity. Enter
+  `2.10` in both fields for exactly 2.10, or set the maximum to `-5` to find
+  postings of −5 or less. Leave either field blank for an open bound.
+- **Tag name** matches a transaction tag or a tag on the matching posting,
+  including tags inherited from its account hierarchy. Add **Tag value** for
+  an exact value or leave it blank for any value. Both fields are case-sensitive.
+
+All posting conditions must hold on the same posting. For example, if a tagged
+food posting is 2.11 USD and a separate untagged fee is 2.10 USD, filtering for
+the food tag and exactly 2.10 USD excludes the transaction. A transaction-level
+tag applies to every posting, so the fee would match if the tag were on the header.
+
+Closing **More filters** keeps its restrictions active. Use **Clear advanced filters**
+to remove them while keeping the main search, date and other controls. The amount
+chip clears both bounds together. The tag chip clears both name and value.
+Invalid decimal inputs or a minimum above the maximum hide reports until corrected
+or cleared.
+
+## Starting commodity
+
+On import, Overview and Finances start with the commodity used in the most
+transactions with real, nonzero expense or revenue postings. A split counts
+once per commodity. The worker uses account types, including inherited
+declarations. Transfers alone, virtual postings, gains and price quotes
+do not influence the count. No exchange rates are applied.
+
+Ties follow the commodity menu order, including **No commodity** for
+unitless amounts. With no qualifying activity, Overview uses the first
+commodity and Finances first looks for a recognized currency. Change the
+commodity at any time. Reloading local files keeps a selection that still
+exists. Importing a replacement journal calculates a fresh default.
+
+## Journal periods
+
+Overview, Activity and Accounts open with **All dates**. The shortcuts use
+the latest effective posting date in the selected commodity across all open
+journals. The date beside the buttons includes posting overrides and virtual
+postings. Search, account and status filters do not change it. Market quotes
+and the system clock have no effect.
+
+| Shortcut     | Date range                                                |
+| ------------ | --------------------------------------------------------- |
+| All dates    | Clear the month and both date bounds. Keep other filters. |
+| Latest month | The full calendar month containing the latest posting.    |
+| Last 30 days | The latest posting date and the preceding 29 days.        |
+| Year to date | January 1 through the latest posting date.                |
+
+For a journal whose last USD posting is February 29, 2000, **Last 30 days**
+starts on January 31, 2000. Selecting EUR updates the date beside the
+buttons and keeps the selected range. Choose a shortcut again to use the
+EUR date. Saved filters and Undo retain the exact dates you chose.
+If a 30-day period would start before year 0001, that shortcut is omitted.
+
 ## Month shortcuts and clearing
 
 Selecting a month in the dropdown or monthly chart replaces the date range with
@@ -18,23 +125,37 @@ that month's first and last days. Clicking the selected chart month again clears
 the date scope. Leap years are handled explicitly by UTC calendar operations.
 Editing either date clears the month shortcut so no hidden month restriction remains.
 
-**Clear dates** removes both bounds and the month shortcut while retaining text,
-account, commodity and status choices. **Clear filters** also resets the other
+**Clear dates** removes both bounds and the month shortcut while retaining
+all other filters, including the settings in **More filters**. **Clear filters** also resets the other
 optional filters. Successful imports, demo selection, closing journals and local
 reload reset the unchanged optional filters, including the date range. Values
-changed during an import remain in place and apply to the replacement journal.
+changed during an import remain in place except for Real postings only, which
+always resets when the journal changes.
 
 Monthly charts show the existing journal months that overlap the selected scope,
 with totals calculated only from matching postings in those months. They do not
 generate missing calendar months or imply that an entire boundary month is selected.
 A custom range may therefore show a partial month's total.
 
+## Net surplus
+
+Overview subtracts net spending from income for the selected commodity and
+matching postings. A negative result means spending exceeded income in that
+selection. Filtering to an expense account alone excludes salary, so clear
+the account filter before interpreting the result as a household total.
+
+Refunds reduce spending. Transfers between asset accounts leave the surplus
+unchanged. For the change in cash balances, see [Finances](reporting.md#finances-in-the-explorer).
+
+Both period comparisons show how much the surplus changed. For example,
+moving from a 30 USD shortfall to a 10 USD surplus gives a change of +40 USD.
+
 ## Previous calendar month comparison
 
 Select a full month with the dropdown, a chart/table month button, or a saved month
-scope to compare income, net spending and matching transaction counts against the
+scope to compare income, net spending, surplus and matching transaction counts against the
 immediately preceding calendar month. The comparison uses the same search, account
-(and descendants), commodity and effective posting status. Its date scope alone changes
+(and descendants), commodity, effective posting status and real-only setting. Its date scope alone changes
 to the full prior month; it never compares a partial month with a full one.
 
 The main metric cards, charts, tables and register remain scoped to the selected
@@ -78,7 +199,7 @@ with the prior day. UTC calendar arithmetic avoids local timezone and daylight
 saving changes; leap days and year boundaries count as ordinary calendar days.
 
 The panel names the exact prior bounds and uses the same search, account, commodity,
-effective posting status, account types, exact totals and signed changes as month
+effective posting status, real-only setting, account types, exact totals and signed changes as month
 comparisons. Current cards, charts, tables and register keep their current scope.
 A split transaction can count once in each period, but each total includes only
 postings matching that period and every other posting filter.
@@ -86,7 +207,7 @@ postings matching that period and every other posting filter.
 **Explore FROM through THROUGH** applies both prior bounds as one filter-history
 step, keeps the non-date filters, and focuses **From**. Undo restores the original
 range atomically. Saved custom-range filters recreate comparisons when reapplied.
-The comparison is derived metadata, not an eighth saved filter or persisted state.
+The explorer recalculates comparisons from the selected filters.
 
 Open-ended and all-dates ranges have no comparison. If the entire preceding range
 would extend before year 0001, the comparison is omitted rather than shortened.
@@ -142,16 +263,16 @@ perform money arithmetic, export data, or persist financial information.
 ## Visible scope and saved filters
 
 Active filter chips show search text, an account and its descendants, dates/month,
-effective posting status, and the selected commodity. Clear one optional chip without
+effective posting status, the real-only setting, advanced filters and the selected commodity. Clear one optional chip without
 changing the others. Removing a chip returns keyboard focus to the relevant
-control (search for account/search chips, From for dates, or Status).
+control, such as From for dates or the checkbox for real postings.
 Dates are one scope: clearing that chip removes both bounds
 and any month shortcut. The commodity chip is informational because report totals
 always use one selected commodity; use the dropdown to change it.
 
 Expand **Saved filters**, enter a name, and choose **Save current filters** (or
-press Enter in the name field). Each preset snapshots all seven filter fields:
-search, account, month shortcut, From, Through, commodity, and status. Applying it
+press Enter in the name field). Each preset saves the search, account, month shortcut,
+date bounds, commodity, status, real-only setting and all fields in **More filters**. Applying it
 restores the whole scope together, including the effective selected commodity,
 then runs the existing worker query. Editing or clearing filters does not change
 the saved snapshot. Matching presets indicate their active state. View selection
@@ -180,13 +301,12 @@ the selected commodity.
 ## Undo and redo filter changes
 
 Use **Undo** and **Redo** in **Filter history** to restore recent report scopes.
-Each step restores all seven fields together: search, account, month shortcut,
-From, Through, commodity and effective posting status. Month shortcuts, chart/account
+Each step restores the full filter scope, including **More filters**. Month shortcuts, chart/account
 clicks, clearing filters/chips and applying a named preset are single steps, so
 undoing a month selection also restores its date bounds. Month comparisons are
 recomputed from the restored scope by the worker.
 
-Consecutive edits in the same search/date field group while they are no more than
+Consecutive edits in the same search, date or advanced text field group while they are no more than
 750 ms apart. A pause or another filter action starts a new step. A typing group
 that returns to its starting scope disappears from history. No-op changes do not
 add entries. A new change after Undo discards the redo branch. Up to 50 recent
@@ -244,12 +364,12 @@ posting matching used by worker reports and visible register rows. Financial sca
 and exact sums remain in the worker. Query IDs, cancellation/yield points, debounce,
 on-demand details and virtualized result windows remain in place.
 
-Range state stays in memory. It is not written to URLs, application storage,
+Apart from explicitly generated bookmarks, ranges stay in memory. They are excluded from application storage,
 service-worker caches or journals, and changing it causes no network request.
 Saved filter names and configurations also stay in memory: no localStorage,
 sessionStorage, IndexedDB, URL serialization, downloads, or network sync is used.
 Offline app-shell caches contain no presets. There are no relative-to-today
-presets, shared/exported scopes, or hledger query-language compatibility claims. Calendar/date syntax in journal files is
+presets or hledger query-language compatibility claims. Calendar/date syntax in journal files is
 unchanged; see [posting dates](posting-dates.md) for source support.
 
 Tests cover inclusive boundaries, open ends, leap day and century rules, refunds,
@@ -289,8 +409,7 @@ The worker owns aggregation, credit-sign normalization and exact ranking. React
 receives account aggregates and the committed report's commodity label, so pending
 currency changes do not relabel an old income result. The native keyboard disclosure
 mounts no table rows when closed; an open table mounts at most 25 data rows. Paging
-bounds the DOM, not aggregate payload size or worker memory. No journal or view
-state is persisted or embedded in URLs.
+bounds the DOM, not aggregate payload size or worker memory. The income table disclosure and page number stay in memory.
 
 ## Currency labels while reports update
 
@@ -384,3 +503,74 @@ an active month again clears its date scope. Follow matching register transactio
 to their original source. Pending queries retain completed values and commodity
 labels while disabling drill-down. Successful imports/reloads reset the disclosure;
 failed or cancelled replacements retain it. No report state is persisted.
+
+## Activity
+
+Open **Activity** to see up to ten payees and ten purchases ranked by
+positive net spending. The register below them includes every matching
+transaction, including transfers and income. Overview, Accounts and Activity
+share a filter history. Use **Undo** to go back after filtering by a payee.
+
+- **Top payees** groups matching expense transactions by payee, ignoring
+  case and omitting blank payees. A split purchase counts once. A separate
+  refund counts as a transaction and reduces the payee total. Select a
+  payee to see every matching transaction for that name in the register.
+- **Largest purchases** sums the matching expense postings in each
+  transaction. Select one to inspect the entire entry and its original
+  journal text. The displayed date is the transaction date. Filters use
+  posting dates, so a purchase can appear outside its displayed month.
+
+For example, a 90 USD purchase followed by a separate 30 USD refund gives
+the payee 60 USD in net spending. The individual purchase still ranks at
+90 USD. If the refund falls outside the filter period, the payee total
+for that period is 90 USD.
+
+### Tag directory
+
+In **Activity**, browse ten tag names and values per page, ranked by
+transaction count, then name and value. Each transaction counts once per
+pair, even across split postings. The directory includes transaction tags
+and tags on matching postings, including those inherited from accounts.
+Income and transfers count too. An active tag filter limits the list to
+the selected name or pair.
+
+**Search tags** finds part of a name or value, ignoring case and surrounding
+spaces. It leaves the register unchanged. Select a row to open **Overview**
+with that exact, case-sensitive pair and keep the other filters. Selecting
+_empty_ matches only empty values. Use **Undo** to restore the previous
+filters. Replacing the journal resets the directory search and page.
+
+### Calendar
+
+The calendar starts on the latest month with a matching posting unless you
+have already selected a month. Opening Activity leaves the register and
+rankings at their existing scope. For example, with all dates selected the
+calendar shows one month while the lists still cover all dates.
+
+Choose a month to replace the date range or select a day to set **From**
+and **Through** together. Other filters stay in place. **Undo** restores the
+previous range in one step. Daily income and spending use the same account
+types and posting dates as Overview. A transfer can count as activity with
+zero income and spending.
+
+## Journal source browser
+
+Choose **Journal** to read files in the current import. Select a file and
+enter a line number, or move through the file one page at a time. From
+transaction details, **Open in Journal** takes you to the header line in
+the original file, including transactions read through an include.
+
+If an import has errors, reports remain paused. Open Journal and choose
+a diagnostic to see its source line when the file can be identified.
+Correct the original in your text editor, then import the files again.
+The browser never writes changes to the files.
+
+On a valid import, **Filter transactions** returns to Overview and applies
+the selected file as the source filter. This keeps the date range, commodity
+and other restrictions. A file containing only directives or includes may
+have no transactions of its own.
+
+The worker returns up to 50 numbered lines at a time. The preview limits
+very long lines to 1,000 characters and indicates when text is shortened.
+The imported text remains intact. Source pages are kept in memory and
+are excluded from the offline application cache.

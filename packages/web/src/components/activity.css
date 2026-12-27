@@ -1,0 +1,101 @@
+.activity {
+  margin-bottom: 24px;
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.activity p {
+  margin: 6px 0 16px;
+  line-height: 1.5;
+}
+.activity-grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.activity-grid section {
+  min-width: 0;
+  padding: 22px 22px 10px;
+}
+.activity-grid ol {
+  list-style: none;
+  padding: 0;
+  margin: 0 -8px;
+}
+.activity-grid li {
+  border-top: 1px solid var(--line);
+}
+.activity-grid .activity-row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 4px 12px;
+  width: 100%;
+  padding: 15px 8px;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.4;
+}
+main .activity-grid .activity-name {
+  font-size: 16px;
+  font-weight: 600;
+}
+.activity-row:is(:hover, :focus-visible) .activity-name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.activity-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 3px 12px;
+  flex-wrap: wrap;
+}
+main .activity-grid .activity-details strong {
+  margin-left: auto;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: right;
+}
+.activity-grid .activity-track {
+  margin-top: 3px;
+  height: 7px;
+  border-radius: 8px;
+  background: var(--tint);
+}
+.activity-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.activity-grid .activity-purchase .activity-track > span {
+  background: #008493;
+}
+.activity-rank {
+  grid-row: span 3;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  font-size: var(--caption-size);
+  font-weight: 650;
+  border-radius: 50%;
+}
+.activity-grid .activity-purchase .activity-rank {
+  background: #e3f5f6;
+  color: #006571;
+}
+.activity .activity-empty {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+}
+@container (max-width: 700px) {
+  .activity-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width: 420px) {
+  .activity-grid section {
+    padding: 16px 14px 6px;
+  }
+}

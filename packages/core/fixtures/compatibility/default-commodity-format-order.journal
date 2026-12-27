@@ -1,0 +1,9 @@
+D 1.00 USD
+commodity 1.000,00 USD
+2025-02-01 Explicit
+  expenses:food  1.234 USD
+  assets:cash
+
+2025-02-02 Default
+  expenses:books  1.234
+  assets:bank

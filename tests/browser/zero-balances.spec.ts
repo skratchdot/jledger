@@ -20,7 +20,23 @@ test('closed spending accounts retain zero balances and drill into purchases and
   });
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '3');
   await expect(page.getByLabel('Filtered totals')).toContainText('0.00 USD');
-  await page.getByRole('button', { name: /Accounts/ }).click();
+  const zero = page
+    .getByLabel('Filtered totals')
+    .locator('[data-sign="zero"]')
+    .first();
+  const register = page.getByRole('table');
+  const credit = register.locator('[data-sign="negative"]').first();
+  const debit = register.locator('[data-sign="positive"]').first();
+  await expect(zero).toHaveText('0.00 USD');
+  await expect(credit).toHaveText('-12.34 USD');
+  await expect(debit).toHaveText('12.34 USD');
+  const colors = await Promise.all(
+    [zero, credit, debit].map((amount) =>
+      amount.evaluate((node) => getComputedStyle(node).color),
+    ),
+  );
+  expect(new Set(colors).size).toBe(3);
+  await page.getByRole('link', { name: /Accounts/ }).click();
   const food = page.getByRole('button', {
     name: 'expenses:food 0.00 USD',
     exact: true,
@@ -30,15 +46,25 @@ test('closed spending accounts retain zero balances and drill into purchases and
     page.getByRole('button', { name: 'assets:bank 0.00 USD', exact: true }),
   ).toBeVisible();
   await food.click();
+  await expect(register.locator('.running-total .money')).toHaveText([
+    '0.00 USD',
+    '12.34 USD',
+  ]);
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '3');
   await page.getByLabel('Month', { exact: true }).selectOption('2024-01');
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '2');
   // Account amounts keep full-journal scope even when the register shows a month.
   await expect(food).toContainText('0.00 USD');
-  await page.getByRole('button', { name: /Overview/ }).click();
+  await page.getByRole('link', { name: /Overview/ }).click();
   await expect(page.getByLabel('Filtered totals')).toContainText('12.34 USD');
   await page.getByLabel('Month', { exact: true }).selectOption('2024-02');
   await expect(page.getByLabel('Filtered totals')).toContainText('-12.34 USD');
+  await expect(
+    page
+      .getByLabel('Filtered totals')
+      .locator('[data-sign="negative"]')
+      .first(),
+  ).toHaveCSS('color', colors[1]!);
   await page.getByRole('button', { name: '· Refund', exact: true }).click();
   await expect(page.getByRole('dialog')).toContainText('zero-refund.journal:5');
   await expect(page.getByRole('dialog').locator('pre')).toContainText(
@@ -68,7 +94,7 @@ test('zero commodities stay visible beside nonzero balances and finer residuals 
   ]);
   await page.getByLabel('Commodity', { exact: true }).selectOption('USD');
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '5');
-  await page.getByRole('button', { name: /Accounts/ }).click();
+  await page.getByRole('link', { name: /Accounts/ }).click();
   const cash = page.getByRole('button', {
     name: 'assets:cash 0.20 EUR · 0.00 USD',
     exact: true,

@@ -60,7 +60,7 @@ test('total assertions validate included aliased accounts and explain their scop
   await expect(page.getByRole('dialog')).not.toContainText('all commodities');
 });
 
-test('total assertions keep assignments and malformed forms fail-closed and recover after correction', async ({
+test('total assignments show inferred amounts and malformed assertions pause reports', async ({
   page,
 }) => {
   await page.goto('./');
@@ -75,8 +75,9 @@ test('total assertions keep assignments and malformed forms fail-closed and reco
   await upload(valid);
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '2');
   await upload(valid.replace('1 USD ==', '=='));
-  await expect(page.getByRole('alert')).toContainText('balance-assignment');
-  await expect(page.getByLabel('Filtered totals')).toHaveCount(0);
+  await page.getByRole('button', { name: '· Opening', exact: true }).click();
+  await expect(page.getByRole('dialog')).toContainText('assigned');
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
   await upload(valid.replace('==', '==**'));
   await expect(page.getByRole('alert')).toContainText(
     'balance-assertion-syntax',

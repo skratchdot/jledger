@@ -1,0 +1,7 @@
+2025-01-01 Single
+  expenses:single  1 "A\B"
+  assets:single
+
+2025-01-02 Double
+  expenses:double  2 "A\\B"
+  assets:double

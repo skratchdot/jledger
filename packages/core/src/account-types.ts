@@ -1,7 +1,9 @@
-import { assertValid, type Journal, type Location } from './index.js';
+import { assertValid, type Journal, type Location, type Tag } from './index.js';
 
 export type AccountType = 'A' | 'L' | 'E' | 'R' | 'X' | 'C' | 'V' | 'G';
 export interface AccountDeclaration {
+  tags?: Tag[];
+  notes?: { text: string; source: Location }[];
   account: string;
   source: Location;
   type?: AccountType;
@@ -43,28 +45,15 @@ const typeNames = new Map<string, AccountType>([
   ['gains', 'G'],
 ]);
 export function hasAccountTypeTag(comment: string): boolean {
-  return /(?:^|[\s,])type\s*:/i.test(comment);
+  return /(?:^|[\s,]):*type\s*:/i.test(comment);
 }
-/** A deliberately narrow tag subset: one lowercase type: key, comma-delimited value. */
-export function parseAccountTypeComment(comment: string): {
-  type?: AccountType;
-  error?: string;
-} {
-  const tags = [...comment.matchAll(/(?:^|[\s,])(type\s*):([^,]*)/gi)];
-  if (!tags.length) return {};
-  if (tags.length !== 1 || tags[0]![1] !== 'type')
-    return {
-      error:
-        'Use one lowercase type: tag per account declaration; duplicate or alternate tag keys are not supported.',
-    };
-  const type = typeNames.get(tags[0]![2]!.trim().toLowerCase());
-  return type
-    ? { type }
-    : {
-        error:
-          'Unknown account type. Use A, L, E, R, X, C, V, G or asset, liability, equity, revenue, expense, cash, conversion, gains.',
-      };
+export function parseAccountType(value: string): AccountType | undefined {
+  return typeNames.get(value.toLowerCase());
 }
+
+// hledger 1.52 resolves repeated declarations by type order, independent of
+// source order. Equal types retain the first tag's provenance.
+const typeOrder = 'ALERXCVG';
 
 /** hledger English-name defaults; explicit types take precedence over every default. */
 function inferType(account: string): AccountType | null {
@@ -113,7 +102,11 @@ export function createAccountTypeResolver(
   const declaredTypes = new Set<AccountType>();
   for (const declaration of journal.accountDeclarations) {
     if (declaration.type) {
-      if (!declarations.has(declaration.account))
+      const previous = declarations.get(declaration.account)?.type;
+      if (
+        !previous ||
+        typeOrder.indexOf(previous) < typeOrder.indexOf(declaration.type)
+      )
         declarations.set(declaration.account, declaration);
       declaredTypes.add(declaration.type);
     }

@@ -136,7 +136,7 @@ alias wages = revenus:paie
     .getByLabel('Import journal files')
     .setInputFiles(
       file(
-        '2024-01-01 Unsupported\n  income:salary  -1 USD @ 2 EUR\n  assets:cash\n',
+        '2024-01-01 Unsupported\n  income:salary  -1 USD @@@ 2 EUR\n  assets:cash\n',
       ),
     );
   await expect(disclosure).toHaveCount(0);

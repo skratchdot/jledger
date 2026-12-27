@@ -1,13 +1,8 @@
 #!/usr/bin/env node
 import { Command } from 'commander';
 import { fileURLToPath } from 'node:url';
-import {
-  assertValid,
-  balances,
-  formatAmount,
-  parseJournal,
-} from '@jledger/core';
-import { readSources, resolveFiles } from './files.js';
+import { assertValid, balances, formatAmount } from '@jledger/core';
+import { readJournal, resolveFiles, type DeclarationChecks } from './files.js';
 import { createJournalServer } from './server.js';
 
 const program = new Command();
@@ -25,22 +20,37 @@ program.option(
 );
 program.addHelpText(
   'after',
-  '\nFile precedence: explicit -f/--file > nonempty LEDGER_FILE > ~/.hledger.journal.\nLEDGER_FILE glob patterns select the alphabetically first matching file.\nInclude targets must also be explicitly selected with -f/--file. No files are discovered.\nUnsupported journal syntax is an error; see docs/compatibility.md.',
+  '\nFile precedence: explicit -f/--file > nonempty LEDGER_FILE > ~/.hledger.journal.\nLEDGER_FILE glob patterns select the alphabetically first matching file.\nInclude targets must also be explicitly selected with -f/--file. No files are discovered.\nMonth/day headers use the local calendar year unless a Y or year directive sets it.\nUnsupported journal syntax is an error; see docs/compatibility.md.',
 );
 
-async function journal() {
+async function journal(checks: DeclarationChecks = {}) {
   const files = await resolveFiles(program.opts<{ file: string[] }>().file);
-  const result = parseJournal(await readSources(files));
+  const result = await readJournal(files, checks);
   for (const d of result.diagnostics)
     process.stderr.write(`${d.file}:${d.line}: ${d.code}: ${d.message}\n`);
   assertValid(result);
+  if (result.roundedCostCount)
+    process.stderr.write(
+      `Checked ${result.roundedCostCount} unit-cost transaction(s) at settlement precision. Reports retain the original amounts.\n`,
+    );
+  if (result.rules?.length)
+    process.stderr.write(
+      `Retained ${result.rules.length} rule(s) as metadata. Reports exclude scheduled postings and do not apply automatic tags.\n`,
+    );
+  if (result.hasWildcardIncludes)
+    process.stderr.write(
+      'Wildcard includes match only selected files. Check that you selected every expected file. Unreferenced files also contribute to totals.\n',
+    );
   return result;
 }
 program
   .command('check')
   .description('Parse and validate selected journal files')
-  .action(async () => {
-    const result = await journal();
+  .option('--strict-accounts', 'require declarations for all posted accounts')
+  .option('--strict-payees', 'require declarations for transaction payees')
+  .option('--strict-tags', 'require declarations for custom tag names')
+  .action(async (options: DeclarationChecks) => {
+    const result = await journal(options);
     console.log(
       `OK: ${result.sources.length} file(s), ${result.transactions.length} transaction(s).`,
     );

@@ -1,0 +1,5 @@
+account expenses:food  ; group:living, food:
+account expenses:food  ; group:groceries, aisle:fresh
+2026-05-01 Market
+  expenses:food  4 USD
+  assets:cash

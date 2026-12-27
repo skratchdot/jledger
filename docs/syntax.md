@@ -25,7 +25,8 @@ logical line; a final LF adds a zero-width final logical line. A lone CR remains
 body text. These conventions preserve the accounting parser's line numbering.
 
 The kinds distinguish blank lines, line comments, block-comment delimiters and
-bodies, transaction-shaped headers, indented posting-shaped lines, selected known
+bodies, transaction-shaped headers, automatic and periodic rule headers,
+indented posting-shaped lines, selected known
 directive names, and unknown text. Classification describes source shape only:
 
 - Invalid calendar dates can still be transaction-shaped.

@@ -10,6 +10,7 @@ const file = {
 async function openJournal(page: Page) {
   await page.goto('./');
   await page.getByLabel('Import journal files').setInputFiles(file);
+  await page.getByLabel('Commodity', { exact: true }).selectOption('EUR');
   await expect(page.getByRole('table')).toContainText('Euro coffee');
   await page.getByLabel('Commodity', { exact: true }).selectOption('USD');
   await expect(page.getByLabel('Filtered totals')).toContainText('110.57 USD');

@@ -1,0 +1,7 @@
+alias home = household
+apply account home
+account food  ; type:X
+2025-01-02 Meal
+  food  5 USD
+  cash
+end apply account

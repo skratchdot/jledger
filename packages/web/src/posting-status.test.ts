@@ -121,7 +121,9 @@ describe('posting status exploration', () => {
     ).toMatchObject({ count: 1 });
     const row = engine.rows(0, 1)[0]!;
     expect(row.description).toBe('Pending');
-    expect(row.postings[1]).toMatchObject({
+    expect(row.matchingPostingIndices).toEqual([1]);
+    expect(row.postings).toEqual([engine.detail(row.id)!.postings[1]]);
+    expect(row.postings[0]).toMatchObject({
       status: '*',
       inferred: true,
       amount: { quantity: '-0.10' },

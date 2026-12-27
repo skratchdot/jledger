@@ -1,0 +1,16 @@
+P 2025-02-04 AAPL 210 USD
+
+2025-01-01 Open
+  assets:cash  1000 USD
+  assets:shares  3 AAPL
+  equity:opening:shares  -3 AAPL
+  equity:opening:cash  -1000 USD
+2025-02-01 Dinner
+  expenses:dining  15 USD
+  liabilities:card
+2025-02-03 Card
+  liabilities:card  10 USD
+  assets:cash
+2025-02-04 Transfer
+  assets:bank  50 USD
+  assets:cash

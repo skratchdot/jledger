@@ -1,0 +1,11 @@
+* Household
+**Groceries
+comment
+2025-01-01 Ignored
+  food  999 USD
+  cash
+end comment
+2025-01-02 Market
+  * food  3 USD
+  cash
+* End

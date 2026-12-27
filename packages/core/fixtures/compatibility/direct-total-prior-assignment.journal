@@ -1,0 +1,8 @@
+2026-02-01 Opening
+  assets:bank  12.25 USD
+  assets:bank:checking  20 USD
+  equity:opening
+
+2026-02-02 Adjust direct balance
+  assets:bank  == 8.50 USD
+  expenses:fees

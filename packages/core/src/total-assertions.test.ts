@@ -115,10 +115,15 @@ describe('direct total balance assertions', () => {
       quantity: '1234.56',
     });
   });
-  it.each(['== 1 USD', '= 1 USD'])(
-    'keeps omitted-amount assignments unsupported: %s',
+  it.each(['== 1 USD', '==* 1 USD'])(
+    'assigns the difference from a prior direct balance: %s',
     (amount) => {
-      rejects(tx(amount), 'balance-assignment');
+      const journal = parse(tx('1.25 USD') + tx(amount));
+      expect(journal.diagnostics).toEqual([]);
+      expect(journal.transactions[1]!.postings[0]).toMatchObject({
+        amount: { quantity: '-0.25', commodity: 'USD' },
+        balanceAssertionTotal: true,
+      });
     },
   );
   it.each([
