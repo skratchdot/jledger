@@ -80,15 +80,16 @@ test('narrow sidebar exposes every planned page without overflow', async ({
     journal: 3,
     settings: 4,
   })) {
+    await page.getByRole('button', { name: 'Open navigation' }).click();
     await nav(page)
       .getByRole('button', { name: 'Expand ' + section + ' pages' })
       .click();
     const links = nav(page).locator('.workspace-links a');
     await expect(links).toHaveCount(count);
+    const title = (await links.last().innerText()).trim();
     await links.last().click();
-    await expect(heading(page)).toHaveText(
-      (await links.last().innerText()).trim(),
-    );
+    await expect(nav(page)).toBeHidden();
+    await expect(heading(page)).toHaveText(title);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -121,4 +122,32 @@ test('offline bookmarks keep the destination and release imported data', async (
   await nav(page).getByRole('link', { name: 'Settings', exact: true }).click();
   await nav(page).getByRole('link', { name: 'Privacy', exact: true }).click();
   await expect(heading(page)).toHaveText('Privacy');
+});
+
+test('navigation dismisses and switches layouts at the mobile breakpoint', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 480 });
+  await page.goto('./');
+  const menu = page.getByRole('button', { name: 'Open navigation' });
+  await expect(menu).toBeVisible();
+  await expect(nav(page)).toBeHidden();
+  await menu.press('Enter');
+  await expect(nav(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+  await menu.click();
+  await page.getByRole('button', { name: 'Close navigation' }).click();
+  await expect(nav(page)).toBeHidden();
+  await menu.click();
+  await page.mouse.click(5, 200);
+  await expect(nav(page)).toBeHidden();
+  await menu.click();
+  await page.setViewportSize({ width: 701, height: 600 });
+  await expect(menu).toBeHidden();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(nav(page)).toBeVisible();
+  await page.setViewportSize({ width: 700, height: 600 });
+  await expect(menu).toBeVisible();
+  await expect(nav(page)).toBeHidden();
 });

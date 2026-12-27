@@ -40,6 +40,7 @@ test('mobile activity opens the latest matching month and drills into leap-day p
   await search.fill('Market');
   await status.selectOption('!');
   await expect(register).toHaveAttribute('aria-rowcount', '4');
+  await page.getByRole('button', { name: 'Open navigation' }).click();
   await page.getByRole('link', { name: 'Activity', exact: true }).click();
   const calendar = page.getByRole('region', { name: 'Activity calendar' });
   const action = (name: string) =>

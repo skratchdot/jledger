@@ -38,6 +38,7 @@ test('mobile Journal pages through read-only lines and discards replaced sources
     ),
   ]);
   await expect(page.getByRole('table')).toContainText('Supplies');
+  await page.getByRole('button', { name: 'Open navigation' }).click();
   await openJournal(page);
   const browser = source(page);
   const rows = lines(page);

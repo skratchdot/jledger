@@ -71,6 +71,7 @@ test('mobile holdings page through accounts and clear on invalid replacement', a
     ['2025-02-04 Deposits', ...accounts, '  income:salary', ''].join('\n'),
   );
   await expect(page.getByRole('table')).toContainText('Deposits');
+  await page.getByRole('button', { name: 'Open navigation' }).click();
   await page.getByRole('link', { name: /Finances/ }).click();
   const holdings = page.getByRole('region', { name: 'Holdings' });
   const rows = holdings.getByRole('listitem');
@@ -120,6 +121,7 @@ test('statement periods follow posting dates on open and keep a common close acr
   assets:fund  1 ABC
   equity`);
   await expect(page.getByRole('table')).toContainText('Lunch');
+  await page.getByRole('button', { name: 'Open navigation' }).click();
   await page.getByRole('link', { name: 'Finances' }).click();
   const month = page.getByLabel('Statement month');
   const unit = page.getByLabel('Reporting commodity');
@@ -184,6 +186,7 @@ test('price details warn about old quotes, explain exclusions and reset pages', 
     buffer: Buffer.from(text),
   });
   await expect(page.getByRole('table')).toContainText('Pay');
+  await page.getByRole('button', { name: 'Open navigation' }).click();
   await page.getByRole('link', { name: 'Finances' }).click();
   const net = page.getByRole('region', { name: 'Priced net assets' });
   await expect(net).toContainText('32.22 USD');

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { Dialog } from '@base-ui/react/dialog';
+import { useEffect, useState } from 'react';
 import { Button } from './ui/button';
 import './workspace-nav.css';
 
@@ -18,13 +19,26 @@ export function WorkspaceNav({
   path: string;
   accountCount: number;
 }) {
+  const [mobile, setMobile] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 700px)');
+    const update = () => {
+      setMobile(query.matches);
+      setMenuOpen(false);
+    };
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
   const [expanded, setExpanded] = useState<Destination | null>(view);
   const [previous, setPrevious] = useState(path);
   if (previous !== path) {
+    setMenuOpen(false);
     setPrevious(path);
     setExpanded(view);
   }
-  return (
+  const navigation = (
     <nav className="workspace-nav" aria-label="Workspace">
       {sections.map((id) => {
         const { label, icon, children } = destinations[id];
@@ -47,6 +61,7 @@ export function WorkspaceNav({
                     : undefined
                 }
                 onClick={() => {
+                  setMenuOpen(false);
                   setExpanded(id);
                 }}
               >
@@ -102,6 +117,7 @@ export function WorkspaceNav({
                     return (
                       <a
                         key={target}
+                        onClick={() => setMenuOpen(false)}
                         href={'#' + target}
                         aria-current={path === target ? 'page' : undefined}
                       >
@@ -115,5 +131,46 @@ export function WorkspaceNav({
         );
       })}
     </nav>
+  );
+
+  if (!mobile) return navigation;
+  return (
+    <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
+      <Dialog.Trigger className="menu-button" aria-label="Open navigation">
+        <svg
+          aria-hidden="true"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+        >
+          <path d="M3 6h18M3 12h18M3 18h18" />
+        </svg>
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Backdrop className="menu-backdrop" />
+        <Dialog.Popup className="workspace-drawer">
+          <div className="drawer-heading">
+            <Dialog.Title>Workspace</Dialog.Title>
+            <Dialog.Close className="menu-button" aria-label="Close navigation">
+              <svg
+                aria-hidden="true"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              >
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </Dialog.Close>
+          </div>
+          {navigation}
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

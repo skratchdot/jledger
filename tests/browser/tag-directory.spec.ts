@@ -114,6 +114,7 @@ test('mobile tag paging and local search leave the register intact and clear on 
   await upload(page, text);
   const register = page.getByRole('table', { name: 'Transaction register' });
   await expect(register).toHaveAttribute('aria-rowcount', '14');
+  await page.getByRole('button', { name: 'Open navigation' }).click();
   const { directory, tag } = await activity(page);
   const tags = directory.getByRole('button', { name: /^Filter tag / });
   const previous = directory.getByRole('button', { name: 'Previous tags' });

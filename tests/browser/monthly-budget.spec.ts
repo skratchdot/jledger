@@ -107,6 +107,7 @@ test('mobile budget pages exclude virtual spending and reset on replacement', as
   );
   await expect(page.getByRole('table')).toContainText('Receipt');
   const finances = page.getByRole('link', { name: 'Finances', exact: true });
+  await page.getByRole('button', { name: 'Open navigation' }).click();
   await finances.click();
   const region = panel(page);
   const rows = table(page).locator('tbody tr');
@@ -136,6 +137,7 @@ test('mobile budget pages exclude virtual spending and reset on replacement', as
   await expect(page.getByLabel('Filtered totals')).not.toContainText(
     '100.00 USD',
   );
+  await page.getByRole('button', { name: 'Open navigation' }).click();
   await finances.click();
   await expect(rows).toHaveCount(10);
   await upload('2024-02-29 New\n  expenses:food  2 USD\n  assets:cash\n');
