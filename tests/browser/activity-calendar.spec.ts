@@ -1,3 +1,4 @@
+import { openFilters } from './filter-controls';
 import { expect, test } from '@playwright/test';
 
 test('mobile activity opens the latest matching month and drills into leap-day postings', async ({
@@ -32,19 +33,19 @@ test('mobile activity opens the latest matching month and drills into leap-day p
   });
   const search = page.getByLabel('Search transactions');
   const status = page.getByLabel('Status', { exact: true });
-  const month = page.getByLabel('Month', { exact: true });
+  const month = page.getByLabel('Reporting period', { exact: true });
   const from = page.getByLabel('From date', { exact: true });
   const through = page.getByLabel('Through date', { exact: true });
   const register = page.getByRole('table', { name: 'Transaction register' });
   await expect(register).toHaveAttribute('aria-rowcount', '6');
   await search.fill('Market');
+  await openFilters(page);
   await status.selectOption('!');
   await expect(register).toHaveAttribute('aria-rowcount', '4');
   await page.getByRole('button', { name: 'Open navigation' }).click();
   await page.getByRole('link', { name: 'Activity', exact: true }).click();
   const calendar = page.getByRole('region', { name: 'Activity calendar' });
-  const action = (name: string) =>
-    calendar.getByRole('button', { name, exact: true });
+  const action = (name: string) => calendar.getByRole('button', { name });
   await expect(action('View 2024-03-05')).toBeVisible();
   await expect(month).toHaveValue('');
   await expect(from).toHaveValue('');
@@ -66,7 +67,7 @@ test('mobile activity opens the latest matching month and drills into leap-day p
     ),
   ).toBe(true);
   await leap.click();
-  await expect(month).toHaveValue('');
+  await expect(month).toHaveValue('custom');
   await expect(from).toHaveValue('2024-02-29');
   await expect(through).toHaveValue('2024-02-29');
   await expect(search).toHaveValue('Market');
@@ -121,9 +122,9 @@ test('navigation skips missing journal months and preserves an empty selected mo
   await expect(previous).toBeDisabled();
   await page.getByLabel('Search transactions').fill('Food');
   await expect(salary).toHaveCount(0);
-  await expect(page.getByLabel('Month', { exact: true })).toHaveValue(
-    '2024-12',
-  );
+  await expect(
+    page.getByLabel('Reporting period', { exact: true }),
+  ).toHaveValue('2024-12');
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '1');
   await next.click();
   await expect(

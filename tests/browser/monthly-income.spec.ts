@@ -1,3 +1,4 @@
+import { openFilters, customDates } from './filter-controls';
 import { expect, test } from '@playwright/test';
 const file = (text: string) => ({
   name: 'monthly-income.journal',
@@ -39,7 +40,6 @@ test('monthly income pages exact values and links keyboard month selection, sour
   await expect(next).toBeDisabled();
   const finalMonth = table.getByRole('button', {
     name: 'Filter month 2025-01',
-    exact: true,
   });
   await expect(table.getByRole('row').last()).toContainText(
     '-0.000000000000000001 USD',
@@ -104,13 +104,12 @@ alias wages = revenus:paie
   await expect(table).toContainText('0.10 USD');
   await expect(table).toContainText('0.20 USD');
   await expect(table.getByRole('row').nth(1)).toContainText('0.00 USD');
+  await openFilters(page);
   await page.getByLabel('Status', { exact: true }).selectOption('!');
   await expect(
     table.getByRole('row').filter({ hasText: '2024-03' }),
   ).toContainText('0.00 USD');
-  await table
-    .getByRole('button', { name: 'Filter month 2024-02', exact: true })
-    .click();
+  await table.getByRole('button', { name: 'Filter month 2024-02' }).click();
   await expect(
     page.getByRole('table', { name: 'Transaction register' }),
   ).toContainText('posted 2024-02-29');
@@ -129,6 +128,7 @@ alias wages = revenus:paie
     exact: true,
   });
   await expect(table).toContainText('0.01');
+  await customDates(page);
   await page.getByLabel('From date', { exact: true }).fill('2025-01-01');
   await expect(table.getByRole('row')).toHaveCount(1);
   await expect(disclosure).toContainText('No matching monthly income.');

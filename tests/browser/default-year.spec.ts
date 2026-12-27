@@ -20,7 +20,9 @@ test('declared years flow through selected includes, exact reports and source ex
   ]);
   await expect(page.getByLabel('Filtered totals')).toContainText('0.55 USD');
   await expect(page.getByLabel('Filtered totals')).toContainText('10.00 USD');
-  await page.getByLabel('Month', { exact: true }).selectOption('2024-02');
+  await page
+    .getByLabel('Reporting period', { exact: true })
+    .selectOption('2024-02');
   await expect(page.getByLabel('Filtered totals')).toContainText('0.30 USD');
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '3');
   await page
@@ -36,10 +38,14 @@ test('declared years flow through selected includes, exact reports and source ex
     '2/29 ! Leap coffee',
   );
   await page.getByRole('button', { name: 'Close', exact: true }).click();
-  await page.getByLabel('Month', { exact: true }).selectOption('2024-03');
+  await page
+    .getByLabel('Reporting period', { exact: true })
+    .selectOption('2024-03');
   await expect(page.getByLabel('Filtered totals')).toContainText('-0.05 USD');
   await expect(page.getByRole('table')).toContainText('Refund');
-  await page.getByLabel('Month', { exact: true }).selectOption('2028-02');
+  await page
+    .getByLabel('Reporting period', { exact: true })
+    .selectOption('2028-02');
   await expect(page.getByLabel('Filtered totals')).toContainText('0.30 USD');
   await page
     .getByRole('button', { name: '· Child future', exact: true })
@@ -133,7 +139,9 @@ test('each include applies its own date context and opens the right transaction'
     ['2024', 1],
     ['2025', 3],
   ] as const) {
-    await page.getByLabel('Month', { exact: true }).selectOption(year + '-01');
+    await page
+      .getByLabel('Reporting period', { exact: true })
+      .selectOption(year + '-01');
     await expect(page.getByLabel('Filtered totals')).toContainText('2.50 USD');
     await page.getByRole('button', { name: '· Fee', exact: true }).click();
     const dialog = page.getByRole('dialog');

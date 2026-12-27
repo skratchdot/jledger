@@ -38,9 +38,7 @@ test('literal aliases drive classification, exact reports, original-name search 
   await page
     .getByRole('button', { name: 'Clear filters', exact: true })
     .click();
-  await page
-    .getByRole('button', { name: 'Filter dépenses:repas', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Filter dépenses:repas' }).click();
   await expect(page.getByLabel('Filtered totals')).toContainText('0.20 USD');
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '2');
   await page
@@ -110,9 +108,7 @@ test('scoped declarations classify only prefixed meals and preserve the source p
       'packages/core/fixtures/compatibility/account-scope.journal',
     );
   await expect(page.getByLabel('Filtered totals')).toContainText('5.00 USD');
-  await page
-    .getByRole('button', { name: 'Filter home:food', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Filter home:food' }).click();
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '2');
   await page.getByRole('button', { name: '· Meal', exact: true }).click();
   await expect(page.getByRole('dialog')).toContainText(

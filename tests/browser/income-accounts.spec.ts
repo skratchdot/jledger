@@ -1,3 +1,4 @@
+import { openFilters } from './filter-controls';
 import { expect, test } from '@playwright/test';
 const file = (text: string) => ({
   name: 'income.journal',
@@ -95,7 +96,10 @@ test('income breakdown follows typed aliases, split dates, status, currency and 
     name: 'Income accounts · USD',
     exact: true,
   });
-  await page.getByLabel('Month', { exact: true }).selectOption('2024-03');
+  await page
+    .getByLabel('Reporting period', { exact: true })
+    .selectOption('2024-03');
+  await openFilters(page);
   await page.getByLabel('Status', { exact: true }).selectOption('!');
   await expect(table).toContainText('revenus:paie');
   await expect(table).toContainText('0.17 USD');

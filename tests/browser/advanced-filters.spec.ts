@@ -1,3 +1,4 @@
+import { openFilters, customDates } from './filter-controls';
 import { expect, test, type Page } from '@playwright/test';
 
 const file = (name: string, text: string) => ({
@@ -40,7 +41,7 @@ include purchases.journal
     ),
   ]);
   await expect(page.getByLabel('Filtered totals')).toContainText('13.61 USD');
-  await page.getByText('More filters', { exact: true }).click();
+  await page.getByRole('button', { name: /^Filters/ }).click();
   return (label: string) =>
     label === 'Source file'
       ? page.getByRole('combobox', { name: label, exact: true })
@@ -72,7 +73,6 @@ test('a split cannot match an inherited tag and exact amount on different postin
   await expect(
     page.getByRole('button', {
       name: 'Filter expenses:food:cafe',
-      exact: true,
     }),
   ).toHaveCount(0);
   await field('Tag value').fill('Home');
@@ -98,6 +98,7 @@ test('presets restore advanced restrictions and clear filters resets them', asyn
   for (const [name, value] of Object.entries(saved))
     await field(name).fill(value);
   await expect(field('Filtered totals')).toContainText('4.21 USD');
+  await openFilters(page);
   await page.locator('.saved-filters > summary').click();
   await field('Filter name').fill('Lunch receipts');
   await page
@@ -150,6 +151,7 @@ test('narrow filters preserve decimal precision and show both validation errors'
   await expect(page.getByRole('table')).toContainText('Lunch split');
   await expect(page.getByRole('table')).not.toContainText('expenses:fees');
   await field('Maximum amount').fill('2.10');
+  await customDates(page);
   await field('From date').fill('2025-02-01');
   await field('Through date').fill('2025-01-01');
   await expect(page.getByRole('alert')).toContainText('Minimum amount');

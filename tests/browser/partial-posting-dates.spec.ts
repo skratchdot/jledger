@@ -35,7 +35,9 @@ test('partial posting dates use transaction years through includes, reports and 
     'date:2/29',
   );
   await page.getByRole('button', { name: 'Close', exact: true }).click();
-  await page.getByLabel('Month', { exact: true }).selectOption('2024-01');
+  await page
+    .getByLabel('Reporting period', { exact: true })
+    .selectOption('2024-01');
   await expect(page.getByLabel('Filtered totals')).toContainText('0.20 USD');
   await expect(page.getByRole('table')).toContainText('2024-12-31');
   await expect(page.getByRole('table')).toContainText('posted 2024-01-01');

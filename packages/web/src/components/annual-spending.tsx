@@ -188,9 +188,9 @@ export function AnnualSpending({
               type="button"
               key={key}
               disabled={busy}
-              aria-label={'Filter selected dates by ' + key}
               onClick={() => onAccount(key)}
             >
+              <span className="sr-only">Filter selected dates by {key}, </span>
               {content}
             </button>
           ) : (

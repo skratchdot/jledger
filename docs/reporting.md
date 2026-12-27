@@ -59,7 +59,7 @@ available, `comparison.surplus` is the prior result and
 
 The optional second argument accepts `yieldControl` and `cancelled` callbacks.
 Cancellation returns `null`. Replacing the journal discards the previous
-index, including pending results. The [More filters panel](explorer-filters.md#more-filters)
+index, including pending results. The [Filters panel](explorer-filters.md#more-filters)
 uses the same posting criteria as the worker’s register preview. Each row
 contains up to three matching postings. Inspect a transaction to see all
 of its postings, including those outside the selected scope.

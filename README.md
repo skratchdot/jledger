@@ -150,7 +150,7 @@ installation is a later milestone.
 - [Activity](docs/explorer-filters.md#activity) shows a posting calendar and ranks payees and purchases by net spending. Select a payee or [tag and value](docs/explorer-filters.md#tag-directory) to filter the register or a purchase to inspect the source.
 - [Journal periods](docs/explorer-filters.md#journal-periods) use the latest posting in each commodity for month, 30-day and year-to-date shortcuts.
 - Interactive expense categories and monthly charts, plus inclusive [date ranges](docs/explorer-filters.md), status, commodity,
-  account, and text filters. [More filters](docs/explorer-filters.md#more-filters) adds payee, description, source file,
+  account, and text filters. [Filters](docs/explorer-filters.md#more-filters) adds payee, description, source file,
   account exclusions, exact amount bounds and tags. [Posting status](docs/posting-status.md) overrides
   transaction status, with inheritance explained in details. Income/spending follows [journal account types](docs/account-types.md),
   with inherited declarations, child overrides, and English-name defaults.

@@ -51,7 +51,9 @@ test('net payees and individual purchases drill into the same filtered register 
   assets:cash
 `,
   );
-  await page.getByLabel('Month', { exact: true }).selectOption('2025-01');
+  await page
+    .getByLabel('Reporting period', { exact: true })
+    .selectOption('2025-01');
   const { payees, purchases, register } = await openActivity(page);
   const merchants = payees.getByRole('listitem');
   await expect(merchants).toHaveCount(2);

@@ -1,3 +1,4 @@
+import { openFilters, customDates } from './filter-controls';
 import { expect, test, type Page } from '@playwright/test';
 const text =
   '2024-02-29 ! Coffee old\n  expenses:coffee  0.10 USD\n  assets:cash\n\n2024-03-01 ! Coffee new\n  expenses:coffee  0.20 USD\n  assets:cash\n\n2024-03-02 Tea\n  expenses:tea  0.30 EUR\n  assets:cash\n\n2024-03-03 Salary\n  income:salary  -1000 USD\n  assets:cash\n';
@@ -14,8 +15,8 @@ async function open(page: Page) {
   await page.goto('./');
   await page.getByLabel('Import journal files').setInputFiles(file);
   await expect(page.getByLabel('Filtered totals')).toContainText('0.30 USD');
-  await expect(undo(page)).toBeDisabled();
-  await expect(redo(page)).toBeDisabled();
+  await expect(undo(page)).toHaveCount(0);
+  await expect(redo(page)).toHaveCount(0);
 }
 
 test('filter undo/redo restores complete month and preset scopes with keyboard controls', async ({
@@ -24,13 +25,17 @@ test('filter undo/redo restores complete month and preset scopes with keyboard c
   await open(page);
   await page.getByLabel('Commodity', { exact: true }).selectOption('EUR');
   await page.getByLabel('Commodity', { exact: true }).selectOption('USD');
-  await page.getByLabel('Month', { exact: true }).selectOption('2024-03');
+  await page
+    .getByLabel('Reporting period', { exact: true })
+    .selectOption('2024-03');
   await expect(
     page.getByRole('region', { name: 'Previous month comparison' }),
   ).toContainText('0.10 USD');
   await undo(page).focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByLabel('Month', { exact: true })).toHaveValue('');
+  await expect(
+    page.getByLabel('Reporting period', { exact: true }),
+  ).toHaveValue('');
   await expect(page.getByLabel('From date', { exact: true })).toHaveValue('');
   await expect(page.getByLabel('Through date', { exact: true })).toHaveValue(
     '',
@@ -44,9 +49,9 @@ test('filter undo/redo restores complete month and preset scopes with keyboard c
   await expect(undo(page)).toBeFocused();
   await redo(page).focus();
   await page.keyboard.press('Space');
-  await expect(page.getByLabel('Month', { exact: true })).toHaveValue(
-    '2024-03',
-  );
+  await expect(
+    page.getByLabel('Reporting period', { exact: true }),
+  ).toHaveValue('2024-03');
   await expect(page.getByLabel('From date', { exact: true })).toHaveValue(
     '2024-03-01',
   );
@@ -61,15 +66,14 @@ test('filter undo/redo restores complete month and preset scopes with keyboard c
   await expect(page.getByLabel('Filtered totals')).toContainText('0.20 USD');
   await undo(page).click();
   await expect(page.getByLabel('Search transactions')).toHaveValue('');
-  await expect(page.getByLabel('Month', { exact: true })).toHaveValue(
-    '2024-03',
-  );
+  await expect(
+    page.getByLabel('Reporting period', { exact: true }),
+  ).toHaveValue('2024-03');
   await redo(page).click();
   await expect(page.getByLabel('Search transactions')).toHaveValue('Coffee');
+  await openFilters(page);
   await page.getByLabel('Status', { exact: true }).selectOption('!');
-  await page
-    .getByRole('button', { name: 'Filter expenses:coffee', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Filter expenses:coffee' }).click();
   await page.locator('.saved-filters > summary').click();
   await page.getByLabel('Filter name', { exact: true }).fill('Coffee March');
   await page
@@ -93,32 +97,33 @@ test('filter undo/redo restores complete month and preset scopes with keyboard c
     'EUR',
   );
   await expect(page.getByLabel('Status', { exact: true })).toHaveValue('all');
-  await expect(page.getByLabel('Month', { exact: true })).toHaveValue('');
-  await expect(page.getByLabel('Active filters')).not.toContainText(
-    'expenses:coffee',
-  );
+  await expect(
+    page.getByLabel('Reporting period', { exact: true }),
+  ).toHaveValue('');
+  await expect(page.getByLabel('Active filters')).toHaveCount(0);
   await redo(page).click();
   await expect(page.getByLabel('Search transactions')).toHaveValue('Coffee');
   await expect(page.getByLabel('Commodity', { exact: true })).toHaveValue(
     'USD',
   );
   await expect(page.getByLabel('Status', { exact: true })).toHaveValue('!');
-  await expect(page.getByLabel('Month', { exact: true })).toHaveValue(
-    '2024-03',
-  );
+  await expect(
+    page.getByLabel('Reporting period', { exact: true }),
+  ).toHaveValue('2024-03');
   await expect(page.getByLabel('Active filters')).toContainText(
     'expenses:coffee',
   );
   await expect(
     page.getByRole('region', { name: 'Previous month comparison' }),
   ).toContainText('0.10 USD');
+  await customDates(page);
   await page.getByLabel('From date', { exact: true }).fill('2024-04-01');
   await expect(page.getByRole('alert')).toBeVisible();
   await undo(page).click();
   await expect(page.getByRole('alert')).toHaveCount(0);
-  await expect(page.getByLabel('Month', { exact: true })).toHaveValue(
-    '2024-03',
-  );
+  await expect(
+    page.getByLabel('Reporting period', { exact: true }),
+  ).toHaveValue('2024-03');
   await redo(page).click();
   await expect(page.getByRole('alert')).toBeVisible();
   await undo(page).click();
@@ -171,8 +176,9 @@ test.describe('import lifecycle', () => {
     await expect(page.getByLabel('Filtered totals')).toContainText('0.30 USD');
     await page.getByLabel('Import journal files').setInputFiles(file);
     await expect(page.getByLabel('Search transactions')).toHaveValue('');
-    await expect(undo(page)).toBeDisabled();
-    await expect(redo(page)).toBeDisabled();
+    await expect(undo(page)).toHaveCount(0);
+    await expect(redo(page)).toHaveCount(0);
+    await openFilters(page);
     await page.getByLabel('Status', { exact: true }).selectOption('!');
     await expect(undo(page)).toBeEnabled();
     await page
@@ -182,8 +188,8 @@ test.describe('import lifecycle', () => {
       page.getByRole('heading', { name: 'Meet your journal’s better half.' }),
     ).toBeVisible();
     await page.getByLabel('Import journal files').setInputFiles(file);
-    await expect(undo(page)).toBeDisabled();
-    await expect(redo(page)).toBeDisabled();
+    await expect(undo(page)).toHaveCount(0);
+    await expect(redo(page)).toHaveCount(0);
   });
 });
 
@@ -196,9 +202,7 @@ test('history stays out of persistent storage and URLs and clears after an offli
   const url = page.url(),
     marker = 'private-filter-history-987431';
   await page.getByLabel('Search transactions').fill(marker);
-  await page
-    .getByRole('button', { name: 'Clear search filter', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Clear search filter' }).click();
   await expect(undo(page)).toBeEnabled();
   expect(
     await page.evaluate(
@@ -242,7 +246,7 @@ test('history stays out of persistent storage and URLs and clears after an offli
     .getByRole('button', { name: 'Explore sample journal', exact: true })
     .click();
   await expect(page.getByRole('table')).toContainText('Northwind');
-  await expect(undo(page)).toBeDisabled();
-  await expect(redo(page)).toBeDisabled();
+  await expect(undo(page)).toHaveCount(0);
+  await expect(redo(page)).toHaveCount(0);
   await expect(page.getByLabel('Search transactions')).toHaveValue('');
 });

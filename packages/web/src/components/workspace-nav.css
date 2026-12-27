@@ -98,13 +98,13 @@
   color: var(--nav-muted);
   font-size: 0.875rem;
 }
-.sidebar .sidebar-import {
+:is(.sidebar, .workspace-drawer) .sidebar-import {
   border: 1px solid var(--nav-border);
   color: var(--nav-accent);
   background: white;
   font-size: 0.95rem;
 }
-.sidebar .sidebar-import:hover {
+:is(.sidebar, .workspace-drawer) .sidebar-import:hover {
   background: var(--nav-hover);
 }
 .sidebar .privacy-card {
@@ -139,7 +139,7 @@
   .workspace-row .nav-item small {
     display: none;
   }
-  .sidebar .sidebar-import {
+  :is(.sidebar, .workspace-drawer) .sidebar-import {
     padding-inline: 4px;
   }
 }

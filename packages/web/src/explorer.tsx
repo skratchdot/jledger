@@ -25,7 +25,7 @@ import {
 } from '@jledger/core';
 import demo from '@jledger/examples/demo.journal?raw';
 import { chartPercentages } from './chart-scale';
-import { JournalPeriods } from './components/journal-periods';
+import { journalPeriods } from './journal-periods';
 import { JournalBrowser } from './components/journal-browser';
 import { ActivityCalendar } from './components/activity-calendar';
 import { TagDirectory } from './components/tag-directory';
@@ -37,12 +37,15 @@ import { AdvancedFilters } from './components/advanced-filters';
 import {
   emptyAdvancedFilters,
   snapshotFilters,
-  hasAdvancedFilters,
   clearAdvancedFilter,
   useFilterHistory,
 } from './filter-history';
 import { dateRangeError, monthBounds, type Filters } from './report-filters';
-import { ActiveFilters, type FilterChip } from './components/active-filters';
+import {
+  filterChips,
+  ActiveFilters,
+  type FilterChip,
+} from './components/active-filters';
 import { SavedFilters } from './components/saved-filters';
 import { MonthlySpendingChart } from './components/monthly-spending-chart';
 import { MonthlySurplus } from './components/monthly-surplus';
@@ -176,18 +179,27 @@ export function Explorer() {
   );
   const accountSearchInput = useRef<HTMLInputElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
+  const [editingDates, setEditingDates] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const filterToggle = useRef<HTMLButtonElement>(null);
+  function closeFilters() {
+    setExpanded(false);
+    filterToggle.current?.focus();
+  }
   const fromDateInput = useRef<HTMLInputElement>(null);
   const realOnlyInput = useRef<HTMLInputElement>(null);
   const statusInput = useRef<HTMLSelectElement>(null);
-  const monthInput = useRef<HTMLSelectElement>(null);
+  const periodInput = useRef<HTMLSelectElement>(null);
   const nextLocal = useRef(false);
   const importFilters = useRef(filters);
   const importTrigger = useRef<HTMLButtonElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const folderInput = useRef<HTMLInputElement>(null);
   function resetFilters() {
+    setEditingDates(false);
     history.change({
       ...emptyAdvancedFilters,
+      budgetMonth: undefined,
       query: '',
       account: '',
       month: '',
@@ -199,6 +211,7 @@ export function Explorer() {
     setSelected(null);
   }
   function applyFilters(next: Filters) {
+    setEditingDates(false);
     history.change(snapshotFilters(next));
     setSelected(null);
   }
@@ -212,14 +225,19 @@ export function Explorer() {
       searchInput.current?.focus();
     } else if (filter === 'realOnly') {
       history.change({ realOnly: false });
-      realOnlyInput.current?.focus();
+      if (expanded) realOnlyInput.current?.focus();
+      else searchInput.current?.focus();
     } else if (filter === 'status') {
       setStatus('all');
-      statusInput.current?.focus();
+      if (expanded) statusInput.current?.focus();
+      else searchInput.current?.focus();
     } else if (filter === 'dates') {
       selectMonth('');
-      fromDateInput.current?.focus();
-    } else history.change(clearAdvancedFilter(filter));
+      periodInput.current?.focus();
+    } else {
+      history.change(clearAdvancedFilter(filter));
+      filterToggle.current?.focus();
+    }
     setSelected(null);
   }
   function selectYear(year: string, nextAccount = account) {
@@ -230,9 +248,10 @@ export function Explorer() {
       dateTo: dateTo.startsWith(year) ? dateTo : year + '-12-31',
     });
     setSelected(null);
-    fromDateInput.current?.focus({ preventScroll: true });
+    periodInput.current?.focus({ preventScroll: true });
   }
   function selectMonth(next: string) {
+    setEditingDates(false);
     const bounds = next ? monthBounds(next) : { dateFrom: '', dateTo: '' };
     history.change({ month: next, ...bounds });
     setSelected(null);
@@ -318,6 +337,7 @@ export function Explorer() {
       )
         navigate(preferences.startPage);
       manualImport.current = false;
+      setEditingDates(false);
       history.reset(nextFilters);
       setTagPage({ search: '', offset: 0 });
       importFilters.current = nextFilters;
@@ -348,23 +368,62 @@ export function Explorer() {
   }, []);
 
   const overview = view === 'overview' && !standalone;
+  const chips = filterChips(filters);
+
+  const periods = latestDate ? journalPeriods(latestDate) : {};
+  const preset = Object.entries(periods).find(
+    ([, p]) =>
+      p.dateFrom === dateFrom && p.dateTo === dateTo && p.month === month,
+  )?.[0];
+  const periodValue = editingDates
+    ? 'custom'
+    : month || (dateFrom || dateTo ? (preset ?? 'custom') : '');
   const selectors = (
     <>
       <label>
-        <span className="sr-only">Month</span>
+        <span className="sr-only">Reporting period</span>
         <select
-          ref={monthInput}
-          aria-label="Month"
-          value={month}
-          onChange={(e) => selectMonth(e.target.value)}
+          ref={periodInput}
+          aria-label="Reporting period"
+          value={periodValue}
+          title="Reporting period"
+          onChange={(e) => {
+            const value = e.target.value;
+            setEditingDates(value === 'custom');
+            if (value === 'custom') return;
+            const period = periods[value];
+            if (period) {
+              history.change(period);
+              setSelected(null);
+            } else selectMonth(value);
+          }}
         >
-          <option value="">All dates / custom range</option>
-          {month && !months.includes(month) && (
-            <option value={month}>{month} (no journal postings)</option>
+          <option value="">All dates</option>
+          {latestDate && (
+            <optgroup
+              label={
+                'Latest ' +
+                commodityLabel(currency) +
+                ' posting · ' +
+                latestDate
+              }
+            >
+              {Object.keys(periods)
+                .filter((label) => label !== 'All dates')
+                .map((label) => (
+                  <option key={label}>{label}</option>
+                ))}
+            </optgroup>
           )}
-          {months.map((m) => (
-            <option key={m}>{m}</option>
-          ))}
+          <option value="custom">Custom range</option>
+          <optgroup label="Posting months">
+            {month && !months.includes(month) && (
+              <option value={month}>{month} (no journal postings)</option>
+            )}
+            {months.map((m) => (
+              <option key={m}>{m}</option>
+            ))}
+          </optgroup>
         </select>
       </label>
       <label>
@@ -388,26 +447,7 @@ export function Explorer() {
       </label>
     </>
   );
-  const scope = (
-    <>
-      {latestDate && (
-        <JournalPeriods
-          latestDate={latestDate}
-          commodity={currency}
-          filters={filters}
-          onSelect={(period) => {
-            history.change(period);
-            setSelected(null);
-          }}
-        />
-      )}
-      <ActiveFilters
-        filters={{ ...filters, commodity: currency }}
-        onClear={clearFilter}
-      />
-    </>
-  );
-  const undoControls = (
+  const undoControls = (history.canUndo || history.canRedo) && (
     <div className="filter-history" role="group" aria-label="Filter history">
       <Button
         variant="outline"
@@ -415,6 +455,7 @@ export function Explorer() {
         focusableWhenDisabled
         aria-label="Undo filter change"
         onClick={() => {
+          setEditingDates(false);
           history.undo();
           setSelected(null);
         }}
@@ -427,6 +468,7 @@ export function Explorer() {
         focusableWhenDisabled
         aria-label="Redo filter change"
         onClick={() => {
+          setEditingDates(false);
           history.redo();
           setSelected(null);
         }}
@@ -449,6 +491,16 @@ export function Explorer() {
           void importFiles(Array.from(e.dataTransfer.files));
       }}
     >
+      <a
+        className="skip-content"
+        href="#content"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById('content')?.focus();
+        }}
+      >
+        Skip to content
+      </a>
       <aside className="sidebar">
         <a className="brand" href="#/">
           <img
@@ -461,7 +513,51 @@ export function Explorer() {
           jledger <span className="alpha">alpha</span>
         </a>
         <p className="nav-label">YOUR WORKSPACE</p>
-        <WorkspaceNav view={view} path={path} accountCount={accountCount} />
+        {local && (
+          <span className="mobile-local">
+            <span className="privacy-dot" />
+            Local server
+          </span>
+        )}
+        <WorkspaceNav
+          actions={
+            <>
+              <Button
+                className="sidebar-import"
+                disabled={busy}
+                onClick={() => fileInput.current?.click()}
+              >
+                Import journals
+              </Button>
+              <Button
+                className="sidebar-import"
+                disabled={busy}
+                onClick={() => folderInput.current?.click()}
+              >
+                Import journal folder
+              </Button>
+              {local && (
+                <Button
+                  className="sidebar-import"
+                  disabled={busy}
+                  onClick={() => void loadLocal()}
+                >
+                  Reload files
+                </Button>
+              )}
+              <a
+                href="https://github.com/skratchdot/jledger"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View jledger on GitHub
+              </a>
+            </>
+          }
+          view={view}
+          path={path}
+          accountCount={accountCount}
+        />
         <div className="sidebar-divider" />
         <p className="nav-label">
           OPEN JOURNALS <span>{sources.length}</span>
@@ -561,18 +657,22 @@ export function Explorer() {
         <div className="content">
           <div className="page-heading">
             <div>
-              <h1 tabIndex={-1}>{title}</h1>
+              <h1 id="content" tabIndex={-1}>
+                {title}
+              </h1>
               <p className="muted">
                 {descriptions[path] ?? section.description}
               </p>
             </div>
-            <Button
-              className="primary"
-              disabled={busy}
-              onClick={() => fileInput.current?.click()}
-            >
-              ＋ {busy ? 'Reading…' : 'Import journals'}
-            </Button>
+            {(!sources.length || !valid) && (
+              <Button
+                className="primary"
+                disabled={busy}
+                onClick={() => fileInput.current?.click()}
+              >
+                ＋ {busy ? 'Reading…' : 'Import journals'}
+              </Button>
+            )}
           </div>
           <input
             ref={fileInput}
@@ -699,6 +799,13 @@ export function Explorer() {
                 <Button
                   className="text-button"
                   onClick={() => {
+                    if (
+                      sources.length > 1 &&
+                      !window.confirm(
+                        'Close all open journals? You’ll need to reopen them to continue. Your files stay unchanged.',
+                      )
+                    )
+                      return;
                     replaceSources([]);
                   }}
                 >
@@ -830,58 +937,65 @@ export function Explorer() {
                 />
               ) : (
                 <>
-                  {overview && (
-                    <>
-                      <div className="overview-rail">
-                        <div className="filters overview-period">
-                          {selectors}
-                        </div>
-                        {scope}
-                        {undoControls}
-                      </div>
-                      {!invalidRange && (
-                        <>
-                          <Totals report={report} busy={busy} />
-                          <OverviewCharts
-                            key={journalRevision}
-                            report={report}
-                            busy={busy}
-                            account={account}
-                            onAccount={setAccount}
-                            onPeriod={(period) => {
-                              if (period.length === 4) selectYear(period);
-                              else {
-                                const bounds = monthBounds(period);
-                                history.change({
-                                  month: period,
-                                  dateFrom: dateFrom.startsWith(period)
-                                    ? dateFrom
-                                    : bounds.dateFrom,
-                                  dateTo: dateTo.startsWith(period)
-                                    ? dateTo
-                                    : bounds.dateTo,
-                                });
-                                setSelected(null);
-                              }
-                            }}
-                          />
-                          <h2 className="detail-heading">Spending details</h2>
-                        </>
-                      )}
-                    </>
-                  )}
-                  <section className="filters" aria-label="Report filters">
+                  <section
+                    className="filters filter-bar"
+                    aria-label="Report filters"
+                  >
                     <label className="search">
-                      <span>⌕</span>
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        aria-hidden="true"
+                      >
+                        <circle cx="10" cy="10" r="7" />
+                        <path d="m15 15 6 6" />
+                      </svg>
                       <input
                         ref={searchInput}
+                        type="search"
+                        name="search"
+                        autoComplete="off"
+                        spellCheck={false}
                         aria-label="Search transactions"
                         placeholder="Search payees, notes, accounts…"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                       />
                     </label>
-                    {!overview && selectors}
+
+                    {selectors}
+                    <Button
+                      variant="outline"
+                      ref={filterToggle}
+                      className="filter-toggle"
+                      aria-expanded={expanded}
+                      aria-controls="filter-panel"
+                      onClick={() => setExpanded(!expanded)}
+                    >
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        aria-hidden="true"
+                      >
+                        <path d="M2 7h5m4 0h11M2 17h11m4 0h5" />
+                        <circle cx="9" cy="7" r="2" />
+                        <circle cx="15" cy="17" r="2" />
+                      </svg>
+                      Filters{chips.length > 0 && ' (' + chips.length + ')'}
+                    </Button>
+                  </section>
+                  <div
+                    className="custom-dates"
+                    hidden={periodValue !== 'custom' && !invalidDateRange}
+                  >
                     <fieldset className="date-range">
                       <legend className="sr-only">Posting date range</legend>
                       <label>
@@ -932,79 +1046,121 @@ export function Explorer() {
                         Clear dates
                       </Button>
                     )}
-                    <label>
-                      <span className="sr-only">Status</span>
-                      <select
-                        ref={statusInput}
-                        aria-label="Status"
-                        aria-describedby="date-range-help"
-                        value={status}
-                        onChange={(e) => setStatus(e.target.value)}
-                      >
-                        <option value="all">All statuses</option>
-                        <option value="*">Cleared</option>
-                        <option value="!">Pending</option>
-                        <option value="">Unmarked</option>
-                      </select>
-                    </label>
-                    {summary.hasVirtualPostings && (
-                      <label className="real-only">
-                        <input
-                          ref={realOnlyInput}
-                          type="checkbox"
-                          checked={realOnly}
-                          onChange={(e) =>
-                            history.change({ realOnly: e.target.checked })
-                          }
-                        />
-                        Real postings only
-                      </label>
-                    )}
-                    {(hasAdvancedFilters(filters) ||
-                      realOnly ||
-                      query ||
-                      month ||
-                      dateFrom ||
-                      dateTo ||
-                      account ||
-                      status !== 'all') && (
+                  </div>
+                  <div className="filter-context">
+                    <ActiveFilters chips={chips} onClear={clearFilter} />
+                    {chips.length > 0 && (
                       <Button className="text-button" onClick={resetFilters}>
                         Clear filters
                       </Button>
                     )}
-                  </section>
-                  {!overview && scope}
-                  <div className="report-tools">
-                    {!overview && undoControls}{' '}
-                    <AdvancedFilters
-                      key={`advanced-${journalRevision}`}
-                      amountError={amountError}
-                      filters={filters}
-                      sources={summary.names}
-                      onChange={history.change}
-                    />
-                    <SavedFilters
-                      key={journalRevision}
-                      filters={{ ...filters, commodity: currency }}
-                      busy={busy}
-                      invalidRange={Boolean(invalidRange)}
-                      onApply={applyFilters}
-                    />
-                    <ReportLink
-                      path={path}
-                      filters={{ ...filters, commodity: currency }}
-                    />
-                    <details>
-                      <summary>Filter help</summary>{' '}
-                      <p id="date-range-help" className="date-range-help">
-                        From and Through include both boundary dates. Filters
-                        use posting dates. Choose a month shortcut to compare
-                        with the previous calendar month. Status uses posting
-                        markers, then transaction status. Register icons show
-                        transaction status.
-                      </p>
-                    </details>
+                    {undoControls}
                   </div>
+                  <div
+                    id="filter-panel"
+                    hidden={!expanded}
+                    className="filter-panel"
+                    onKeyDown={(event) => {
+                      if (event.key === 'Escape' && !event.defaultPrevented)
+                        closeFilters();
+                    }}
+                  >
+                    <div className="posting-options">
+                      <label>
+                        <span>Status</span>
+                        <select
+                          ref={statusInput}
+                          aria-label="Status"
+                          aria-describedby="date-range-help"
+                          value={status}
+                          onChange={(e) => setStatus(e.target.value)}
+                        >
+                          <option value="all">All statuses</option>
+                          <option value="*">Cleared</option>
+                          <option value="!">Pending</option>
+                          <option value="">Unmarked</option>
+                        </select>
+                      </label>
+                      {summary.hasVirtualPostings && (
+                        <label className="real-only">
+                          <input
+                            ref={realOnlyInput}
+                            type="checkbox"
+                            checked={realOnly}
+                            onChange={(e) =>
+                              history.change({ realOnly: e.target.checked })
+                            }
+                          />
+                          Real postings only
+                        </label>
+                      )}
+                    </div>
+                    <div className="report-tools">
+                      <AdvancedFilters
+                        key={`advanced-${journalRevision}`}
+                        amountError={amountError}
+                        filters={filters}
+                        sources={summary.names}
+                        onChange={history.change}
+                      />
+                    </div>
+                    <div className="report-tools">
+                      <SavedFilters
+                        key={journalRevision}
+                        filters={{ ...filters, commodity: currency }}
+                        busy={busy}
+                        invalidRange={Boolean(invalidRange)}
+                        onApply={applyFilters}
+                      />
+                      <ReportLink
+                        path={path}
+                        filters={{ ...filters, commodity: currency }}
+                      />
+                      <details>
+                        <summary>Filter help</summary>{' '}
+                        <p id="date-range-help" className="date-range-help">
+                          From and Through include both boundary dates. Filters
+                          use posting dates. Choose a month shortcut to compare
+                          with the previous calendar month. Status uses posting
+                          markers, then transaction status. Register icons show
+                          transaction status.
+                        </p>
+                      </details>
+                      <Button className="filter-done" onClick={closeFilters}>
+                        Done
+                      </Button>
+                    </div>
+                  </div>
+                  {overview && !invalidRange && (
+                    <>
+                      <Totals report={report} busy={busy} />
+                      <OverviewCharts
+                        key={journalRevision}
+                        report={report}
+                        busy={busy}
+                        account={account}
+                        onAccount={setAccount}
+                        onPeriod={(period) => {
+                          if (period.length === 4) selectYear(period);
+                          else {
+                            setEditingDates(false);
+                            const bounds = monthBounds(period);
+                            history.change({
+                              month: period,
+                              dateFrom: dateFrom.startsWith(period)
+                                ? dateFrom
+                                : bounds.dateFrom,
+                              dateTo: dateTo.startsWith(period)
+                                ? dateTo
+                                : bounds.dateTo,
+                            });
+                            setSelected(null);
+                          }
+                        }}
+                      />
+                      <h2 className="detail-heading">Spending details</h2>
+                    </>
+                  )}
                   {invalidRange ? (
                     <section className="panel date-range-error" role="alert">
                       {invalidDateRange && (
@@ -1110,13 +1266,16 @@ export function Explorer() {
                                           className="bar-row"
                                           key={name}
                                           onClick={() => setAccount(name)}
-                                          aria-label={`Filter ${name}`}
+
                                           aria-current={
                                             account === name
                                               ? 'true'
                                               : undefined
                                           }
                                         >
+                                          <span className="sr-only">
+                                            Filter {name},{' '}
+                                          </span>
                                           <div className="bar-label">
                                             <span>
                                               <i
@@ -1323,7 +1482,7 @@ export function Explorer() {
                                 onClick={() => {
                                   if (comparison.previousMonth) {
                                     selectMonth(comparison.previousMonth);
-                                    monthInput.current?.focus();
+                                    periodInput.current?.focus();
                                   } else {
                                     applyFilters({
                                       ...filters,

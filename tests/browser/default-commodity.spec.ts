@@ -37,7 +37,9 @@ test('default commodities flow through includes, exact reports, comparisons and 
     'expenses:usd  0.20 = 0.30',
   );
   await page.getByRole('button', { name: 'Close', exact: true }).click();
-  await page.getByLabel('Month', { exact: true }).selectOption('2024-03');
+  await page
+    .getByLabel('Reporting period', { exact: true })
+    .selectOption('2024-03');
   const comparison = page.getByRole('region', {
     name: 'Previous month comparison',
   });

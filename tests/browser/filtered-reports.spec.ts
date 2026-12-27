@@ -1,3 +1,4 @@
+import { customDates } from './filter-controls';
 import { expect, test } from '@playwright/test';
 const file = (text: string) => ({
   name: 'results.journal',
@@ -32,7 +33,7 @@ account daily  ; type:X
   );
   const statement = page.getByRole('table', { name: 'Income statement' });
   await expect(statement).toContainText('175.30 USD');
-  const month = page.getByLabel('Month', { exact: true });
+  const month = page.getByLabel('Reporting period', { exact: true });
   await month.selectOption('2024-02');
   await expect(statement).toContainText('85.30 USD');
   await expect(statement).toContainText('-4.70 USD');
@@ -86,6 +87,7 @@ test('custom reports bound and reorder exact totals and preserve partial dates o
     .selectOption('surplus');
   await expect(group).toHaveValue('Month');
   const through = page.getByLabel('Through date', { exact: true });
+  await customDates(page);
   await through.fill('2023-02-16');
   await builder.getByLabel('Show bars').uncheck();
   await group.selectOption('Year');

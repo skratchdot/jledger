@@ -1,3 +1,4 @@
+import { openFilters, customDates } from './filter-controls';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
@@ -31,9 +32,7 @@ test('static import stays local, charts filter the register, and details explain
   });
   await expect(page.getByRole('table')).toContainText('Coffee');
   await expect(page.getByLabel('Filtered totals')).toContainText('4.25 USD');
-  await page
-    .getByRole('button', { name: 'Filter expenses:coffee', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Filter expenses:coffee' }).click();
   await expect(page.getByRole('table')).not.toContainText('Salary');
   await page
     .getByRole('button', { name: 'Clear filters', exact: true })
@@ -48,6 +47,7 @@ test('static import stays local, charts filter the register, and details explain
   await page
     .getByRole('button', { name: 'Clear filters', exact: true })
     .click();
+  await openFilters(page);
   await page.getByLabel('Status', { exact: true }).selectOption('!');
   await expect(page.getByRole('table')).not.toContainText('Salary');
   expect(requests.some((url) => url.includes('/api/'))).toBe(false);
@@ -242,6 +242,7 @@ test('200,000 transactions import off-thread, search stays responsive, and every
   await expect(page.getByLabel('Filtered totals')).toContainText(
     '2,000.00 USD',
   );
+  await customDates(page);
   await page.getByLabel('From date', { exact: true }).fill('2024-01-02');
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '1');
   await page.getByLabel('From date', { exact: true }).fill('2024-01-01');
@@ -337,7 +338,9 @@ test('monthly include bundle preserves exact totals, comment context and source 
     '36,000.00 USD',
   );
   expect(await page.locator('tbody tr').count()).toBeLessThan(50);
-  await page.getByLabel('Month', { exact: true }).selectOption('2026-12');
+  await page
+    .getByLabel('Reporting period', { exact: true })
+    .selectOption('2026-12');
   await expect(page.getByRole('table')).toHaveAttribute(
     'aria-rowcount',
     '2001',
@@ -493,7 +496,9 @@ test('posting dates drive month totals while register rows retain transaction co
   await expect(page.getByRole('dialog')).toContainText('posted 2026-02-01');
   await expect(page.getByRole('dialog')).toContainText('dated.journal:1');
   await page.getByRole('button', { name: 'Close', exact: true }).click();
-  await page.getByLabel('Month', { exact: true }).selectOption('2026-01');
+  await page
+    .getByLabel('Reporting period', { exact: true })
+    .selectOption('2026-01');
   await expect(page.getByLabel('Filtered totals')).toContainText('0.00 USD');
   await expect(page.getByRole('table')).toContainText('assets:cash');
   await expect(page.getByRole('table')).not.toContainText('expenses:food');
@@ -503,7 +508,9 @@ test('posting dates drive month totals while register rows retain transaction co
     .click();
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '1');
   await page.getByRole('link', { name: /Overview/ }).click();
-  await page.getByLabel('Month', { exact: true }).selectOption('2026-02');
+  await page
+    .getByLabel('Reporting period', { exact: true })
+    .selectOption('2026-02');
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '2');
   await expect(page.getByLabel('Filtered totals')).toContainText('2.00 USD');
 });
@@ -519,7 +526,9 @@ test('secondary dates are visible without shifting primary reports', async ({
       '2026-01-01=2026-03-01 Secondary\n  expenses:food  2 USD ; [=2026-02-01]\n  assets:cash\n    ; [=2026-04-02]\n',
     ),
   });
-  await page.getByLabel('Month', { exact: true }).selectOption('2026-01');
+  await page
+    .getByLabel('Reporting period', { exact: true })
+    .selectOption('2026-01');
   await expect(page.getByLabel('Filtered totals')).toContainText('2.00 USD');
   await page.getByRole('button', { name: '· Secondary', exact: true }).click();
   const dialog = page.getByRole('dialog');
@@ -579,6 +588,7 @@ test('inclusive ranges share exact chart/register totals and month shortcuts rep
     buffer: Buffer.from(text),
   });
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '6');
+  await customDates(page);
   await page.getByLabel('From date', { exact: true }).fill('2024-02-28');
   await page.getByLabel('Through date', { exact: true }).fill('2024-03-01');
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '5');
@@ -607,7 +617,9 @@ test('inclusive ranges share exact chart/register totals and month shortcuts rep
   await page
     .getByRole('button', { name: 'Clear filters', exact: true })
     .click();
-  await page.getByLabel('Month', { exact: true }).selectOption('2024-02');
+  await page
+    .getByLabel('Reporting period', { exact: true })
+    .selectOption('2024-02');
   await expect(page.getByLabel('From date', { exact: true })).toHaveValue(
     '2024-02-01',
   );
@@ -634,6 +646,7 @@ test('invalid ranges hide reports, recover locally, and imports clear the date s
   };
   await page.getByLabel('Import journal files').setInputFiles(file);
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '3');
+  await customDates(page);
   await page.getByLabel('From date', { exact: true }).fill('2024-03-02');
   await page.getByLabel('Through date', { exact: true }).fill('2024-03-01');
   await expect(page.getByRole('alert')).toContainText(
@@ -650,9 +663,14 @@ test('invalid ranges hide reports, recover locally, and imports clear the date s
   await expect(page.getByRole('alert')).toHaveCount(0);
   await page.getByRole('button', { name: 'Clear dates', exact: true }).click();
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '3');
-  await page.getByLabel('Month', { exact: true }).selectOption('2024-02');
+  await page
+    .getByLabel('Reporting period', { exact: true })
+    .selectOption('2024-02');
+  await customDates(page);
   await page.getByLabel('From date', { exact: true }).fill('2024-02-02');
-  await expect(page.getByLabel('Month', { exact: true })).toHaveValue('');
+  await expect(
+    page.getByLabel('Reporting period', { exact: true }),
+  ).toHaveValue('custom');
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '2');
   await page.getByLabel('Import journal files').setInputFiles(file);
   await expect(page.getByLabel('From date', { exact: true })).toHaveValue('');
@@ -667,6 +685,7 @@ test('invalid ranges hide reports, recover locally, and imports clear the date s
   });
   await expect(page.getByRole('alert')).toBeVisible();
   const importError = await page.getByRole('alert').textContent();
+  await customDates(page);
   await page.getByLabel('From date', { exact: true }).fill('2024-02-02');
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '2');
   await expect(page.getByRole('alert')).toHaveText(importError!);
@@ -682,6 +701,7 @@ test('date range controls remain labelled and within a narrow viewport', async (
     mimeType: 'text/plain',
     buffer: Buffer.from(journal),
   });
+  await customDates(page);
   for (const name of ['From date', 'Through date']) {
     const input = page.getByLabel(name, { exact: true });
     await expect(input).toBeVisible();
@@ -735,6 +755,7 @@ test('inclusive account balances include descendants once and keep their full-jo
   await bank.click();
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '5');
   await expect(page.getByRole('table')).not.toContainText('Separate prefix');
+  await customDates(page);
   await page.getByLabel('From date', { exact: true }).fill('2026-01-03');
   await page.getByLabel('Through date', { exact: true }).fill('2026-01-05');
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '3');
@@ -866,9 +887,7 @@ test('journal account types drive exact spending and income with linked categori
     '1,000.00 USD',
   );
   await expect(page.getByLabel('Filtered totals')).toContainText('0.07 USD');
-  await page
-    .getByRole('button', { name: 'Filter dépenses:repas', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Filter dépenses:repas' }).click();
   await expect(page.getByRole('table')).toContainText('Café');
   await expect(page.getByRole('table')).toContainText('Refund');
   await expect(page.getByRole('table')).not.toContainText('Transfer');

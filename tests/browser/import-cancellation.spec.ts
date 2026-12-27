@@ -1,3 +1,4 @@
+import { openFilters } from './filter-controls';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 
 test.use({ serviceWorkers: 'block' });
@@ -122,6 +123,7 @@ test('cancelling a non-yielding replacement preserves filters, presets, accounts
   expect(progress).toContainEqual({ phase: 'processing' });
   await page.getByLabel('Search transactions').fill('purchase');
   await expect(page.getByLabel('Filtered totals')).toContainText('0.10 USD');
+  await openFilters(page);
   await page.locator('.saved-filters > summary').click();
   await page.getByLabel('Filter name', { exact: true }).fill('Keep this scope');
   await page

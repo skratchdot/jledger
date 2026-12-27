@@ -49,18 +49,10 @@ main.overview .metric small {
   color: var(--accent);
 }
 .spending-total .total-trend {
-  color: #008493;
+  color: var(--spending);
 }
 .surplus-total .total-trend {
-  color: #7850ce;
-}
-main.overview .metric.surplus-total {
-  background: var(--paper);
-  border-color: var(--line);
-}
-main.overview .transaction-total {
-  background: #edf3ff;
-  border-color: #d3dffb;
+  color: var(--surplus);
 }
 main .transaction-total a,
 .overview-caption a {
@@ -127,39 +119,6 @@ main .transaction-total a:hover,
     font-size: 18px;
   }
 }
-main.overview .overview-rail {
-  display: flex;
-  gap: 8px 14px;
-  align-items: center;
-  flex-wrap: wrap;
-  margin: 6px 0 18px;
-}
-main.overview .overview-rail > * {
-  margin: 0;
-  min-width: 0;
-  max-width: 100%;
-}
-main.overview .overview-rail .filter-history {
-  margin-left: auto;
-}
-main.overview .overview-rail .filter-chips:has(> li:only-child) {
-  position: absolute;
-  clip-path: inset(50%);
-  height: 1px;
-  width: 1px;
-  overflow: hidden;
-}
-main.overview .overview-period {
-  flex: none;
-  max-width: 100%;
-}
-main.overview .overview-period label {
-  min-width: 0;
-  max-width: 100%;
-}
-main.overview .overview-period select {
-  max-width: min(220px, 100%);
-}
 main.overview .detail-heading {
   margin: 28px 0 10px;
 }
@@ -167,12 +126,6 @@ main.overview .journal-strip {
   padding-block: 0 8px;
 }
 @media (max-width: 700px) {
-  main.overview .overview-rail .journal-periods {
-    width: 100%;
-  }
-  main.overview .overview-period select {
-    max-width: min(175px, 100%);
-  }
   main.overview .page-heading {
     flex-direction: row;
     align-items: center;
@@ -188,20 +141,7 @@ main.overview .journal-strip {
 main.overview .metric small {
   overflow-wrap: anywhere;
 }
-main.overview .overview-period label:first-child select {
-  width: 205px;
-}
 @media (max-width: 700px) {
-  main.overview .overview-period {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.5fr);
-    width: 100%;
-  }
-  main.overview .overview-period select,
-  main.overview .overview-period label:first-child select {
-    width: 100%;
-    max-width: 100%;
-  }
   main.overview .journal-strip {
     flex-direction: row;
     align-items: center;

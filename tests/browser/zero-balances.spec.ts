@@ -51,13 +51,17 @@ test('closed spending accounts retain zero balances and drill into purchases and
     '12.34 USD',
   ]);
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '3');
-  await page.getByLabel('Month', { exact: true }).selectOption('2024-01');
+  await page
+    .getByLabel('Reporting period', { exact: true })
+    .selectOption('2024-01');
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '2');
   // Account amounts keep full-journal scope even when the register shows a month.
   await expect(food).toContainText('0.00 USD');
   await page.getByRole('link', { name: /Overview/ }).click();
   await expect(page.getByLabel('Filtered totals')).toContainText('12.34 USD');
-  await page.getByLabel('Month', { exact: true }).selectOption('2024-02');
+  await page
+    .getByLabel('Reporting period', { exact: true })
+    .selectOption('2024-02');
   await expect(page.getByLabel('Filtered totals')).toContainText('-12.34 USD');
   await expect(
     page

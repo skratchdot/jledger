@@ -1,3 +1,4 @@
+import { openFilters } from './filter-controls';
 import { expect, test, type Page } from '@playwright/test';
 
 const journal = `2025-01-12 Groceries
@@ -34,8 +35,11 @@ test('real postings keep mixed transactions and apply to both months', async ({
   await page.goto('./');
   await upload(page, journal);
   const real = page.getByRole('checkbox', { name: 'Real postings only' });
+  await openFilters(page);
   await expect(real).not.toBeChecked();
-  await page.getByLabel('Month', { exact: true }).selectOption('2025-02');
+  await page
+    .getByLabel('Reporting period', { exact: true })
+    .selectOption('2025-02');
   const totals = page.getByLabel('Filtered totals');
   const register = page.getByRole('table', { name: 'Transaction register' });
   const comparison = page.getByRole('region', {
@@ -68,6 +72,7 @@ test('saved filters restore real postings only until journal replacement', async
   await page.goto('./');
   await upload(page, journal);
   const real = page.getByRole('checkbox', { name: 'Real postings only' });
+  await openFilters(page);
   await real.check();
   const totals = page.getByLabel('Filtered totals');
   await expect(totals).toContainText('8.00 USD');

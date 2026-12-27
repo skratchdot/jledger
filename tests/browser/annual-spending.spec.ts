@@ -1,3 +1,4 @@
+import { openFilters, customDates } from './filter-controls';
 import { expect, test } from '@playwright/test';
 
 test('two decades of annual spending drill down within the current dates', async ({
@@ -28,6 +29,7 @@ test('two decades of annual spending drill down within the current dates', async
   await expect(bars).toHaveCount(1);
   await expect(bars.first()).toContainText('2000');
   const through = page.getByLabel('Through date', { exact: true });
+  await customDates(page);
   await through.fill('2019-07-01');
   const year = chart.getByRole('button', {
     name: 'Explore 2019 spending, -0.50 USD',
@@ -74,6 +76,7 @@ test('stack segments narrow the account and year together and expose children', 
   await chart
     .getByRole('button', { name: /Explore outings:food in 2023/ })
     .click();
+  await openFilters(page);
   await page.getByText('Link to filtered view', { exact: true }).click();
   await expect(page.getByLabel('Filtered view URL')).toHaveValue(
     /account=outings%3Afood/,
@@ -110,7 +113,6 @@ test('legend keeps the full range when comparing a branch across years', async (
   await page
     .getByRole('button', {
       name: 'Filter selected dates by expenses:home',
-      exact: true,
     })
     .click();
   await expect(

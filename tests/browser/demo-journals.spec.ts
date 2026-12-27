@@ -1,3 +1,4 @@
+import { openFilters } from './filter-controls';
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -62,6 +63,7 @@ test('hledger demo discloses unit cost rounding and includes virtual expenses', 
   ]);
   await commodity.selectOption({ value: '' });
   await expect(totals).toContainText('583.36');
+  await openFilters(page);
   await page.getByRole('checkbox', { name: 'Real postings only' }).check();
   await expect(totals).toContainText('582.36');
 });
@@ -78,9 +80,7 @@ test('a trailing parenthesized account label stays part of a real posting', asyn
       '2025-02-01 News\n  ' + account + '  3.25\n  assets:cash\n',
     ),
   });
-  await page
-    .getByRole('button', { name: 'Filter ' + account, exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Filter ' + account + ',' }).click();
   await expect(page.getByLabel('Filtered totals')).toContainText('3.25');
   await expect(
     page.getByRole('checkbox', { name: 'Real postings only' }),

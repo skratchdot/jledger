@@ -287,7 +287,7 @@ the complete description in either case.
 A payee declaration runs to the first semicolon. A tag name is one token,
 so put whitespace before a trailing comment. Declarations are optional by default.
 The parser retains duplicates and locations through includes, accepts
-undeclared names by default and rejects unsupported indented rules. [More filters](explorer-filters.md#more-filters)
+undeclared names by default and rejects unsupported indented rules. [Filters](explorer-filters.md#more-filters)
 matches exact tag names and optional values on transactions, postings and
 inherited account declarations.
 

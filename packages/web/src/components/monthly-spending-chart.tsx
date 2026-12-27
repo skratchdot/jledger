@@ -54,7 +54,7 @@ export function MonthlySpendingChart({
           <Button
             key={row.month}
             className={`month-column ${selected === row.month ? 'chosen' : ''}`}
-            aria-label={`Filter month ${row.month}`}
+
             aria-pressed={selected === row.month}
             disabled={busy}
             focusableWhenDisabled
@@ -63,6 +63,7 @@ export function MonthlySpendingChart({
               onSelect(row.month);
             }}
           >
+            <span className="sr-only">Filter month {row.month}, </span>
             <span className="month-value">
               <Money quantity={row.value} commodity={commodity} />
             </span>

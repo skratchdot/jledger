@@ -1,3 +1,4 @@
+import { openFilters, customDates } from './filter-controls';
 import { expect, test } from '@playwright/test';
 const file = (text: string) => ({
   name: 'range.journal',
@@ -18,13 +19,13 @@ test('custom ranges compare equal periods and drill down atomically with filters
   await page.getByLabel('Import journal files').setInputFiles(file(journal));
   await page.getByLabel('Commodity', { exact: true }).selectOption('USD');
   await page.getByLabel('Search transactions').fill('match');
+  await openFilters(page);
   await page.getByLabel('Status', { exact: true }).selectOption('!');
-  await page
-    .getByRole('button', { name: 'Filter expenses:food', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Filter expenses:food' }).click();
   const comparison = page.getByRole('region', {
     name: 'Previous period comparison',
   });
+  await customDates(page);
   await page.getByLabel('From date', { exact: true }).fill('2024-03-01');
   await expect(comparison).toHaveCount(0);
   await page.getByLabel('Through date', { exact: true }).fill('2024-03-02');
@@ -57,7 +58,9 @@ test('custom ranges compare equal periods and drill down atomically with filters
   await expect(page.getByLabel('Through date', { exact: true })).toHaveValue(
     '2024-02-29',
   );
-  await expect(page.getByLabel('Month', { exact: true })).toHaveValue('');
+  await expect(
+    page.getByLabel('Reporting period', { exact: true }),
+  ).toHaveValue('custom');
   await expect(register).toHaveAttribute('aria-rowcount', '2');
   await expect(register).toContainText('Match old');
   await expect(comparison).toContainText(
@@ -97,6 +100,7 @@ test('narrow range comparisons preserve exact split posting dates and hide incom
         '2024-01-01 Split\n  expenses:food  9007199254740993.01 ; [2/29]\n  expenses:food  9007199254740992.98 ; [3/1]\n  assets:cash\n',
       ),
     );
+  await customDates(page);
   await page.getByLabel('From date', { exact: true }).fill('2024-03-01');
   await page.getByLabel('Through date', { exact: true }).fill('2024-03-01');
   const comparison = page.getByRole('region', {

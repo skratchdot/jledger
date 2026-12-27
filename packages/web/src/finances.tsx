@@ -219,7 +219,7 @@ export function Finances({ engine, onAccount, path }: FinancesProps) {
                   (investments
                     ? 'Previous valuation month'
                     : 'Previous posting month') +
-                  (previous ? ', ' + labelMonth(previous) : '')
+                  (previous ? ', ' + labelMonth(previous) : ', Earlier')
                 }
                 disabled={!previous}
                 onClick={() => previous && selectMonth(previous)}
@@ -233,7 +233,7 @@ export function Finances({ engine, onAccount, path }: FinancesProps) {
                   (investments
                     ? 'Next valuation month'
                     : 'Next posting month') +
-                  (next ? ', ' + labelMonth(next) : '')
+                  (next ? ', ' + labelMonth(next) : ', Later')
                 }
                 disabled={!next}
                 onClick={() => next && selectMonth(next)}

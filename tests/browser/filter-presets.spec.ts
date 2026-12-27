@@ -1,3 +1,4 @@
+import { openFilters, customDates } from './filter-controls';
 import { expect, test, type Page } from '@playwright/test';
 
 const journal =
@@ -16,6 +17,7 @@ async function openJournal(page: Page) {
   await expect(page.getByLabel('Filtered totals')).toContainText('110.57 USD');
 }
 async function openPresets(page: Page) {
+  await openFilters(page);
   await page.locator('.saved-filters > summary').click();
   await expect(page.getByLabel('Filter name', { exact: true })).toBeVisible();
 }
@@ -37,12 +39,12 @@ test('saved scopes restore every field, remain independent of edits, and chips c
 }) => {
   await openJournal(page);
   await page.getByLabel('Search transactions').fill('coffee');
+  await openFilters(page);
   await page.getByLabel('Status', { exact: true }).selectOption('!');
+  await customDates(page);
   await page.getByLabel('From date', { exact: true }).fill('2024-02-29');
   await page.getByLabel('Through date', { exact: true }).fill('2024-03-01');
-  await page
-    .getByRole('button', { name: 'Filter expenses:coffee', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Filter expenses:coffee' }).click();
   await expect(page.getByLabel('Filtered totals')).toContainText('0.07 USD');
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '3');
   await openPresets(page);
@@ -56,7 +58,9 @@ test('saved scopes restore every field, remain independent of edits, and chips c
     .getByRole('button', { name: 'Clear filters', exact: true })
     .click();
   await page.getByLabel('Commodity', { exact: true }).selectOption('EUR');
-  await page.getByLabel('Month', { exact: true }).selectOption('2024-04');
+  await page
+    .getByLabel('Reporting period', { exact: true })
+    .selectOption('2024-04');
   await expect(preset).toHaveAttribute('aria-pressed', 'false');
   await expect(preset).toBeEnabled();
   await preset.focus();
@@ -66,7 +70,9 @@ test('saved scopes restore every field, remain independent of edits, and chips c
     'USD',
   );
   await expect(page.getByLabel('Status', { exact: true })).toHaveValue('!');
-  await expect(page.getByLabel('Month', { exact: true })).toHaveValue('');
+  await expect(
+    page.getByLabel('Reporting period', { exact: true }),
+  ).toHaveValue('custom');
   await expect(page.getByLabel('From date', { exact: true })).toHaveValue(
     '2024-02-29',
   );
@@ -74,39 +80,35 @@ test('saved scopes restore every field, remain independent of edits, and chips c
     '2024-03-01',
   );
   const chips = page.getByRole('list', { name: 'Active filters' });
-  await expect(chips).toContainText('Commodity: USD');
+  await expect(page.getByLabel('Commodity', { exact: true })).toHaveValue(
+    'USD',
+  );
   await expect(chips).toContainText(
     'Account: expenses:coffee (and subaccounts)',
   );
   await expect(chips).toContainText('Dates: 2024-02-29 through 2024-03-01');
   await expect(chips).toContainText('Status: Pending');
   await expect(page.getByLabel('Filtered totals')).toContainText('0.07 USD');
+  await page.getByRole('button', { name: 'Clear search filter' }).focus();
   await page
-    .getByRole('button', { name: 'Clear search filter', exact: true })
-    .focus();
-  await page
-    .getByRole('button', { name: 'Clear search filter', exact: true })
+    .getByRole('button', { name: 'Clear search filter' })
     .press('Enter');
   await expect(page.getByLabel('Search transactions')).toBeFocused();
   await expect(page.getByLabel('Search transactions')).toHaveValue('');
   await expect(chips).toContainText('Account: expenses:coffee');
-  await page
-    .getByRole('button', { name: 'Clear account filter', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Clear account filter' }).click();
   await expect(page.getByLabel('Filtered totals')).toContainText('0.27 USD');
   await expect(page.getByLabel('Status', { exact: true })).toHaveValue('!');
-  await page
-    .getByRole('button', { name: 'Clear date filter', exact: true })
-    .click();
-  await expect(page.getByLabel('From date', { exact: true })).toBeFocused();
+  await page.getByRole('button', { name: 'Clear date filter' }).click();
+  await expect(
+    page.getByLabel('Reporting period', { exact: true }),
+  ).toBeFocused();
   await expect(page.getByLabel('From date', { exact: true })).toHaveValue('');
   await expect(page.getByLabel('Through date', { exact: true })).toHaveValue(
     '',
   );
   await expect(page.getByLabel('Filtered totals')).toContainText('100.27 USD');
-  await page
-    .getByRole('button', { name: 'Clear status filter', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Clear status filter' }).click();
   await expect(page.getByLabel('Status', { exact: true })).toBeFocused();
   await expect(page.getByLabel('Commodity', { exact: true })).toHaveValue(
     'USD',
@@ -121,7 +123,9 @@ test('month presets recover an invalid range and duplicate names cannot overwrit
   page,
 }) => {
   await openJournal(page);
-  await page.getByLabel('Month', { exact: true }).selectOption('2024-02');
+  await page
+    .getByLabel('Reporting period', { exact: true })
+    .selectOption('2024-02');
   await openPresets(page);
   await save(page, '  February  ');
   await page.getByLabel('Filter name', { exact: true }).fill('february');
@@ -132,11 +136,12 @@ test('month presets recover an invalid range and duplicate names cannot overwrit
   await expect(
     page.getByText('Saved filters (1)', { exact: true }),
   ).toBeVisible();
-  await page
-    .getByRole('button', { name: 'Clear date filter', exact: true })
-    .click();
-  await expect(page.getByLabel('Month', { exact: true })).toHaveValue('');
+  await page.getByRole('button', { name: 'Clear date filter' }).click();
+  await expect(
+    page.getByLabel('Reporting period', { exact: true }),
+  ).toHaveValue('');
   await page.getByLabel('Filter name', { exact: true }).fill('Invalid');
+  await customDates(page);
   await page.getByLabel('From date', { exact: true }).fill('2024-03-02');
   await page.getByLabel('Through date', { exact: true }).fill('2024-03-01');
   await expect(
@@ -150,9 +155,9 @@ test('month presets recover an invalid range and duplicate names cannot overwrit
   await expect(preset).toBeEnabled();
   await preset.click();
   await expect(page.getByRole('alert')).toHaveCount(0);
-  await expect(page.getByLabel('Month', { exact: true })).toHaveValue(
-    '2024-02',
-  );
+  await expect(
+    page.getByLabel('Reporting period', { exact: true }),
+  ).toHaveValue('2024-02');
   await expect(page.getByLabel('From date', { exact: true })).toHaveValue(
     '2024-02-01',
   );
@@ -250,6 +255,7 @@ test('presets survive a failed read, clear for same-name replacements and closin
     page.getByRole('heading', { name: 'Meet your journal’s better half.' }),
   ).toBeVisible();
   await page.getByLabel('Import journal files').setInputFiles(file);
+  await openFilters(page);
   await expect(
     page.getByText('Saved filters (0)', { exact: true }),
   ).toBeVisible();
@@ -260,6 +266,7 @@ test('saved filters are bounded, support keyboard saving/removal, and fit a narr
 }, testInfo) => {
   await page.setViewportSize({ width: 375, height: 900 });
   await openJournal(page);
+  await openFilters(page);
   await page.locator('.saved-filters > summary').focus();
   await page.locator('.saved-filters > summary').press('Enter');
   await page.getByLabel('Filter name', { exact: true }).fill('   ');

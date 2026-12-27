@@ -136,7 +136,7 @@ test('a dated counterpart moves spending while its cash assignment stays in Janu
   await input.setInputFiles(
     'packages/core/fixtures/compatibility/dated-counterpart-assignment.journal',
   );
-  const month = page.getByLabel('Month', { exact: true });
+  const month = page.getByLabel('Reporting period', { exact: true });
   await month.selectOption('2025-02');
   await expect(page.getByLabel('Filtered totals')).toContainText('5.00 USD');
   await expect(page.getByRole('table')).toContainText('posted 2025-02-02');

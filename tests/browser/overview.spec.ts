@@ -38,13 +38,11 @@ ${2005 + i}-02-01 Taxi
   await expect(totals).toContainText('80.0% savings rate');
   const branch = page.getByRole('button', {
     name: 'Explore spending in Living:Food',
-    exact: true,
   });
   await branch.click();
   await page
     .getByRole('button', {
       name: 'Explore spending in Living:Food:Bread',
-      exact: true,
     })
     .click();
   await expect(totals).not.toContainText('savings rate');

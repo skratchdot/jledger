@@ -18,8 +18,7 @@ export function AdvancedFilters({
 }: AdvancedFiltersProps) {
   const tag = filters.tag;
   return (
-    <details className="advanced-filters">
-      <summary>More filters</summary>
+    <>
       <div className="advanced-fields">
         <fieldset>
           <legend>Transaction</legend>
@@ -151,6 +150,6 @@ export function AdvancedFilters({
           Clear advanced filters
         </Button>
       )}
-    </details>
+    </>
   );
 }

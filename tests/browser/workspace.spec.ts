@@ -1,3 +1,4 @@
+import { openFilters } from './filter-controls';
 import { expect, test, type Page } from '@playwright/test';
 
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Workspace' });
@@ -56,6 +57,7 @@ test('filtered bookmarks restore on import and keep journal filenames out', asyn
   await expect(table).toHaveAttribute('aria-rowcount', '2');
   await expect(table).toContainText('A&B');
   await page.getByLabel('Search transactions').fill('A&B');
+  await openFilters(page);
   await page.getByText('Link to filtered view', { exact: true }).click();
   const url = await page.getByLabel('Filtered view URL').inputValue();
   expect(url).toContain('query=A%26B');
@@ -105,7 +107,8 @@ test('offline bookmarks keep the destination and release imported data', async (
   await page.goto('./#/finances/spending');
   await loadJournal(page);
   await expect(page.getByLabel('Filtered totals')).toContainText('46.00 USD');
-  const more = page.locator('.advanced-filters summary');
+  const more = page.locator('.filter-toggle');
+  await openFilters(page);
   const saved = page.locator('.saved-filters summary');
   const first = await more.boundingBox();
   const second = await saved.boundingBox();

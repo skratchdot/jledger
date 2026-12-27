@@ -11,10 +11,12 @@ import {
   type Destination,
 } from '../workspace-pages';
 export function WorkspaceNav({
+  actions,
   view,
   path,
   accountCount,
 }: {
+  actions: React.ReactNode;
   view: Destination;
   path: string;
   accountCount: number;
@@ -169,6 +171,12 @@ export function WorkspaceNav({
             </Dialog.Close>
           </div>
           {navigation}
+          <div
+            className="drawer-actions"
+            onClickCapture={() => setMenuOpen(false)}
+          >
+            {actions}
+          </div>
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>

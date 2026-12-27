@@ -1,3 +1,4 @@
+import { customDates } from './filter-controls';
 import { expect, test } from '@playwright/test';
 
 test('total-inclusive assertions explain scope through includes, aliases and defaults and reject child-only extra currencies', async ({
@@ -42,6 +43,7 @@ test('total-inclusive assertions explain scope through includes, aliases and def
     '0 ==* 9.90',
   );
   await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await customDates(page);
   await page.getByLabel('From date', { exact: true }).fill('2024-01-02');
   await page.getByLabel('Through date', { exact: true }).fill('2024-01-02');
   await expect(page.getByLabel('Filtered totals')).toContainText('0.10 USD');

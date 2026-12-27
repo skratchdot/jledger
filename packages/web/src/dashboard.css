@@ -13,6 +13,9 @@ main,
   --selected: #eaf0ff;
   --tint: #f3f6fd;
   --chart: #5683eb;
+  --income: #2459db;
+  --spending: #006f7a;
+  --surplus: #6242b7;
   --radius: 14px;
   --control-radius: 8px;
   --label-size: 14px;
@@ -236,8 +239,6 @@ main
     .date-range label,
     .real-only,
     .saved-filters,
-    .advanced-filters,
-    .journal-periods,
     .account-search-controls label,
     .account-tree-controls,
     .account-rollup-toggle,
@@ -250,23 +251,19 @@ main
   color: var(--ink);
   font-size: var(--label-size);
 }
-main :is(.advanced-filters, .saved-filters) summary,
+main .saved-filters summary,
 main :is(.text-button, .report-data-filter, .statement-periods strong) {
   color: var(--accent-hover);
   font-weight: 550;
 }
-main .journal-periods button,
 main .saved-filter-list li {
   background: var(--paper);
 }
 main
   :is(
     .filter-chip,
-    .commodity-chip,
     .count,
     .saved-filter-apply[aria-pressed='true'],
-    .journal-periods button[aria-pressed='true'],
-    .journal-periods button:hover,
     .spending-display [aria-pressed='true'],
     .report-data-filter[aria-pressed='true'],
     .report-data-filter[aria-current='true']
@@ -636,18 +633,261 @@ main .report-tools summary {
   font-weight: 600;
   color: var(--accent);
 }
-main .report-tools .filter-history {
-  order: 1;
-  margin-left: auto;
-}
 main .report-tools .report-link[open] {
   margin: 0;
 }
-/* Only measure the container when its fields are open. A closed inline-size
-   container otherwise collapses to zero width in the toolbar. */
-main .report-tools .advanced-filters:not([open]) {
-  container-type: normal;
-}
 main .report-tools details:not([open]) {
   flex-shrink: 0;
+}
+.skip-content {
+  position: fixed;
+  inset: 8px auto auto 8px;
+  z-index: 110;
+  padding: 12px;
+  background: white;
+  color: var(--green);
+  transform: translateY(-150%);
+}
+.skip-content:focus {
+  transform: none;
+}
+.drawer-actions {
+  display: grid;
+  padding: 16px 10px;
+  gap: 8px;
+  border-top: 1px solid var(--nav-border);
+}
+.drawer-actions .sidebar-import {
+  display: flex;
+  margin: 0;
+  min-height: 44px;
+}
+main .filter-bar.filters {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) 165px minmax(90px, 120px) auto;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+main .filter-bar > label,
+main .filter-bar input {
+  min-width: 0;
+}
+main .filter-bar :is(.search, select, button),
+main .filter-panel :is(select, input:not([type='checkbox'])),
+main .custom-dates input {
+  height: 44px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--control-radius);
+  background: var(--paper);
+  color: var(--ink);
+  padding-inline: 10px;
+  font-size: var(--label-size);
+}
+main .filter-bar select {
+  width: 100%;
+  max-width: none;
+}
+main .filter-bar .search svg {
+  flex: none;
+  color: var(--muted);
+}
+main .filter-bar .filter-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+}
+main .filter-bar :is(button:hover, button[aria-expanded='true']) {
+  color: var(--accent-hover);
+  background: var(--selected);
+  border-color: var(--accent);
+}
+main .filter-panel {
+  container-type: inline-size;
+  margin: 0 0 16px;
+  padding: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+main .filter-panel .advanced-fields {
+  padding: 14px 0;
+  border: 0;
+  border-block: 1px solid var(--line);
+  border-radius: 0;
+  flex-basis: 100%;
+}
+main .posting-options,
+main .posting-options label,
+main .filter-context,
+main .custom-dates:not([hidden]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+main .filter-context:empty {
+  display: none;
+}
+main .filter-context,
+main .custom-dates {
+  margin-bottom: 14px;
+}
+main .filter-context > * {
+  margin: 0;
+  min-width: 0;
+}
+main .filter-context .filter-history {
+  margin-inline-start: auto;
+}
+main .filter-panel .report-tools {
+  margin: 12px 0;
+}
+main .filter-panel summary {
+  padding-block: 8px;
+}
+main .filter-panel .advanced-fields input::placeholder {
+  color: var(--muted);
+}
+main .metric.income-total {
+  --series: var(--income);
+}
+main .metric.spending-total {
+  --series: var(--spending);
+}
+main .metric.surplus-total {
+  --series: var(--surplus);
+  background: var(--selected);
+}
+main
+  .metrics
+  .metric:is(.income-total, .spending-total, .surplus-total)
+  :is(.total-trend, strong .money[data-sign='positive']) {
+  color: var(--series);
+}
+main .metrics .transaction-total {
+  background: var(--paper);
+  border-color: var(--line);
+}
+@media (max-width: 960px) {
+  main .filter-bar.filters {
+    grid-template-columns: minmax(0, 1fr) minmax(78px, 0.65fr) auto;
+  }
+  main .filter-bar .search {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 700px) {
+  main .topbar {
+    display: none;
+  }
+  main .content,
+  main.overview .content {
+    padding-top: 14px;
+  }
+  main .page-heading,
+  main.overview .page-heading {
+    margin-bottom: 6px;
+  }
+  main .page-heading p {
+    display: none;
+  }
+  main .journal-strip,
+  main.overview .journal-strip {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 8px;
+    padding: 0;
+    margin: 0 0 10px;
+    border: 0;
+  }
+  main .journal-strip .text-button {
+    min-height: 36px;
+  }
+  main .filter-bar :is(select, button) {
+    padding-inline: 6px;
+  }
+  main .filter-bar .search input,
+  main .filter-panel :is(select, input:not([type='checkbox'])),
+  main .custom-dates input {
+    font-size: 16px;
+  }
+  main .filter-bar.filters {
+    gap: 6px;
+  }
+  main .register .section-title {
+    padding-bottom: 10px;
+  }
+  main .register > .activity-summary {
+    margin-bottom: 10px;
+  }
+  main .register > .activity-summary > div {
+    padding-block: 5px;
+  }
+}
+@media (max-width: 374px) {
+  main .filter-bar.filters {
+    grid-template-columns: minmax(0, 1fr) 86px;
+  }
+  main .filter-bar button {
+    grid-column: 1/-1;
+  }
+}
+main .filter-panel .report-tools:last-child {
+  margin-bottom: 0;
+  align-items: center;
+}
+main .filter-panel .filter-done {
+  margin-inline-start: auto;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper);
+  min-width: 88px;
+}
+main .filter-panel .filter-done:hover {
+  background: var(--accent-hover);
+}
+main .filter-panel label {
+  font-size: var(--label-size);
+  color: var(--muted);
+}
+main .filter-panel .advanced-fields legend {
+  font-size: 16px;
+}
+main .filter-panel .advanced-fields fieldset {
+  border: 0;
+}
+main .filter-panel .advanced-fields p {
+  font-size: var(--caption-size);
+}
+@media (max-width: 700px) {
+  main .filter-panel .filter-done {
+    width: 100%;
+    min-height: 44px;
+  }
+  main .filter-panel .advanced-fields {
+    gap: 24px;
+  }
+}
+.mobile-local {
+  display: none;
+}
+@media (max-width: 700px) {
+  .sidebar .mobile-local {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--nav-muted);
+    margin-inline-start: auto;
+  }
+}
+@media (max-width: 360px) {
+  .sidebar .mobile-local {
+    font-size: 0;
+    gap: 0;
+  }
 }

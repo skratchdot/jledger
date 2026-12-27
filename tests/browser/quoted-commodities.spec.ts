@@ -27,7 +27,9 @@ test('quoted commodities flow through selected includes, exact reports, assertio
     exact: true,
   });
   await expect(categories).toContainText('0.07 "Meal Credits"');
-  await page.getByLabel('Month', { exact: true }).selectOption('2024-03');
+  await page
+    .getByLabel('Reporting period', { exact: true })
+    .selectOption('2024-03');
   await expect(page.getByLabel('Filtered totals')).toContainText(
     '0.07 "Meal Credits"',
   );

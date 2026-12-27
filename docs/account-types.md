@@ -38,7 +38,7 @@ effect. A leading colon before a tag also works. For example,
 `account food  ; :type:X` classifies food and its children as expenses.
 Text inside another tag's value, such as `note: type:X`, is ignored.
 An invalid first type value still disables reports, even if followed by a valid
-one. Account declarations remain optional. Use More filters to match inherited tags.
+one. Account declarations remain optional. Use **Filters** to match inherited tags.
 
 | Code | Accepted word (case-insensitive) | Classification          |
 | ---- | -------------------------------- | ----------------------- |
