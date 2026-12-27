@@ -310,7 +310,40 @@ describe('selected-source include graphs', () => {
     );
   });
 
-  it('bounds depth and directive count without stack overflow or incomplete reports', () => {
+  it.each(['literal', 'wildcard', 'folders'])(
+    'reads every unique file in a large %s bundle',
+    (mode) => {
+      const files = Array.from({ length: 10000 }, (_, i) => ({
+        name: `parts/${i}/entry`,
+        text: transaction(`entry ${i}`),
+      }));
+      const text =
+        mode === 'wildcard'
+          ? 'include parts/*/entry'
+          : files
+              .map(
+                ({ name }) =>
+                  'include ' +
+                  (mode === 'folders' ? name.replace('entry', '*') : name),
+              )
+              .join('\n');
+      const journal = parseJournal([{ name: 'main', text }, ...files]);
+      expect(journal.diagnostics).toEqual([]);
+      expect(journal.transactions).toHaveLength(files.length);
+      expect(journal.transactions.at(-1)?.description).toBe('entry 9999');
+    },
+  );
+
+  it('charges only visits after the first, including empty targets', () => {
+    const bundle = (count: number) => [
+      { name: 'root', text: 'include leaf\n'.repeat(count) },
+      { name: 'leaf', text: '' },
+    ];
+    expect(resolveIncludes(bundle(8193)).diagnostics).toEqual([]);
+    invalid(bundle(8194), 'include-limit');
+  });
+
+  it('bounds depth and invalid directive diagnostics without stack overflow or incomplete reports', () => {
     const chain = (count: number) =>
       Array.from({ length: count }, (_, i) => ({
         name: `${i}`,
@@ -400,6 +433,18 @@ describe('selected wildcard includes', () => {
     ]);
     expect(graph.entryPoints).toEqual(['main', 'p/sub/a.journal']);
   });
+  it('stops pathological wildcard retries before parsing any reports', () => {
+    const journal = invalid(
+      [
+        { name: 'main', text: 'include p/*' + 'a'.repeat(5000) + 'b' },
+        { name: 'p/' + 'a'.repeat(10000), text: transaction('unreachable') },
+      ],
+      'include-limit',
+    );
+    expect(journal.diagnostics[0]?.message).toContain('wildcard comparisons');
+    expect(journal.transactions).toEqual([]);
+  });
+
   it('rejects cycles, missing matches, traversal and excessive fan-out before interpretation', () => {
     invalid([{ name: 'main', text: 'include m*' }], 'include-cycle');
     for (const target of ['absent/../p/*', 'p/missing*', 'p/*/', 'p/*/.'])
@@ -413,7 +458,7 @@ describe('selected wildcard includes', () => {
     invalid([{ name: 'main', text: 'include ../p/*' }], 'include-path');
     const journal = invalid(
       [
-        { name: 'main', text: 'include p/*\n'.repeat(9) },
+        { name: 'main', text: 'include p/*\n'.repeat(10) },
         ...Array.from({ length: 1024 }, (_, i) => ({
           name: 'p/' + i,
           text: '',
@@ -422,7 +467,7 @@ describe('selected wildcard includes', () => {
       'include-limit',
     );
     expect(journal.transactions).toEqual([]);
-    expect(journal.diagnostics[0]?.line).toBe(9);
+    expect(journal.diagnostics[0]?.line).toBe(10);
   });
 });
 
