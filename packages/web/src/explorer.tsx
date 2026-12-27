@@ -560,13 +560,15 @@ export function Explorer() {
                 {descriptions[path] ?? section.description}
               </p>
             </div>
-            <Button
-              className="primary"
-              disabled={busy}
-              onClick={() => fileInput.current?.click()}
-            >
-              ＋ {busy ? 'Reading…' : 'Import journals'}
-            </Button>
+            {(standalone || sources.length > 0) && (
+              <Button
+                className="primary"
+                disabled={busy}
+                onClick={() => fileInput.current?.click()}
+              >
+                ＋ {busy ? 'Reading…' : 'Import journals'}
+              </Button>
+            )}
           </div>
           <input
             ref={fileInput}
@@ -646,13 +648,22 @@ export function Explorer() {
             <WorkspacePage path={path} />
           ) : !sources.length ? (
             <section className="welcome panel">
-              <div className="welcome-symbol" aria-hidden="true">
-                ▤
-              </div>
+              <svg
+                className="welcome-symbol"
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <path d="M3 8h18M15 8v13M7 12h4M7 16h4M18 12h.25M18 16h.25" />
+              </svg>
               <h2>Open a journal</h2>
               <p>
-                Drop one or more Ledger-style files here. jledger reads them on
-                this device and leaves the originals unchanged.
+                Drop one or more Ledger-style files here. jledger reads them
+                locally without changing them.
               </p>
               <div className="welcome-actions">
                 <Button
@@ -671,8 +682,8 @@ export function Explorer() {
                 </Button>
               </div>
               <p className="compat-note">
-                If jledger finds unsupported syntax, it shows where to look and
-                pauses reports to avoid incomplete totals.
+                Unsupported syntax pauses reports. jledger points you to the
+                problem.
               </p>
             </section>
           ) : (
