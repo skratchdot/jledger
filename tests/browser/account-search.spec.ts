@@ -242,7 +242,7 @@ test('failed reads retain search, successful same-name imports reset it, and off
   await context.setOffline(true);
   await page.reload();
   await expect(
-    page.getByRole('heading', { name: 'Meet your journal’s better half.' }),
+    page.getByRole('heading', { name: 'Open a journal' }),
   ).toBeVisible();
   await page
     .getByLabel('Import journal files')

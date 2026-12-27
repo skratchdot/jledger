@@ -154,3 +154,33 @@ test('navigation dismisses and switches layouts at the mobile breakpoint', async
   await expect(menu).toBeVisible();
   await expect(nav(page)).toBeHidden();
 });
+
+test('empty journal views offer one file picker in the main area', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./#/accounts');
+  const main = page.getByRole('main');
+  await expect(
+    main.getByRole('heading', { name: 'Open a journal' }),
+  ).toBeVisible();
+  await expect(
+    main.getByRole('button', { name: /Import journals/ }),
+  ).toHaveCount(0);
+  const picker = page.waitForEvent('filechooser');
+  await main.getByRole('button', { name: 'Choose journal files' }).click();
+  expect((await picker).isMultiple()).toBe(true);
+  await main.getByRole('button', { name: 'Explore sample journal' }).click();
+  await expect(
+    main.getByRole('button', { name: 'Close journals' }),
+  ).toBeVisible();
+  await expect(
+    main.getByRole('button', { name: /Import journals/ }),
+  ).toHaveCount(0);
+  await page.getByRole('button', { name: 'Open navigation' }).click();
+  await expect(
+    page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Import journals', exact: true }),
+  ).toBeVisible();
+});

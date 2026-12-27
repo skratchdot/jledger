@@ -109,9 +109,8 @@ parsing or aggregation acceptable.
   The account view separately exposes full-journal balances.
 - A register row previews up to three matching postings. Details show all postings.
 
-The current input guard is 256 MiB total, not a promise that every 256 MiB journal
-fits comfortably in every browser. Parsing is still whole-file and in-memory;
-parsed objects, indexes, raw sources, and transfers consume more memory than the
+Parsing keeps whole files in memory. Parsed objects, indexes, raw sources,
+and transfers consume more memory than the
 input file size. Browser memory and device speed remain real constraints. There is
 no streaming parser, persisted index, or supported million-transaction SLA yet.
 

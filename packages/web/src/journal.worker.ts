@@ -6,11 +6,7 @@ import {
   type StatementRequest,
 } from './journal-engine';
 import { InvalidDateRangeError } from './report-filters';
-import {
-  MAX_JOURNAL_SOURCES,
-  type Source,
-  InvalidAmountRangeError,
-} from '@jledger/core';
+import { type Source, InvalidAmountRangeError } from '@jledger/core';
 
 export type ImportProgress =
   | { phase: 'reading'; completed: number; total: number }
@@ -65,7 +61,6 @@ let generation = 0,
   activeStatement = 0,
   activeLoad = 0,
   activeAccountView = 0;
-const MAX_BYTES = 256 * 1024 * 1024;
 self.onmessage = async (event: MessageEvent<Request>) => {
   const request = event.data;
   try {
@@ -77,12 +72,6 @@ self.onmessage = async (event: MessageEvent<Request>) => {
         self.postMessage({ type: 'progress', id: request.id, progress: value });
       let sources = request.sources ?? [];
       if (request.files) {
-        if (request.files.length > MAX_JOURNAL_SOURCES)
-          throw new Error(
-            `Select at most ${MAX_JOURNAL_SOURCES} journal files.`,
-          );
-        if (request.files.reduce((sum, file) => sum + file.size, 0) > MAX_BYTES)
-          throw new Error('Choose files totaling 256 MiB or less.');
         const decoder = new TextDecoder('utf-8', { fatal: true });
         sources = [];
         progress({

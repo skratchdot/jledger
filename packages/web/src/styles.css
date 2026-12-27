@@ -305,47 +305,29 @@ h3 {
 }
 .welcome {
   text-align: center;
-  padding: 70px 24px;
-  margin-top: 40px;
-  min-height: 440px;
-  background: radial-gradient(ellipse at top, #f2f5eb, white 75%);
+  padding: 56px 24px;
+  margin-top: 32px;
 }
 .welcome-symbol {
-  width: 60px;
-  height: 60px;
-  font-size: 32px;
-  color: #7b8e68;
-  background: #eaf0e1;
-  border-radius: 16px;
-  padding: 10px;
-  margin: 0 auto 25px;
-}
-.welcome h2 {
-  font-family: var(--serif);
-  font-size: 31px;
-  font-weight: 400;
-  letter-spacing: -0.6px;
+  display: block;
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 16px;
 }
 .welcome p {
+  max-width: 48ch;
+  margin: 12px auto 0;
   color: var(--muted);
-  font-size: 13px;
-  line-height: 1.9;
+  text-wrap: balance;
 }
 .welcome-actions {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   justify-content: center;
-  margin: 26px 0 22px;
-}
-.welcome small {
-  font-size: 10px;
-  color: #939b8a;
+  margin: 24px 0 0;
 }
 .welcome .compat-note {
-  font-size: 10px;
-  max-width: 490px;
-  margin: 24px auto 0;
-  color: #929787;
+  margin-top: 20px;
 }
 .file-input {
   position: absolute;
@@ -1153,15 +1135,8 @@ footer {
     padding: 20px 18px;
   }
   .welcome {
-    padding: 45px 18px;
+    padding: 32px 16px;
     margin-top: 20px;
-    min-height: 0;
-  }
-  .welcome h2 {
-    font-size: 26px;
-  }
-  .welcome p {
-    font-size: 12px;
   }
   .welcome-actions {
     flex-direction: column;

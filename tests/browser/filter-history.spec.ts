@@ -185,7 +185,7 @@ test.describe('import lifecycle', () => {
       .getByRole('button', { name: 'Close journals', exact: true })
       .click();
     await expect(
-      page.getByRole('heading', { name: 'Meet your journal’s better half.' }),
+      page.getByRole('heading', { name: 'Open a journal' }),
     ).toBeVisible();
     await page.getByLabel('Import journal files').setInputFiles(file);
     await expect(undo(page)).toHaveCount(0);
@@ -240,7 +240,7 @@ test('history stays out of persistent storage and URLs and clears after an offli
   await context.setOffline(true);
   await page.reload();
   await expect(
-    page.getByRole('heading', { name: 'Meet your journal’s better half.' }),
+    page.getByRole('heading', { name: 'Open a journal' }),
   ).toBeVisible();
   await page
     .getByRole('button', { name: 'Explore sample journal', exact: true })

@@ -88,6 +88,7 @@ main .finances h2 {
   letter-spacing: -0.025em;
 }
 main .welcome h2 {
+  font-weight: 600;
   font-size: clamp(24px, 2.4vw, 32px);
 }
 main h3 {
@@ -112,12 +113,10 @@ main .finances section {
 }
 main .welcome-symbol {
   color: var(--accent);
-  background: var(--selected);
 }
 main
   :is(
     .muted,
-    .welcome small,
     .welcome .compat-note,
     .metric small,
     .section-title > span,

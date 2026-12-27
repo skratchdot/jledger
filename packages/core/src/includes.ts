@@ -2,11 +2,11 @@ import { compareNames } from './name-order.js';
 import type { Diagnostic, Source } from './index.js';
 import { scanJournalLines } from './syntax.js';
 
-export const MAX_JOURNAL_SOURCES = 4096;
 export const MAX_INCLUDE_DEPTH = 32;
-const MAX_INCLUDE_EDGES = 8192;
+const MAX_REPEAT_VISITS = 8192;
+const MAX_INCLUDE_ERRORS = 8192;
 // A small acyclic graph can reference a large child exponentially many times.
-// Limit the extra work separately from the adapters' unique input size limit.
+// Bound the extra work from repeated visits independently of the selected files.
 const MAX_REPEATED_CODE_UNITS = 16 * 1024 * 1024;
 export interface IncludeEdge {
   from: string;
@@ -74,14 +74,26 @@ function matchSegment(
 
 function expandPattern(
   key: string,
+  sortedPaths: string[],
   paths: Map<string, Source>,
   budget: { remaining: number },
 ) {
   budget.remaining -= key.length;
   if (budget.remaining < 0) return [];
   const pattern = key.split('/').map((segment) => [...segment]);
-  const matches: string[] = [];
-  for (const path of paths.keys()) {
+  // All names sharing the literal prefix are contiguous in code point order.
+  const prefix = key.slice(0, key.search(/[*?]/));
+  let low = 0,
+    high = sortedPaths.length;
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (compareNames(sortedPaths[mid]!, prefix) < 0) low = mid + 1;
+    else high = mid;
+  }
+  const matches: Source[] = [];
+  for (let i = low; i < sortedPaths.length; i++) {
+    const path = sortedPaths[i]!;
+    if (!path.startsWith(prefix)) break;
     budget.remaining -= path.length;
     if (budget.remaining < 0) break;
     const segments = path.split('/');
@@ -89,9 +101,9 @@ function expandPattern(
       segments.length === pattern.length &&
       segments.every((part, i) => matchSegment(pattern[i]!, part, budget))
     )
-      matches.push(path);
+      matches.push(paths.get(path)!);
   }
-  return matches.sort(compareNames).map((path) => paths.get(path)!);
+  return matches;
 }
 
 /**
@@ -103,15 +115,6 @@ export function resolveIncludes(sources: readonly Source[]): IncludeGraph {
   const graph: IncludeGraph = { entryPoints: [], edges: [], diagnostics: [] };
   const error = (file: string, line: number, code: string, message: string) =>
     graph.diagnostics.push({ file, line, code, message });
-  if (sources.length > MAX_JOURNAL_SOURCES) {
-    error(
-      sources[0]?.name ?? '',
-      1,
-      'include-limit',
-      `Select at most ${MAX_JOURNAL_SOURCES} journal files.`,
-    );
-    return graph;
-  }
   const paths = new Map<string, Source>();
   for (const source of sources) {
     const key = virtualPath([], source.name);
@@ -132,8 +135,13 @@ export function resolveIncludes(sources: readonly Source[]): IncludeGraph {
     else paths.set(key, source);
   }
   if (graph.diagnostics.length) return graph;
+  // Allow ordinary wildcard scans to grow with the selected paths. Keep a
+  // separate margin for overlapping patterns and backtracking.
+  const budget = { remaining: 16 * 1024 * 1024 };
+  let sortedPaths: string[] | undefined;
   const directories = new Set(['']);
   for (const key of paths.keys()) {
+    budget.remaining += 4 * key.length;
     const parts = key.split('/');
     for (let i = 1; i < parts.length; i++)
       directories.add(parts.slice(0, i).join('/'));
@@ -148,8 +156,7 @@ export function resolveIncludes(sources: readonly Source[]): IncludeGraph {
       );
   }
   if (graph.diagnostics.length) return graph;
-  let directiveCount = 0;
-  const budget = { remaining: 16 * 1024 * 1024 };
+  let repeatedEdges = 0;
   const incoming = new Set<string>();
   const outgoing = new Map<string, IncludeEdge[]>();
   for (const source of sources) {
@@ -160,12 +167,12 @@ export function resolveIncludes(sources: readonly Source[]): IncludeGraph {
       const body = source.text.slice(node.bodyStart, node.bodyEnd);
       const content = body.split(';', 1)[0]!.trimEnd();
       if (!/^include(?:\s|$)/.test(content)) continue;
-      if (++directiveCount > MAX_INCLUDE_EDGES) {
+      if (graph.diagnostics.length >= MAX_INCLUDE_ERRORS) {
         error(
           source.name,
           node.line,
           'include-limit',
-          'Too many include directives.',
+          'Too many invalid include directives.',
         );
         return graph;
       }
@@ -229,19 +236,21 @@ export function resolveIncludes(sources: readonly Source[]): IncludeGraph {
         missingDirectory || /\/(?:\.)?$/.test(target)
           ? []
           : wildcard
-            ? expandPattern(key, paths, budget)
+            ? expandPattern(
+                key,
+                (sortedPaths ??= [...paths.keys()].sort(compareNames)),
+                paths,
+                budget,
+              )
             : literal
               ? [literal]
               : [];
-      if (
-        budget.remaining < 0 ||
-        graph.edges.length + children.length > MAX_INCLUDE_EDGES
-      ) {
+      if (budget.remaining < 0) {
         error(
           source.name,
           node.line,
           'include-limit',
-          'Too many include matches or wildcard comparisons.',
+          'Too many wildcard comparisons.',
         );
         return graph;
       }
@@ -255,6 +264,17 @@ export function resolveIncludes(sources: readonly Source[]): IncludeGraph {
         continue;
       }
       for (const child of children) {
+        // Bound graph storage before traversal. A second incoming edge
+        // necessarily revisits the target in any valid graph.
+        if (incoming.has(child.name) && ++repeatedEdges > MAX_REPEAT_VISITS) {
+          error(
+            source.name,
+            node.line,
+            'include-limit',
+            'Too many repeated include targets.',
+          );
+          return graph;
+        }
         const edge: IncludeEdge = {
           from: source.name,
           to: child.name,
@@ -276,7 +296,7 @@ export function resolveIncludes(sources: readonly Source[]): IncludeGraph {
   const active = new Set<string>(),
     visited = new Set<string>();
   const sizes = new Map(sources.map((s) => [s.name, s.text.length]));
-  let expansions = 0;
+  let repeatedVisits = 0;
   let repeatedLength = 0;
   function visit(name: string, depth: number, edge?: IncludeEdge) {
     const location = { file: edge?.from ?? name, line: edge?.line ?? 1 };
@@ -298,16 +318,21 @@ export function resolveIncludes(sources: readonly Source[]): IncludeGraph {
       );
       return;
     }
-    if (visited.has(name)) repeatedLength += sizes.get(name)!;
+    // A repeated parent also repeats all its descendants, even those
+    // with just one incoming edge.
+    if (visited.has(name)) {
+      repeatedVisits++;
+      repeatedLength += sizes.get(name)!;
+    }
     if (
-      (edge && ++expansions > MAX_INCLUDE_EDGES) ||
+      repeatedVisits > MAX_REPEAT_VISITS ||
       repeatedLength > MAX_REPEATED_CODE_UNITS
     ) {
       error(
         location.file,
         location.line,
         'include-limit',
-        'Too many expanded includes or too much repeated journal text.',
+        'Too many repeat visits or too much repeated journal text.',
       );
       return;
     }

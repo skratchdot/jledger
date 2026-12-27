@@ -1,3 +1,4 @@
+import { FileSelect } from './file-select';
 import type { Filters } from '../report-filters';
 import { emptyAdvancedFilters, hasAdvancedFilters } from '../filter-history';
 import { Button } from './ui/button';
@@ -48,20 +49,12 @@ export function AdvancedFilters({
         </fieldset>
         <fieldset>
           <legend>Scope</legend>
-          <label>
-            Source file
-            <select
-              value={filters.source ?? ''}
-              onChange={(e) => onChange({ source: e.target.value })}
-            >
-              <option value="">All files</option>
-              {sources.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <FileSelect
+            filter
+            names={sources}
+            index={filters.source ? sources.indexOf(filters.source) : -1}
+            onSelect={(i) => onChange({ source: sources[i] ?? '' })}
+          />
           <label>
             Exclude account
             <input

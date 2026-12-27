@@ -214,7 +214,7 @@ test('an initial import can be cancelled, superseded or closed without stale rep
     .getByRole('button', { name: 'Cancel import', exact: true })
     .click();
   await expect(
-    page.getByRole('heading', { name: 'Meet your journal’s better half.' }),
+    page.getByRole('heading', { name: 'Open a journal' }),
   ).toBeVisible();
   await expect(page.getByRole('table')).toHaveCount(0);
   stallNext();
@@ -248,7 +248,7 @@ test('an initial import can be cancelled, superseded or closed without stale rep
     .getByRole('button', { name: 'Close journals', exact: true })
     .click();
   await expect(
-    page.getByRole('heading', { name: 'Meet your journal’s better half.' }),
+    page.getByRole('heading', { name: 'Open a journal' }),
   ).toBeVisible();
   await injectLateReply(page, 3);
   await expect(page.getByRole('table')).toHaveCount(0);

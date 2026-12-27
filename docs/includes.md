@@ -120,15 +120,25 @@ indexing, and reports in its worker; React still receives only summaries and row
 
 ## Limits and evidence
 
-Adapters retain the 256 MiB total input limit and accept at most 4,096 files. Core
-limits include depth to 32 files, unique directive locations to 8,192 and
-expanded include visits to 8,192. Wildcards share a 16,777,216 unit budget
-for pattern and candidate path lengths plus matching steps. Each match counts
-toward the 8,192 edge limit. Repeated visits may add at most 16,777,216
-UTF-16 code units of source text beyond the first visit to each file. The graph
-walk checks both limits before interpreting transactions. These are safety
-limits, not performance or memory guarantees. Graphs with no include-shaped text
-avoid an extra syntax scan; graphs with includes retain only edges, not full trees.
+Selecting files and including each one once have no fixed file or byte cap.
+For example, a single wildcard can include 10,000 distinct files. Available
+memory still matters because the parser holds the selected sources and indexes.
+
+- Cycles block reports. A chain may be up to 32 files deep, including its root.
+  Siblings do not add depth.
+- After the first visit to each file, the bundle can make 8,192 repeat visits
+  and process 16,777,216 additional UTF-16 code units. Repeating a parent
+  counts all descendants it revisits. The resolver also checks repeated targets
+  while building the graph to bound memory before traversal.
+- Wildcards search sorted paths starting at the literal prefix. The work budget
+  is 16,777,216 plus four times the combined length of normalized selected paths.
+  Pattern and candidate lengths (UTF-16 code units) and matching steps consume
+  this budget. Overlapping searches and excessive retries can still exhaust it.
+- After 8,192 invalid include directives, the resolver stops at the next
+  directive. Valid directives do not consume this error allowance.
+
+The resolver checks the graph before interpreting transactions. A failed check
+blocks reports for the entire bundle.
 
 The pinned corpus compares ordered postings and exact flat balances for simple
 and nested includes against hledger 1.52 and Ledger 3.3.2, including literal
