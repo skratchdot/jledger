@@ -46,7 +46,7 @@ test('tag counts deduplicate splits and inherited tag drill-down preserves the t
   assets:cash
 `,
   );
-  const month = page.getByLabel('Month', { exact: true });
+  const month = page.getByLabel('Reporting period', { exact: true });
   const search = page.getByLabel('Search transactions');
   const register = page.getByRole('table', { name: 'Transaction register' });
   await month.selectOption('2025-02');

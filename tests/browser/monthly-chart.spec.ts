@@ -1,3 +1,4 @@
+import { customDates } from './filter-controls';
 import { expect, test } from '@playwright/test';
 
 test('monthly chart pages stay bounded with a shared scale, keyboard drill-down and focus recovery', async ({
@@ -46,7 +47,7 @@ test('monthly chart pages stay bounded with a shared scale, keyboard drill-down 
     await expect(bars).toHaveCount(12);
   }
   const zeroBar = chart
-    .getByRole('button', { name: 'Filter month 2019-12', exact: true })
+    .getByRole('button', { name: 'Filter month 2019-12' })
     .locator('.column-track > div');
   await expect
     .poll(() => zeroBar.evaluate((el) => el.getBoundingClientRect().height))
@@ -64,7 +65,6 @@ test('monthly chart pages stay bounded with a shared scale, keyboard drill-down 
     .toBe(0);
   const finalMonth = chart.getByRole('button', {
     name: 'Filter month 2020-01',
-    exact: true,
   });
   await expect(finalMonth).toContainText('-0.50 USD');
   await expect(finalMonth.locator('.column-track > div')).toHaveAttribute(
@@ -114,6 +114,7 @@ test('monthly chart empties for unmatched filters and unmounts for invalid repor
     chart.getByRole('button', { name: 'Filter month 2024-01' }),
   ).toBeVisible();
   // A date scope outside the journal removes all month aggregates.
+  await customDates(page);
   await page.getByLabel('From date', { exact: true }).fill('2025-01-01');
   await expect(chart.getByRole('status')).toHaveText('0 months');
   await expect(chart).toContainText('No matching months.');

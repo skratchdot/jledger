@@ -124,7 +124,7 @@ test('transaction detail opens its source and file drill-down keeps other filter
     page.getByRole('link', { name: 'Overview', exact: true }),
   ).toHaveAttribute('aria-current', 'page');
   await expect(search).toHaveValue('Lunch');
-  await page.getByText('More filters', { exact: true }).click();
+  await page.getByRole('button', { name: /^Filters/ }).click();
   await expect(
     page.getByRole('combobox', { name: 'Source file', exact: true }),
   ).toHaveValue('child.journal');

@@ -110,7 +110,7 @@ test('metrics, charts and tables retain committed currency while a real worker r
   });
   await expect(surplus).toContainText('9.90 USD');
   await expect(
-    surplus.getByRole('button', { name: 'Filter month 2024-01', exact: true }),
+    surplus.getByRole('button', { name: 'Filter month 2024-01' }),
   ).toBeDisabled();
   await expect(totals).toHaveAttribute('aria-busy', 'true');
   await expect(
@@ -133,14 +133,12 @@ test('metrics, charts and tables retain committed currency while a real worker r
   await expect(mix.getByRole('button').first()).toBeDisabled();
   const chart = page.getByRole('button', {
     name: 'Filter expenses:food',
-    exact: true,
   });
   await expect(chart).toContainText('0.10 USD');
   const monthly = page
     .getByRole('region', { name: 'Monthly spending chart', exact: true })
     .getByRole('button', {
       name: 'Filter month 2024-01',
-      exact: true,
     });
   await expect(monthly).toContainText('0.10 USD');
   const monthlyIncome = page.getByRole('table', {
@@ -151,7 +149,6 @@ test('metrics, charts and tables retain committed currency while a real worker r
   await expect(
     monthlyIncome.getByRole('button', {
       name: 'Filter month 2024-01',
-      exact: true,
     }),
   ).toBeDisabled();
 

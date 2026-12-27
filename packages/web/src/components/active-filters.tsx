@@ -1,4 +1,3 @@
-import { commodityLabel } from '../commodity-label';
 import type { AdvancedFilterChip } from '../filter-history';
 import type { Filters } from '../report-filters';
 import { Button } from './ui/button';
@@ -18,13 +17,7 @@ const statusNames: Record<string, string> = {
 };
 
 /** A small scope description; financial matching and totals remain in the worker. */
-export function ActiveFilters({
-  filters,
-  onClear,
-}: {
-  filters: Filters;
-  onClear: (filter: FilterChip) => void;
-}) {
+export function filterChips(filters: Filters) {
   const chips: { key: FilterChip; label: string; action: string }[] = [];
   if (filters.query)
     chips.push({
@@ -101,27 +94,27 @@ export function ActiveFilters({
       action: 'Clear tag filter',
     });
   }
+  return chips;
+}
+export function ActiveFilters({
+  chips,
+  onClear,
+}: {
+  chips: ReturnType<typeof filterChips>;
+  onClear: (filter: FilterChip) => void;
+}) {
+  if (!chips.length) return null;
   return (
     <ul className="filter-chips" aria-label="Active filters">
-      <li>
-        <span
-          className="commodity-chip"
-          title={`Commodity: ${commodityLabel(filters.commodity)}`}
-        >
-          <span className="chip-label">
-            Commodity: {commodityLabel(filters.commodity)}
-          </span>
-        </span>
-      </li>
       {chips.map((chip) => (
         <li key={chip.key}>
           <Button
             variant="ghost"
             className="filter-chip"
-            aria-label={chip.action}
             title={chip.label}
             onClick={() => onClear(chip.key)}
           >
+            <span className="sr-only">{chip.action}, </span>
             <span className="chip-label">{chip.label}</span>
             <span aria-hidden="true">×</span>
           </Button>

@@ -20,19 +20,19 @@ test('charts and paginated tables rank near-equal large spending exactly and dri
   const bars = page.getByRole('button', { name: /^Filter expenses:category-/ });
   await expect(bars).toHaveCount(30);
   await expect(bars.first()).toHaveAccessibleName(
-    'Filter expenses:category-31',
+    /^Filter expenses:category-31,/,
   );
-  await expect(bars.last()).toHaveAccessibleName('Filter expenses:category-02');
+  await expect(bars.last()).toHaveAccessibleName(
+    /^Filter expenses:category-02,/,
+  );
   await expect(
     page.getByRole('button', {
       name: 'Filter expenses:category-01',
-      exact: true,
     }),
   ).toHaveCount(0);
   await expect(
     page.getByRole('button', {
       name: 'Filter expenses:category-31',
-      exact: true,
     }),
   ).toContainText('9,007,199,254,740,993.31 USD');
   await page.getByRole('button', { name: 'Tables', exact: true }).click();
@@ -86,7 +86,7 @@ test('charts and paginated tables rank near-equal large spending exactly and dri
     .click();
   await page.getByRole('button', { name: 'Charts', exact: true }).click();
   await expect(bars.first()).toHaveAccessibleName(
-    'Filter expenses:category-31',
+    /^Filter expenses:category-31,/,
   );
   await expect(bars).toHaveCount(30);
 });

@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { formatAmount } from '@jledger/core';
 import { Money } from './money';
 import { Button } from './ui/button';
@@ -39,7 +39,6 @@ export function SpendingMix({
   currentAccount?: string;
   total: string;
 }) {
-  const id = useId();
   const canSelect = ({ account }: Slice) =>
     !!account && account !== currentAccount;
   const [hovered, setHovered] = useState<Slice>();
@@ -127,7 +126,7 @@ export function SpendingMix({
                           ? account
                           : name}
                     </span>
-                    <span id={id + i}>
+                    <span>
                       {share}%
                       <span className="sr-only">
                         {' '}
@@ -148,8 +147,6 @@ export function SpendingMix({
                         className="mix-row"
                         variant="ghost"
                         disabled={busy}
-                        aria-label={'Explore spending in ' + account}
-                        aria-describedby={id + i}
                         title={account}
                         onFocus={() => {
                           setHovered(undefined);
@@ -158,6 +155,9 @@ export function SpendingMix({
                         onBlur={() => setFocused(undefined)}
                         onClick={() => onSelect(account)}
                       >
+                        <span className="sr-only">
+                          Explore spending in {account},{' '}
+                        </span>
                         {content}
                       </Button>
                     ) : (

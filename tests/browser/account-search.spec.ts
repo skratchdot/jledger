@@ -56,9 +56,7 @@ test('account search reveals folded matches and full-balance ancestor context in
   await expect(page.getByLabel('Search accounts', { exact: true })).toHaveValue(
     'CHECKING',
   );
-  await page
-    .getByRole('button', { name: 'Clear account filter', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Clear account filter' }).click();
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '2');
   await page.getByLabel('Include subaccounts', { exact: true }).uncheck();
   await expect(

@@ -18,11 +18,9 @@ for (const scale of ['huge', 'tiny'] as const) {
     });
     const fullBar = page.getByRole('button', {
       name: 'Filter expenses:full',
-      exact: true,
     });
     const halfBar = page.getByRole('button', {
       name: 'Filter expenses:half',
-      exact: true,
     });
     await expect
       .poll(() =>
@@ -40,7 +38,7 @@ for (const scale of ['huge', 'tiny'] as const) {
       .toBe('50%');
     await expect(
       page
-        .getByRole('button', { name: 'Filter expenses:zero', exact: true })
+        .getByRole('button', { name: 'Filter expenses:zero' })
         .locator('.bar-track > div'),
     ).toHaveAttribute('style', /width: 0%/);
     for (const [month, height] of [
@@ -53,7 +51,6 @@ for (const scale of ['huge', 'tiny'] as const) {
           page
             .getByRole('button', {
               name: `Filter month 2024-${month}`,
-              exact: true,
             })
             .locator('.column-track > div')
             .evaluate((el) => (el as HTMLElement).style.height),

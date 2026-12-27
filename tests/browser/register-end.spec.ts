@@ -1,3 +1,4 @@
+import { customDates } from './filter-controls';
 import { expect, test } from '@playwright/test';
 
 test('the final full-register transaction remains visible and actionable after large jumps', async ({
@@ -29,6 +30,7 @@ test('the final full-register transaction remains visible and actionable after l
     .getByRole('button', { name: 'Clear filters', exact: true })
     .click();
   await expect(register).toHaveAttribute('aria-rowcount', String(count + 1));
+  await customDates(page);
   await page.getByLabel('From date', { exact: true }).fill('2024-01-02');
   await expect(register).toHaveAttribute('aria-rowcount', '1');
   await page.getByLabel('From date', { exact: true }).fill('2024-01-01');

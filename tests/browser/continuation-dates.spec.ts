@@ -1,3 +1,4 @@
+import { customDates } from './filter-controls';
 import { expect, test } from '@playwright/test';
 
 test('included continuation dates drive filters and comparisons and explain final-posting source', async ({
@@ -20,7 +21,9 @@ test('included continuation dates drive filters and comparisons and explain fina
       ),
     ]);
   await expect(page.getByLabel('Filtered totals')).toContainText('0.10 USD');
-  await page.getByLabel('Month', { exact: true }).selectOption('2024-02');
+  await page
+    .getByLabel('Reporting period', { exact: true })
+    .selectOption('2024-02');
   const register = page.getByRole('table', { name: 'Transaction register' });
   await expect(register).toHaveAttribute('aria-rowcount', '2');
   await expect(register).toContainText('2024-03-01');
@@ -38,7 +41,9 @@ test('included continuation dates drive filters and comparisons and explain fina
   await expect(dialog.locator('pre')).toContainText('; date:3/2');
   await expect(dialog.locator('pre')).toContainText('; ordinary note');
   await page.getByRole('button', { name: 'Close', exact: true }).click();
-  await page.getByLabel('Month', { exact: true }).selectOption('2024-03');
+  await page
+    .getByLabel('Reporting period', { exact: true })
+    .selectOption('2024-03');
   await expect(page.getByLabel('Filtered totals')).toContainText('0.00 USD');
   await expect(register).toContainText('assets:cash');
   await expect(register).toContainText('posted 2024-03-02');
@@ -48,6 +53,7 @@ test('included continuation dates drive filters and comparisons and explain fina
   });
   await expect(comparison).toContainText('0.10 USD');
   await expect(comparison).toContainText('Change: -0.10 USD');
+  await customDates(page);
   await page.getByLabel('From date', { exact: true }).fill('2024-03-02');
   await page.getByLabel('Through date', { exact: true }).fill('2024-03-02');
   await expect(register).toHaveAttribute('aria-rowcount', '2');
@@ -80,7 +86,9 @@ test('the first date on a posting controls filtering and header comments stay se
       '2024-01-01 Duplicate\n    ; [4/1]\n  expenses:food  1 USD ; [2/1]\n    ; [3/1]\n  assets:cash\n',
     ),
   });
-  await page.getByLabel('Month', { exact: true }).selectOption('2024-02');
+  await page
+    .getByLabel('Reporting period', { exact: true })
+    .selectOption('2024-02');
   await expect(page.getByLabel('Filtered totals')).toContainText('1.00 USD');
   await expect(
     page.getByRole('table', { name: 'Transaction register' }),

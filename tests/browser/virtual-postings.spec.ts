@@ -21,9 +21,7 @@ test('virtual postings contribute to reports and show their balancing rules unti
 `);
   await expect(disclosure).toBeVisible();
   await expect(totals).toContainText('6.60 USD');
-  await page
-    .getByRole('button', { name: 'Filter expenses:memo', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Filter expenses:memo' }).click();
   await expect(totals).toContainText('2.20 USD');
   await page.getByRole('button', { name: '· Budget', exact: true }).click();
   const dialog = page.getByRole('dialog');

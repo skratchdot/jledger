@@ -159,12 +159,13 @@ export function ActivityCalendar({
                   variant="ghost"
                   className="calendar-active"
                   disabled={busy}
-                  aria-label={'View ' + date}
+
                   aria-describedby={detail}
                   aria-pressed={date === selected}
                   title={summary}
                   onClick={() => onDay(date)}
                 >
+                  <span className="sr-only">View {date}, </span>
                   <time dateTime={date}>{day}</time>
                   <span className="calendar-count">{count}</span>
                   <span className="calendar-amounts" aria-hidden="true">
@@ -186,7 +187,7 @@ export function ActivityCalendar({
                       style={{ width: (100 * row.count) / busiest + '%' }}
                     />
                   </span>
-                  <span className="sr-only" id={detail}>
+                  <span aria-hidden="true" className="sr-only" id={detail}>
                     {summary}
                   </span>
                 </Button>

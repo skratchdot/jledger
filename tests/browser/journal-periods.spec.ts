@@ -1,3 +1,4 @@
+import { openFilters } from './filter-controls';
 import { expect, test, type Page } from '@playwright/test';
 
 async function openJournal(page: Page) {
@@ -29,17 +30,20 @@ async function openJournal(page: Page) {
   const commodity = page.getByLabel('Commodity', { exact: true });
   await commodity.selectOption('USD');
   await expect(page.getByLabel('Filtered totals')).toContainText('15.00 USD');
-  const periods = page.getByRole('group', { name: 'Journal periods' });
-  const choose = (name: string) =>
-    periods.getByRole('button', { name, exact: true }).click();
-  const bounds = async (from: string, through: string, month = '') => {
+  const choose = (label: string) =>
+    page
+      .getByLabel('Reporting period', { exact: true })
+      .selectOption({ label });
+  const bounds = async (from: string, through: string, selection = '') => {
     await expect(page.getByLabel('From date', { exact: true })).toHaveValue(
       from,
     );
     await expect(page.getByLabel('Through date', { exact: true })).toHaveValue(
       through,
     );
-    await expect(page.getByLabel('Month', { exact: true })).toHaveValue(month);
+    await expect(
+      page.getByLabel('Reporting period', { exact: true }),
+    ).toHaveValue(selection);
   };
   const register = page.getByRole('table', { name: 'Transaction register' });
   return { choose, bounds, commodity, register };
@@ -52,23 +56,24 @@ test('archived periods use the latest effective posting even outside search and 
   const search = page.getByLabel('Search transactions');
   const status = page.getByLabel('Status', { exact: true });
   await search.fill('Market');
+  await openFilters(page);
   await status.selectOption('!');
   await expect(register).toHaveAttribute('aria-rowcount', '4');
   await choose('Latest month');
   await bounds('2000-02-01', '2000-02-29', '2000-02');
   await expect(register).toHaveAttribute('aria-rowcount', '1');
   await choose('Last 30 days');
-  await bounds('2000-01-31', '2000-02-29');
+  await bounds('2000-01-31', '2000-02-29', 'Last 30 days');
   await expect(register).toHaveAttribute('aria-rowcount', '2');
   await expect(register).toContainText('Market boundary');
   await choose('Year to date');
-  await bounds('2000-01-01', '2000-02-29');
+  await bounds('2000-01-01', '2000-02-29', 'Year to date');
   await expect(register).toHaveAttribute('aria-rowcount', '3');
   await expect(register).toContainText('Market outside');
   await page.getByRole('button', { name: 'Undo filter change' }).click();
-  await bounds('2000-01-31', '2000-02-29');
+  await bounds('2000-01-31', '2000-02-29', 'Last 30 days');
   await page.getByRole('button', { name: 'Redo filter change' }).click();
-  await bounds('2000-01-01', '2000-02-29');
+  await bounds('2000-01-01', '2000-02-29', 'Year to date');
   await choose('All dates');
   await bounds('', '');
   await expect(search).toHaveValue('Market');
@@ -88,11 +93,10 @@ test('mobile Activity and Accounts keep dates until a shortcut uses the new comm
   await bounds('2000-02-01', '2000-02-29', '2000-02');
   await expect(register).toContainText('posted 2000-02-29');
   await commodity.selectOption('EUR');
-  const periods = page.getByRole('group', { name: 'Journal periods' });
-  await expect(periods).toContainText('Latest EUR posting · 2001-03-02');
-  await expect(
-    periods.getByRole('button', { name: 'Latest month' }),
-  ).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('optgroup').first()).toHaveAttribute(
+    'label',
+    'Latest EUR posting · 2001-03-02',
+  );
   await expect(register).toHaveAttribute('aria-rowcount', '1');
   await bounds('2000-02-01', '2000-02-29', '2000-02');
   await page.getByRole('button', { name: 'Open navigation' }).click();
@@ -101,7 +105,7 @@ test('mobile Activity and Accounts keep dates until a shortcut uses the new comm
   await bounds('2001-03-01', '2001-03-31', '2001-03');
   await expect(register).toContainText('Market abroad');
   await choose('Last 30 days');
-  await bounds('2001-02-01', '2001-03-02');
+  await bounds('2001-02-01', '2001-03-02', 'Last 30 days');
   await expect(commodity).toHaveValue('EUR');
   expect(
     await page.evaluate(

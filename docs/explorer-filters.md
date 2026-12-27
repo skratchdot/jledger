@@ -3,13 +3,15 @@
 ## Navigation and bookmarks
 
 Select a section in the sidebar or use its chevron to browse subpages.
+On a phone, open the navigation menu to switch pages or import more journals.
+Closing multiple journals asks for confirmation. The original files stay unchanged.
 Each page has a fragment address such as `#/activity/transactions`,
 `#/finances/spending` or `#/reports/budget`. Back and Forward change
 pages while the journal stays loaded. Filter Undo and Redo are independent.
 A refresh or a new tab requires reopening imported files. The CLI can
 reopen its configured journals using its original local URL.
 
-Ordinary edits stay in memory. On a register page, expand **Link to filtered view**
+Ordinary edits stay in memory. On a register page, open **Filters** and expand **Link to filtered view**
 to copy a snapshot or open it for bookmarking. For example,
 `#/activity/transactions?commodity=USD&account=expenses%3Afood`
 restores the account and commodity after import. A snapshot can also include
@@ -23,7 +25,7 @@ access to files. Edits after opening a snapshot do not update that snapshot.
 
 ## Date range
 
-The explorer's **From** and **Through** controls select an inclusive range of
+Choose **Custom range** in the reporting period menu. Use **From** and **Through** to select an inclusive range of
 primary posting dates. Leave either side blank for an open-ended range, or leave
 both blank for all dates. Selecting the same date on both sides shows that day.
 Native calendar controls enter calendar dates; comparisons use validated ISO date
@@ -36,7 +38,7 @@ Rows count each matching transaction once, even if several postings match.
 
 ## Real postings only
 
-When a journal includes virtual postings, **Overview** shows a **Real postings only**
+When a journal includes virtual postings, **Filters** shows a **Real postings only**
 checkbox. By default, income and spending include both unbalanced virtual postings
 such as `(expenses:plan)` and balanced virtual postings such as `[expenses:plan]`.
 Check the box to exclude both kinds from the totals, charts, report tables,
@@ -51,7 +53,10 @@ the date range or other filters.
 
 ## More filters
 
-Expand **More filters** on Overview to narrow the register and reports. The same
+Search, choose a period or change the commodity directly in the toolbar.
+Open **Filters** for posting status, advanced criteria and saved filters.
+Changes apply as you edit. Choose **Done** or press Escape to collapse the
+panel. The number on the button counts the active filter chips. The same
 filters apply to the previous period in comparisons.
 
 - **Payee** matches a complete payee, ignoring case. For `Store | Lunch special`,
@@ -77,7 +82,7 @@ food posting is 2.11 USD and a separate untagged fee is 2.10 USD, filtering for
 the food tag and exactly 2.10 USD excludes the transaction. A transaction-level
 tag applies to every posting, so the fee would match if the tag were on the header.
 
-Closing **More filters** keeps its restrictions active. Use **Clear advanced filters**
+Closing **Filters** keeps its restrictions active. Use **Clear advanced filters**
 to remove them while keeping the main search, date and other controls. The amount
 chip clears both bounds together. The tag chip clears both name and value.
 Invalid decimal inputs or a minimum above the maximum hide reports until corrected
@@ -101,7 +106,7 @@ exists. Importing a replacement journal calculates a fresh default.
 
 Overview, Activity and Accounts open with **All dates**. The shortcuts use
 the latest effective posting date in the selected commodity across all open
-journals. The date beside the buttons includes posting overrides and virtual
+journals. The date in the reporting period menu includes posting overrides and virtual
 postings. Search, account and status filters do not change it. Market quotes
 and the system clock have no effect.
 
@@ -113,8 +118,8 @@ and the system clock have no effect.
 | Year to date | January 1 through the latest posting date.                |
 
 For a journal whose last USD posting is February 29, 2000, **Last 30 days**
-starts on January 31, 2000. Selecting EUR updates the date beside the
-buttons and keeps the selected range. Choose a shortcut again to use the
+starts on January 31, 2000. Selecting EUR updates the date in the
+menu and keeps the selected range. Choose a shortcut again to use the
 EUR date. Saved filters and Undo retain the exact dates you chose.
 If a 30-day period would start before year 0001, that shortcut is omitted.
 
@@ -126,7 +131,7 @@ the date scope. Leap years are handled explicitly by UTC calendar operations.
 Editing either date clears the month shortcut so no hidden month restriction remains.
 
 **Clear dates** removes both bounds and the month shortcut while retaining
-all other filters, including the settings in **More filters**. **Clear filters** also resets the other
+all other filters, including the settings in **Filters**. **Clear filters** also resets the other
 optional filters. Successful imports, demo selection, closing journals and local
 reload reset the unchanged optional filters, including the date range. Values
 changed during an import remain in place except for Real postings only, which
@@ -215,7 +220,7 @@ Invalid ranges and journals still disable reports. Empty prior results show zero
 values with the same journal-coverage caveat as month comparisons. Pending/stale
 requests cannot leave a comparison for different date bounds visible.
 
-Choosing a **Month** shortcut still compares full calendar months, which may have
+Choosing a posting month still compares full calendar months, which may have
 different lengths. Manually entering the same month's dates instead requests equal
 calendar-day counts: March 1–31, 2024 compares with January 30–February 29, rather
 than the shorter February calendar month. The panel explains which rule applies.
@@ -262,17 +267,15 @@ perform money arithmetic, export data, or persist financial information.
 
 ## Visible scope and saved filters
 
-Active filter chips show search text, an account and its descendants, dates/month,
-effective posting status, the real-only setting, advanced filters and the selected commodity. Clear one optional chip without
-changing the others. Removing a chip returns keyboard focus to the relevant
-control, such as From for dates or the checkbox for real postings.
-Dates are one scope: clearing that chip removes both bounds
-and any month shortcut. The commodity chip is informational because report totals
-always use one selected commodity; use the dropdown to change it.
+Active filter chips show search text, account scope, dates, posting status,
+the real-only setting and advanced criteria. Remove a chip to clear that filter.
+Clearing the date chip removes both bounds and any month shortcut, then returns
+keyboard focus to the reporting period menu. The commodity selector stays
+visible because totals always use a single commodity.
 
-Expand **Saved filters**, enter a name, and choose **Save current filters** (or
+Open **Filters**. Expand **Saved filters**, enter a name, and choose **Save current filters** (or
 press Enter in the name field). Each preset saves the search, account, month shortcut,
-date bounds, commodity, status, real-only setting and all fields in **More filters**. Applying it
+date bounds, commodity, status, real-only setting and all fields in **Filters**. Applying it
 restores the whole scope together, including the effective selected commodity,
 then runs the existing worker query. Editing or clearing filters does not change
 the saved snapshot. Matching presets indicate their active state. View selection
@@ -300,8 +303,8 @@ the selected commodity.
 
 ## Undo and redo filter changes
 
-Use **Undo** and **Redo** in **Filter history** to restore recent report scopes.
-Each step restores the full filter scope, including **More filters**. Month shortcuts, chart/account
+After the first change, use **Undo** and **Redo** in **Filter history** to restore recent report scopes.
+Each step restores the full filter scope, including **Filters**. Month shortcuts, chart/account
 clicks, clearing filters/chips and applying a named preset are single steps, so
 undoing a month selection also restores its date bounds. Month comparisons are
 recomputed from the restored scope by the worker.

@@ -144,7 +144,14 @@ export function FlowChart({
                   variant="ghost"
                   disabled={busy}
                   focusableWhenDisabled
-                  aria-label={'Explore ' + row.period + ' cash flow'}
+                  aria-label={
+                    'Explore ' +
+                    row.period +
+                    ' cash flow' +
+                    (row.period.length === 7
+                      ? ', ' + months[Number(row.period.slice(5)) - 1]
+                      : '')
+                  }
                   aria-description={`Income ${formatAmount({ quantity: row.income, commodity })}, spending ${formatAmount({ quantity: row.spending, commodity })}`}
                   onFocus={() => setFocused(row)}
                   onMouseEnter={() => setHovered(row)}

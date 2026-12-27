@@ -1,3 +1,4 @@
+import { openFilters } from './filter-controls';
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -57,9 +58,9 @@ test('Paisa November compares only planned expenses and drills into that month',
   await expect(
     page.getByRole('link', { name: 'Overview', exact: true }),
   ).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByLabel('Month', { exact: true })).toHaveValue(
-    '2024-11',
-  );
+  await expect(
+    page.getByLabel('Reporting period', { exact: true }),
+  ).toHaveValue('2024-11');
   await expect(page.getByLabel('From date')).toHaveValue('2024-11-01');
   await expect(page.getByLabel('Through date')).toHaveValue('2024-11-30');
   await expect(page.getByLabel('Commodity', { exact: true })).toHaveValue(
@@ -130,6 +131,7 @@ test('mobile budget pages exclude virtual spending and reset on replacement', as
   await region
     .getByRole('button', { name: 'View expenses:item01', exact: true })
     .click();
+  await openFilters(page);
   await expect(
     page.getByRole('checkbox', { name: 'Real postings only' }),
   ).toBeChecked();

@@ -1,3 +1,4 @@
+import { customDates } from './filter-controls';
 import { expect, test } from '@playwright/test';
 
 const upload = async (page: import('@playwright/test').Page, text: string) => {
@@ -22,7 +23,7 @@ test('expense tables expose every category with exact signed values and keyboard
   await upload(page, text);
   await expect(page.getByLabel('Filtered totals')).toContainText('6.07 USD');
   await expect(
-    page.getByRole('button', { name: 'Filter expenses:refund', exact: true }),
+    page.getByRole('button', { name: 'Filter expenses:refund' }),
   ).toHaveCount(0);
   const mode = page.getByRole('button', { name: 'Tables', exact: true });
   await mode.focus();
@@ -71,7 +72,7 @@ test('expense tables expose every category with exact signed values and keyboard
   ).toContainText('Refund');
   await page.getByRole('button', { name: 'Charts', exact: true }).click();
   await expect(
-    page.getByRole('button', { name: 'Filter expenses:refund', exact: true }),
+    page.getByRole('button', { name: 'Filter expenses:refund' }),
   ).toHaveAttribute('aria-current', 'true');
   await expect(categories).toHaveCount(0);
   await page
@@ -114,7 +115,6 @@ test('monthly tables page through all months, use posting dates and share month 
   ).toBeDisabled();
   const finalMonth = monthly.getByRole('button', {
     name: 'Filter month 2025-01',
-    exact: true,
   });
   await finalMonth.focus();
   await page.keyboard.press('Space');
@@ -134,9 +134,7 @@ test('monthly tables page through all months, use posting dates and share month 
     '2024-03-01 Split\n  expenses:food  0.10 USD ; [2/29]\n  assets:cash\n',
   );
   await expect(monthly).toContainText('2024-02');
-  await monthly
-    .getByRole('button', { name: 'Filter month 2024-02', exact: true })
-    .click();
+  await monthly.getByRole('button', { name: 'Filter month 2024-02' }).click();
   await expect(page.getByLabel('Filtered totals')).toContainText('0.10 USD');
   await expect(
     page.getByRole('table', { name: 'Transaction register' }),
@@ -191,6 +189,7 @@ test('tables preserve exact large and unitless amounts, empty states and narrow 
     page.getByRole('button', { name: 'Next expense categories page' }),
   ).toBeDisabled();
   await page.getByLabel('Search transactions').fill('');
+  await customDates(page);
   await page.getByLabel('From date', { exact: true }).fill('2024-02-01');
   await page.getByLabel('Through date', { exact: true }).fill('2024-01-01');
   await expect(page.getByRole('alert')).toBeVisible();
