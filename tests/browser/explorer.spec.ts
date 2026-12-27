@@ -215,7 +215,10 @@ test('200,000 transactions import off-thread, search stays responsive, and every
   });
   expect(frames).toBeGreaterThan(5);
   const detailStart = Date.now();
-  await page.getByRole('button', { name: /transaction 199999$/ }).click();
+  await page
+    .getByRole('table', { name: 'Transaction register' })
+    .getByRole('button', { name: /transaction 199999$/ })
+    .click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.locator('pre')).toHaveText(
     '2024-01-01 * transaction 199999\n  expenses:coffee  0.01 USD\n  assets:cash',
@@ -350,7 +353,10 @@ test('monthly include bundle preserves exact totals, comment context and source 
   );
   await page.getByLabel('Search transactions').fill('month 12 item 1999');
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '2');
-  await page.getByRole('button', { name: /month 12 item 1999/ }).click();
+  await page
+    .getByRole('table', { name: 'Transaction register' })
+    .getByRole('button', { name: /month 12 item 1999/ })
+    .click();
   await expect(page.getByRole('dialog')).toContainText('2026-12.journal:8002');
   await expect(page.getByRole('dialog')).toContainText('synthetic:yes');
   await expect(page.getByRole('dialog')).toContainText('café 🍵');
