@@ -891,7 +891,7 @@ test('journal account types drive exact spending and income with linked categori
   );
 });
 
-test('large selections include the final file and keep the sidebar bounded', async ({
+test('large wildcard bundles include the final file and keep the sidebar bounded', async ({
   page,
 }) => {
   test.setTimeout(90000);
@@ -900,9 +900,12 @@ test('large selections include the final file and keep the sidebar bounded', asy
     .getByLabel('Import journal files')
     .evaluate((input: HTMLInputElement, text) => {
       const selection = new DataTransfer();
-      for (let i = 0; i < 4097; i++) {
+      selection.items.add(
+        new File(['include part-*.journal\n'], 'main.journal'),
+      );
+      for (let i = 1; i < 8200; i++) {
         selection.items.add(
-          new File([i === 4096 ? text : '; journal'], `part-${i}.journal`),
+          new File([i === 8199 ? text : '; journal'], `part-${i}.journal`),
         );
       }
       input.files = selection.files;
@@ -913,15 +916,15 @@ test('large selections include the final file and keep the sidebar bounded', asy
   });
   await expect(page.locator('.source-list .source')).toHaveCount(5);
   await page.getByText('More filters', { exact: true }).click();
-  await page.getByLabel('File range').selectOption('40');
+  await page.getByLabel('File range').selectOption('81');
   await page
     .getByRole('combobox', { name: 'Source file', exact: true })
-    .selectOption('part-4096.journal');
+    .selectOption('part-8199.journal');
   await expect(page.getByRole('table')).toContainText('Coffee');
-  await page.getByRole('link', { name: 'View all 4097 files' }).click();
+  await page.getByRole('link', { name: 'View all 8200 files' }).click();
   await expect(
     page.getByRole('navigation', { name: 'File pages' }),
-  ).toContainText('1–20 of 4097');
+  ).toContainText('1–20 of 8200');
   await page.getByRole('button', { name: 'Next files' }).click();
   await expect(
     page.getByRole('button', { name: 'part-20.journal', exact: true }),
@@ -932,10 +935,10 @@ test('large selections include the final file and keep the sidebar bounded', asy
   const browser = page.getByRole('region', { name: 'Journal source' });
   await browser
     .getByRole('combobox', { name: 'File range' })
-    .selectOption('40');
+    .selectOption('81');
   await browser
     .getByRole('combobox', { name: 'Journal file' })
-    .selectOption('4096');
+    .selectOption('8199');
   await expect(
     browser.getByRole('list', { name: 'Journal lines' }),
   ).toContainText('Coffee');
