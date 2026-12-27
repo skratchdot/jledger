@@ -1,4 +1,5 @@
-.app .sidebar {
+.app .sidebar,
+.workspace-drawer {
   --nav-accent: #2459db;
   --nav-muted: #54627a;
   --muted: var(--nav-muted);
@@ -25,7 +26,7 @@
   letter-spacing: 0.09em;
   color: var(--nav-muted);
 }
-.sidebar .workspace-nav {
+.workspace-nav {
   gap: 4px;
 }
 .workspace-row {
@@ -144,43 +145,66 @@
 }
 @media (max-width: 700px) {
   .app .sidebar {
-    padding: 12px 10px;
+    padding: 6px 12px 6px 18px;
   }
-  .sidebar .workspace-nav {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .workspace-group {
-    display: contents;
-  }
-  .workspace-row .nav-item {
-    justify-content: flex-start;
-    flex-direction: row;
-    padding: 8px 4px 8px 8px;
-    gap: 6px;
-    font-size: 0.95rem;
-  }
-  .workspace-row .nav-item svg {
-    width: 16px;
-  }
-  .workspace-links:not([hidden]) {
-    order: 1;
-    grid-column: 1/-1;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    margin: 0;
-    padding: 6px 0 0;
-    border-left: none;
-    border-top: 1px solid var(--nav-border);
-  }
-  .workspace-links a {
-    padding: 8px;
-  }
-}
-@media (max-width: 375px) {
-  .workspace-row .nav-item svg {
+  .sidebar > .workspace-nav {
     display: none;
   }
+}
+.menu-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+}
+.menu-button:hover {
+  background: var(--nav-hover);
+}
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(15 28 50 / 40%);
+  z-index: 100;
+}
+.workspace-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 101;
+  width: min(320px, 90vw);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 12px max(16px, env(safe-area-inset-bottom));
+}
+.drawer-heading {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: white;
+  padding: 8px 0 8px 12px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--nav-border);
+  z-index: 1;
+}
+.drawer-heading h2 {
+  margin: 0;
+  font: inherit;
+  font-weight: 600;
+}
+.workspace-drawer .workspace-toggle {
+  width: 44px;
+  height: 44px;
+}
+.workspace-drawer a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  scroll-margin-top: 68px;
 }
 .workspace-row a.nav-item {
   text-decoration: none;

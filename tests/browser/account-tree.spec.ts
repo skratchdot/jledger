@@ -313,6 +313,7 @@ test('narrow account disclosures retain separate commodities and usable native c
       `2026-01-01 Synthetic\n  ${account}:eur  0.10 EUR\n  equity:eur\n\n2026-01-02 Synthetic\n  ${account}:usd  0.20 USD\n  equity:usd`,
     ),
   });
+  await page.getByRole('button', { name: 'Open navigation' }).click();
   await page.getByRole('link', { name: /Accounts/ }).click();
   await expect(
     page.getByRole('button', {

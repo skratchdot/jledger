@@ -105,6 +105,7 @@ test('narrow Activity ranks ten exact amounts and drops stale rows after search 
   }).join('\n');
   await upload(page, text);
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '13');
+  await page.getByRole('button', { name: 'Open navigation' }).click();
   const { payees, purchases, register } = await openActivity(page);
   for (const group of [payees, purchases]) {
     const rows = group.getByRole('listitem');

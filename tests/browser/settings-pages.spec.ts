@@ -51,6 +51,7 @@ test('appearance applies immediately on a narrow screen and clears on refresh', 
   await page.getByLabel('Higher contrast').check();
   await expect(example).toHaveCSS('font-size', '15px');
   await expect(example).not.toHaveCSS('color', before);
+  await page.getByRole('button', { name: 'Open navigation' }).click();
   await openPage(page, 'Defaults');
   await expect(page.getByLabel('Start page')).toHaveCSS('font-size', '16px');
   expect(
@@ -59,6 +60,7 @@ test('appearance applies immediately on a narrow screen and clears on refresh', 
     ),
   ).toBe(true);
   await page.reload();
+  await page.getByRole('button', { name: 'Open navigation' }).click();
   await openPage(page, 'Appearance');
   await expect(page.getByLabel('Larger text')).not.toBeChecked();
   await expect(page.getByLabel('Higher contrast')).not.toBeChecked();
