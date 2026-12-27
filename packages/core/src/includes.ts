@@ -2,11 +2,10 @@ import { compareNames } from './name-order.js';
 import type { Diagnostic, Source } from './index.js';
 import { scanJournalLines } from './syntax.js';
 
-export const MAX_JOURNAL_SOURCES = 4096;
 export const MAX_INCLUDE_DEPTH = 32;
 const MAX_INCLUDE_EDGES = 8192;
 // A small acyclic graph can reference a large child exponentially many times.
-// Limit the extra work separately from the adapters' unique input size limit.
+// Bound the extra work from repeated visits independently of the selected files.
 const MAX_REPEATED_CODE_UNITS = 16 * 1024 * 1024;
 export interface IncludeEdge {
   from: string;
@@ -103,15 +102,6 @@ export function resolveIncludes(sources: readonly Source[]): IncludeGraph {
   const graph: IncludeGraph = { entryPoints: [], edges: [], diagnostics: [] };
   const error = (file: string, line: number, code: string, message: string) =>
     graph.diagnostics.push({ file, line, code, message });
-  if (sources.length > MAX_JOURNAL_SOURCES) {
-    error(
-      sources[0]?.name ?? '',
-      1,
-      'include-limit',
-      `Select at most ${MAX_JOURNAL_SOURCES} journal files.`,
-    );
-    return graph;
-  }
   const paths = new Map<string, Source>();
   for (const source of sources) {
     const key = virtualPath([], source.name);

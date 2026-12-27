@@ -53,7 +53,7 @@ import { VirtualRegister } from './components/virtual-register';
 import { VirtualAccounts } from './components/virtual-accounts';
 import { Button } from './components/ui/button';
 
-const LIMIT = 256 * 1024 * 1024;
+const SIDEBAR_FILE_COUNT = 5;
 const BASE = import.meta.env.BASE_URL;
 const palette = ['#2459db', '#6c54ce', '#008493', '#ba4d83', '#5185e8'];
 function metric(value: string, commodity: string) {
@@ -135,12 +135,11 @@ export function Explorer() {
     report,
     busy,
     message,
-    setMessage,
     load,
     detail: selected,
     setDetail: setSelected,
   } = engine;
-  const sources = summary.names.map((name) => ({ name }));
+  const sources = summary.names;
   const valid = !summary.diagnosticCount;
   const accountCount = includeSubaccounts
     ? summary.accountRollupCount
@@ -255,10 +254,6 @@ export function Explorer() {
   }
   function importFiles(files: File[]) {
     if (!files.length) return;
-    if (files.reduce((sum, file) => sum + file.size, 0) > LIMIT) {
-      setMessage('Choose files totaling 256 MiB or less.');
-      return;
-    }
     nextLocal.current = false;
     importFilters.current = filters;
     manualImport.current = path === '/' && !search;
@@ -469,14 +464,17 @@ export function Explorer() {
         {preferences.showFileNames && (
           <div className="source-list">
             {sources.length ? (
-              sources.map((s, i) => (
-                <div key={`${s.name}-${i}`} className="source">
+              sources.slice(0, SIDEBAR_FILE_COUNT).map((name, i) => (
+                <div key={`${name}-${i}`} className="source">
                   <span>▤</span>
-                  <span title={s.name}>{s.name}</span>
+                  <span title={name}>{name}</span>
                 </div>
               ))
             ) : (
               <p className="muted">No journals open yet</p>
+            )}
+            {sources.length > SIDEBAR_FILE_COUNT && (
+              <a href="#/journal/files">View all {sources.length} files</a>
             )}
           </div>
         )}
@@ -566,13 +564,15 @@ export function Explorer() {
                 {descriptions[path] ?? section.description}
               </p>
             </div>
-            <Button
-              className="primary"
-              disabled={busy}
-              onClick={() => fileInput.current?.click()}
-            >
-              ＋ {busy ? 'Reading…' : 'Import journals'}
-            </Button>
+            {(standalone || sources.length > 0) && (
+              <Button
+                className="primary"
+                disabled={busy}
+                onClick={() => fileInput.current?.click()}
+              >
+                ＋ {busy ? 'Reading…' : 'Import journals'}
+              </Button>
+            )}
           </div>
           <input
             ref={fileInput}
@@ -652,14 +652,22 @@ export function Explorer() {
             <WorkspacePage path={path} />
           ) : !sources.length ? (
             <section className="welcome panel">
-              <div className="welcome-symbol">▤</div>
-
-              <h2>Meet your journal’s better half.</h2>
+              <svg
+                className="welcome-symbol"
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <path d="M3 8h18M15 8v13M7 12h4M7 16h4M18 12h.25M18 16h.25" />
+              </svg>
+              <h2>Open a journal</h2>
               <p>
-                Drop your plain text journals here, or choose files to start
-                exploring.
-                <br />
-                Your financial data never needs to leave this device.
+                Drop one or more Ledger-style files here. jledger reads them
+                locally without changing them.
               </p>
               <div className="welcome-actions">
                 <Button
@@ -677,13 +685,9 @@ export function Explorer() {
                   Explore sample journal
                 </Button>
               </div>
-              <small>
-                Ledger-style journals · Multiple files · Read-only · 256 MiB
-                total limit
-              </small>
               <p className="compat-note">
-                Early preview: a strict journal subset is supported. Unsupported
-                syntax produces a diagnostic and disables reports.
+                Unsupported syntax pauses reports. jledger points you to the
+                problem.
               </p>
             </section>
           ) : (

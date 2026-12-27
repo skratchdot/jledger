@@ -22,7 +22,7 @@ test('static import stays local, charts filter the register, and details explain
   );
   await expect(project).toHaveAttribute('target', '_blank');
   await expect(
-    page.getByRole('heading', { name: 'Meet your journal’s better half.' }),
+    page.getByRole('heading', { name: 'Open a journal' }),
   ).toBeVisible();
   await page.getByLabel('Import journal files').setInputFiles({
     name: 'personal.journal',
@@ -135,7 +135,7 @@ test('offline reload preserves the app shell but never persists imported journal
   await context.setOffline(true);
   await page.reload();
   await expect(
-    page.getByRole('heading', { name: 'Meet your journal’s better half.' }),
+    page.getByRole('heading', { name: 'Open a journal' }),
   ).toBeVisible();
   await page.getByLabel('Import journal files').setInputFiles({
     name: 'offline.journal',
@@ -889,4 +889,54 @@ test('journal account types drive exact spending and income with linked categori
   await expect(page.getByRole('dialog')).toContainText(
     'Asset · declared on expenses at types.journal:4',
   );
+});
+
+test('large selections include the final file and keep the sidebar bounded', async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await page.goto('./');
+  await page
+    .getByLabel('Import journal files')
+    .evaluate((input: HTMLInputElement, text) => {
+      const selection = new DataTransfer();
+      for (let i = 0; i < 4097; i++) {
+        selection.items.add(
+          new File([i === 4096 ? text : '; journal'], `part-${i}.journal`),
+        );
+      }
+      input.files = selection.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    }, journal);
+  await expect(page.getByRole('table')).toContainText('Coffee', {
+    timeout: 60000,
+  });
+  await expect(page.locator('.source-list .source')).toHaveCount(5);
+  await page.getByText('More filters', { exact: true }).click();
+  await page.getByLabel('File range').selectOption('40');
+  await page
+    .getByRole('combobox', { name: 'Source file', exact: true })
+    .selectOption('part-4096.journal');
+  await expect(page.getByRole('table')).toContainText('Coffee');
+  await page.getByRole('link', { name: 'View all 4097 files' }).click();
+  await expect(
+    page.getByRole('navigation', { name: 'File pages' }),
+  ).toContainText('1–20 of 4097');
+  await page.getByRole('button', { name: 'Next files' }).click();
+  await expect(
+    page.getByRole('button', { name: 'part-20.journal', exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole('button', { name: 'part-20.journal', exact: true })
+    .click();
+  const browser = page.getByRole('region', { name: 'Journal source' });
+  await browser
+    .getByRole('combobox', { name: 'File range' })
+    .selectOption('40');
+  await browser
+    .getByRole('combobox', { name: 'Journal file' })
+    .selectOption('4096');
+  await expect(
+    browser.getByRole('list', { name: 'Journal lines' }),
+  ).toContainText('Coffee');
 });

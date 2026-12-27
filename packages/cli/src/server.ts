@@ -82,7 +82,7 @@ export async function createJournalServer(files: string[], directory: string) {
       } catch {
         send(
           500,
-          'Could not read selected journals. Check file access and the 256 MiB limit.',
+          'Could not read selected journals. Check file access and UTF-8 encoding.',
         );
       }
       return;

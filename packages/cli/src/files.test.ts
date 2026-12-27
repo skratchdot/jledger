@@ -6,7 +6,6 @@ import {
   writeFile,
   symlink,
   unlink,
-  truncate,
 } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -14,7 +13,6 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseJournal, balances } from '@jledger/core';
 import {
-  MAX_BYTES,
   readJournal,
   readSources,
   resolveFiles,
@@ -113,13 +111,9 @@ describe('journal file selection', () => {
     );
   });
 
-  it('rejects directories and oversized files before decoding', async () => {
+  it('rejects directories before decoding', async () => {
     root = await mkdtemp(join(tempRoot, 'jledger-includes-'));
     await expect(readSources([root])).rejects.toThrow();
-    const oversized = join(root, 'oversized.journal');
-    await writeFile(oversized, '');
-    await truncate(oversized, MAX_BYTES + 1);
-    await expect(readSources([oversized])).rejects.toThrow('256 MiB');
   });
   it.skipIf(process.platform === 'win32')(
     'rejects a named pipe without waiting for a writer',

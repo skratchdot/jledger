@@ -200,7 +200,7 @@ test('presets survive a failed read, clear for same-name replacements and closin
     .getByRole('button', { name: 'Close journals', exact: true })
     .click();
   await expect(
-    page.getByRole('heading', { name: 'Meet your journal’s better half.' }),
+    page.getByRole('heading', { name: 'Open a journal' }),
   ).toBeVisible();
   await page.getByLabel('Import journal files').setInputFiles(file);
   await expect(
@@ -247,7 +247,7 @@ test('presets survive a failed read, clear for same-name replacements and closin
   await context.setOffline(true);
   await page.reload();
   await expect(
-    page.getByRole('heading', { name: 'Meet your journal’s better half.' }),
+    page.getByRole('heading', { name: 'Open a journal' }),
   ).toBeVisible();
   await page.getByLabel('Import journal files').setInputFiles(file);
   await expect(
