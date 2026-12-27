@@ -12,6 +12,3 @@ test-results/
 *.local
 # Never commit personal journals. Only synthetic examples belong in git.
 /private/
-
-# Restored from skills-lock.json by Codex Cloud setup
-/.agents/skills/

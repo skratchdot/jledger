@@ -1,0 +1,3 @@
+Unslop by Damir Sokolovsky (@heydamir)
+https://github.com/heydamir/unslop
+Distributed under CC BY 4.0. See unslop.txt.

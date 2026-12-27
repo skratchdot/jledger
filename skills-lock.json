@@ -7,13 +7,6 @@
       "source": "molveau/skills",
       "sourceType": "github"
     },
-    "design-taste-frontend": {
-      "commit": "033b4aa63209158a6a8dd90c8a20bc2e782efbca",
-      "computedHash": "885144af31d84c86a175239f5afed5a1873440fb5238efd2c8ea100b48f9d445",
-      "skillPath": "skills/taste-skill/SKILL.md",
-      "source": "Leonxlnx/taste-skill",
-      "sourceType": "github"
-    },
     "frontend-design": {
       "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
       "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
