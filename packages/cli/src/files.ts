@@ -4,8 +4,6 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { homedir } from 'node:os';
 import { MAX_JOURNAL_SOURCES, type Source } from '@jledger/core';
 
-export const MAX_BYTES = 256 * 1024 * 1024;
-
 /** Explicit files replace (rather than append to) the environment/default selection. */
 export function selectFiles(
   explicit: string[] | undefined,
@@ -72,7 +70,6 @@ export async function readSources(files: string[]): Promise<Source[]> {
       directory = parent;
     }
   }
-  let total = 0;
   const decoder = new TextDecoder('utf-8', { fatal: true });
   const sources: Source[] = [];
   for (const file of canonical) {
@@ -84,26 +81,9 @@ export async function readSources(files: string[]): Promise<Source[]> {
       const info = await handle.stat();
       if (!info.isFile())
         throw new Error('Each journal must be a regular file.');
-      if (total + info.size > MAX_BYTES)
-        throw new Error('Selected journals exceed the 256 MiB total limit.');
-      // Bound allocation even if a selected file grows between stat and read.
-      const chunks: Buffer[] = [];
-      let size = 0;
-      while (true) {
-        const buffer = Buffer.alloc(
-          Math.min(64 * 1024, MAX_BYTES - total - size + 1),
-        );
-        const { bytesRead } = await handle.read(buffer);
-        if (!bytesRead) break;
-        size += bytesRead;
-        if (total + size > MAX_BYTES)
-          throw new Error('Selected journals exceed the 256 MiB total limit.');
-        chunks.push(buffer.subarray(0, bytesRead));
-      }
-      total += size;
       sources.push({
         name: relative(directory, file).split(sep).join('/'),
-        text: decoder.decode(Buffer.concat(chunks, size)),
+        text: decoder.decode(await handle.readFile()),
       });
     } finally {
       await handle.close();

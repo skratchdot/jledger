@@ -21,7 +21,6 @@ import { VirtualRegister } from './components/virtual-register';
 import { VirtualAccounts } from './components/virtual-accounts';
 import { Button } from './components/ui/button';
 
-const LIMIT = 256 * 1024 * 1024;
 const BASE = import.meta.env.BASE_URL;
 const palette = ['#c58a4b', '#758b64', '#a0798e', '#6f929e', '#c1ab66'];
 function metric(value: string, commodity: string) {
@@ -72,7 +71,6 @@ export function Explorer() {
     report,
     busy,
     message,
-    setMessage,
     load,
     detail: selected,
     setDetail: setSelected,
@@ -170,10 +168,6 @@ export function Explorer() {
   }
   function importFiles(files: File[]) {
     if (!files.length) return;
-    if (files.reduce((sum, file) => sum + file.size, 0) > LIMIT) {
-      setMessage('Choose files totaling 256 MiB or less.');
-      return;
-    }
     nextLocal.current = false;
     importFilters.current = filters;
     load({ files });
@@ -316,15 +310,27 @@ export function Explorer() {
         <div className="content">
           <div className="page-heading">
             <div>
-              <div className="eyebrow">A LITTLE CLARITY FOR YOUR FINANCES</div>
-              <h1>
-                {view === 'overview'
-                  ? 'Your money, in focus.'
-                  : 'Every account, accounted for.'}
-              </h1>
-              <p className="muted">
-                Explore the story in your journals. It stays yours.
-              </p>
+              {sources.length ? (
+                <>
+                  <div className="eyebrow">
+                    A LITTLE CLARITY FOR YOUR FINANCES
+                  </div>
+                  <h1>
+                    {view === 'overview'
+                      ? 'Your money, in focus.'
+                      : 'Every account, accounted for.'}
+                  </h1>
+                  <p className="muted">
+                    Explore the story in your journals. It stays yours.
+                  </p>
+                </>
+              ) : (
+                <h1>
+                  {view === 'overview'
+                    ? 'Income and spending'
+                    : 'Account balances'}
+                </h1>
+              )}
             </div>
             <Button
               className="primary"
@@ -392,14 +398,13 @@ export function Explorer() {
           )}
           {!sources.length ? (
             <section className="welcome panel">
-              <div className="welcome-symbol">▤</div>
-              <div className="eyebrow">YOUR FILES. YOUR RULES.</div>
-              <h2>Meet your journal’s better half.</h2>
+              <div className="welcome-symbol" aria-hidden="true">
+                ▤
+              </div>
+              <h2>Open a journal</h2>
               <p>
-                Drop your plain text journals here, or choose files to start
-                exploring.
-                <br />
-                Your financial data never needs to leave this device.
+                Drop one or more Ledger-style files here. jledger reads them on
+                this device and leaves the originals unchanged.
               </p>
               <div className="welcome-actions">
                 <Button
@@ -417,13 +422,9 @@ export function Explorer() {
                   Explore sample journal
                 </Button>
               </div>
-              <small>
-                Ledger-style journals · Multiple files · Read-only · 256 MiB
-                total limit
-              </small>
               <p className="compat-note">
-                Early preview: a strict journal subset is supported. Unsupported
-                syntax produces a diagnostic and disables reports.
+                If jledger finds unsupported syntax, it shows where to look and
+                pauses reports to avoid incomplete totals.
               </p>
             </section>
           ) : (

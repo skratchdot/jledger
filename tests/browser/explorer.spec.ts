@@ -13,7 +13,7 @@ test('static import stays local, charts filter the register, and details explain
   page.on('request', (req) => requests.push(req.url()));
   await page.goto('./');
   await expect(
-    page.getByRole('heading', { name: 'Meet your journal’s better half.' }),
+    page.getByRole('heading', { name: 'Open a journal' }),
   ).toBeVisible();
   await page.getByLabel('Import journal files').setInputFiles({
     name: 'personal.journal',
@@ -126,7 +126,7 @@ test('offline reload preserves the app shell but never persists imported journal
   await context.setOffline(true);
   await page.reload();
   await expect(
-    page.getByRole('heading', { name: 'Meet your journal’s better half.' }),
+    page.getByRole('heading', { name: 'Open a journal' }),
   ).toBeVisible();
   await page.getByLabel('Import journal files').setInputFiles({
     name: 'offline.journal',

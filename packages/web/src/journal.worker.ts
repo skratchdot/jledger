@@ -38,7 +38,6 @@ let generation = 0,
   activeQuery = 0,
   activeLoad = 0,
   activeAccountView = 0;
-const MAX_BYTES = 256 * 1024 * 1024;
 self.onmessage = async (event: MessageEvent<Request>) => {
   const request = event.data;
   try {
@@ -52,8 +51,6 @@ self.onmessage = async (event: MessageEvent<Request>) => {
           throw new Error(
             `Select at most ${MAX_JOURNAL_SOURCES} journal files.`,
           );
-        if (request.files.reduce((sum, file) => sum + file.size, 0) > MAX_BYTES)
-          throw new Error('Choose files totaling 256 MiB or less.');
         const decoder = new TextDecoder('utf-8', { fatal: true });
         sources = [];
         progress({

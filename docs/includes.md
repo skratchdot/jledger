@@ -88,7 +88,7 @@ indexing, and reports in its worker; React still receives only summaries and row
 
 ## Limits and evidence
 
-Adapters retain the 256 MiB total input limit and accept at most 4,096 files. Core
+Adapters accept at most 4,096 files. Core
 limits include depth to 32 files and total directives to 8,192. These are safety
 limits, not performance or memory guarantees. Graphs with no include-shaped text
 avoid an extra syntax scan; graphs with includes retain only edges, not full trees.

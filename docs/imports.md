@@ -47,8 +47,8 @@ of both journals or partial totals from the pending import.
 
 There is at most one committed worker and one pending import worker. Keeping the
 old journal available means both sets can coexist in memory during replacement;
-this increases peak memory. The 256 MiB/4,096-file input guards are not a promise
-that every allowed import fits every device. There is no streaming parser or
+this increases peak memory. Imports accept up to 4,096 files, subject to available
+memory. There is no streaming parser or
 reduced-memory guarantee. Serial file decoding avoids issuing all selected file
 reads at once, but decoded source text and parsed objects still stay in memory.
 

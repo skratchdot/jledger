@@ -332,15 +332,11 @@ h3 {
   justify-content: center;
   margin: 26px 0 22px;
 }
-.welcome small {
-  font-size: 10px;
-  color: #939b8a;
-}
 .welcome .compat-note {
-  font-size: 10px;
+  font-size: 13px;
   max-width: 490px;
   margin: 24px auto 0;
-  color: #929787;
+  color: #606858;
 }
 .file-input {
   position: absolute;
